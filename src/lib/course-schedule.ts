@@ -676,3 +676,48 @@ export function dayTimesLabel(sessions: CourseSession[]): string {
 export function dayPlacesLabel(sessions: CourseSession[]): string {
   return [...new Set(sessions.map(s => s.place.name))].join('; ')
 }
+
+/** "seg, 05/10" do dia de um horário. */
+export function sessionDayLabel(ymd: string): string {
+  return `${weekdayShort(ymd)}, ${wallDayLabel(ymd)}`
+}
+
+/** Quantos lugares diferentes a programação usa (para "Vários locais"). */
+export function placeCount(sessions: CourseSession[]): number {
+  return new Set(sessions.map(s => `${s.place.kind}:${s.place.id}`)).size
+}
+
+/**
+ * A programação em texto, um dia por linha: "seg, 05/10: 08:00–12:00 ·
+ * Auditório; 13:30–17:00 · Sítio São João". Vai na descrição do evento do
+ * Google Agenda.
+ */
+export function scheduleText(sessions: CourseSession[]): string {
+  return sessionsByDay(sessions)
+    .map(day => `${sessionDayLabel(day.date)}: ${day.sessions.map(s => `${sessionTimeLabel(s)} · ${s.place.name}`).join('; ')}`)
+    .join('\n')
+}
+
+export type TextPart = { text: string; href?: string }
+
+/**
+ * Descrição do local externo em pedaços: os links http(s) viram `href` e o resto
+ * fica texto puro (a tela desenha com o React, sem HTML). A pontuação colada no
+ * fim do link ("…/mapa).") fica fora dele.
+ */
+export function linkParts(text: string): TextPart[] {
+  const parts: TextPart[] = []
+  const re = /https?:\/\/[^\s<>"']+/gi
+  let last = 0
+  for (const m of text.matchAll(re)) {
+    let url = m[0]
+    const trail = /[.,;:!?)\]}]+$/.exec(url)
+    if (trail) url = url.slice(0, -trail[0].length)
+    const start = m.index ?? 0
+    if (start > last) parts.push({ text: text.slice(last, start) })
+    parts.push({ text: url, href: url })
+    last = start + url.length
+  }
+  if (last < text.length) parts.push({ text: text.slice(last) })
+  return parts
+}

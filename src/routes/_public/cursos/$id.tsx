@@ -14,6 +14,8 @@ import {
   deadlineTimeOf, getCourseSituation, getRegistrationBlock, isRegistrationDeadlinePassed, type RegistrationBlock,
 } from '@/utils/course-status'
 import { RegistrationDialog } from '@/components/courses/RegistrationDialog'
+import { CourseSchedule } from '@/components/courses/CourseSchedule'
+import { isByDay, placeCount } from '@/lib/course-schedule'
 import { Badge, type BadgeTone } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -146,6 +148,10 @@ function RouteComponent() {
     ? t('courseDetail.reasonEnded')
     : block === 'in_progress' ? t('courseDetail.reasonInProgress') : null
   const priceLabel = course.price === 0 ? t('courseDetail.free') : formatBRL(course.price)
+  // BY_DAY: a programação inteira fica na lateral; no topo, o período e o lugar
+  // (ou "Vários locais"). DAILY e CONTINUOUS ficam como sempre.
+  const byDay = isByDay(course)
+  const headerPlace = byDay && placeCount(course.schedule ?? []) > 1 ? t('courseDetail.severalPlaces') : course.location
   const instructorNames = (course.instructors?.length ?? 0) > 0
     ? course.instructors.map(i => i.name).filter(Boolean).join(', ')
     : (course.instructorName ?? '').trim()
@@ -182,10 +188,10 @@ function RouteComponent() {
                   <Calendar className="size-4 shrink-0 text-faint-foreground" aria-hidden />
                   <span className="num">{formatDateFromString(course.startDate)} – {formatDateFromString(course.endDate)}</span>
                 </span>
-                {course.location && (
+                {headerPlace && (
                   <span className="flex items-center gap-1.5">
                     <MapPin className="size-4 shrink-0 text-faint-foreground" aria-hidden />
-                    {course.location}
+                    {headerPlace}
                   </span>
                 )}
               </p>
@@ -282,22 +288,36 @@ function RouteComponent() {
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2.5">
-                  <Clock className="mt-0.5 size-4 shrink-0 text-faint-foreground" aria-hidden />
-                  <div>
-                    <p className="font-medium">{t('courseDetail.schedule')}</p>
-                    <p className="num text-muted-foreground">{course.startTime} – {course.endTime}</p>
-                    <p className="text-muted-foreground">{t('courseDetail.workload', { hours: course.workloadHours })}</p>
+                {byDay ? (
+                  // Programação por dia (decisão 008): no lugar de "Horário" e "Local".
+                  <div className="flex items-start gap-2.5">
+                    <Clock className="mt-0.5 size-4 shrink-0 text-faint-foreground" aria-hidden />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{t('courseDetail.program')}</p>
+                      <p className="text-muted-foreground">{t('courseDetail.workload', { hours: course.workloadHours })}</p>
+                      <CourseSchedule sessions={course.schedule ?? []} className="mt-2" />
+                    </div>
                   </div>
-                </div>
+                ) : (
+                  <>
+                    <div className="flex items-start gap-2.5">
+                      <Clock className="mt-0.5 size-4 shrink-0 text-faint-foreground" aria-hidden />
+                      <div>
+                        <p className="font-medium">{t('courseDetail.schedule')}</p>
+                        <p className="num text-muted-foreground">{course.startTime} – {course.endTime}</p>
+                        <p className="text-muted-foreground">{t('courseDetail.workload', { hours: course.workloadHours })}</p>
+                      </div>
+                    </div>
 
-                <div className="flex items-start gap-2.5">
-                  <MapPin className="mt-0.5 size-4 shrink-0 text-faint-foreground" aria-hidden />
-                  <div>
-                    <p className="font-medium">{t('courseDetail.location')}</p>
-                    <p className="text-muted-foreground">{course.location}</p>
-                  </div>
-                </div>
+                    <div className="flex items-start gap-2.5">
+                      <MapPin className="mt-0.5 size-4 shrink-0 text-faint-foreground" aria-hidden />
+                      <div>
+                        <p className="font-medium">{t('courseDetail.location')}</p>
+                        <p className="text-muted-foreground">{course.location}</p>
+                      </div>
+                    </div>
+                  </>
+                )}
 
                 {instructorNames && (
                   <div className="flex items-start gap-2.5">

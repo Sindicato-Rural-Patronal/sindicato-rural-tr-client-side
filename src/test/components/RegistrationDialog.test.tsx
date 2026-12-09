@@ -32,11 +32,11 @@ function ok(body: unknown) {
   return { json: () => Promise.resolve(body) }
 }
 
-function abrir() {
+function abrir(course: Course = COURSE) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return render(
     <QueryClientProvider client={qc}>
-      <RegistrationDialog open course={COURSE} onClose={vi.fn()} />
+      <RegistrationDialog open course={course} onClose={vi.fn()} />
     </QueryClientProvider>,
   )
 }
@@ -139,6 +139,33 @@ describe('Inscrição pelo site: CPF + 4 últimos dígitos do telefone', () => {
     apiFetch.mockRejectedValueOnce(new ApiError(409, mensagem))
     fireEvent.click(screen.getByRole('button', { name: 'Sim, confirmar inscrição' }))
     expect(await screen.findByText('Você já está inscrito neste curso.')).toBeInTheDocument()
+  })
+})
+
+describe('Inscrição pelo site: curso com programação por dia (decisão 008)', () => {
+  it('a tela final mostra a programação no lugar de "Horário" e "Local"', async () => {
+    abrir({
+      ...COURSE,
+      endDate: '2026-12-02',
+      scheduleKind: 'BY_DAY',
+      schedule: [
+        { id: 's1', startTime: '2026-12-01T08:00:00.000Z', endTime: '2026-12-01T12:00:00.000Z', place: { kind: 'ROOM', id: 'r1', name: 'Auditório', description: null } },
+        { id: 's2', startTime: '2026-12-02T13:30:00.000Z', endTime: '2026-12-02T17:00:00.000Z', place: { kind: 'EXTERNAL', id: 'p1', name: 'Sítio São João', description: 'Porteira azul' } },
+      ],
+    })
+    apiFetch.mockResolvedValueOnce(ok({ found: true, name: 'João D. S.' }))
+    preencher()
+    continuar()
+    await screen.findByText('João D. S.')
+    apiFetch.mockResolvedValueOnce(ok({}))
+    fireEvent.click(screen.getByRole('button', { name: 'Sim, confirmar inscrição' }))
+    await screen.findByText('Inscrição realizada')
+
+    expect(screen.getByText('Programação:')).toBeInTheDocument()
+    expect(screen.getByText('qua, 02/12')).toBeInTheDocument()
+    expect(screen.getByText('Sítio São João')).toBeInTheDocument()
+    expect(screen.getByText('Como chegar')).toBeInTheDocument()
+    expect(screen.queryByText('Horário:')).not.toBeInTheDocument()
   })
 })
 
