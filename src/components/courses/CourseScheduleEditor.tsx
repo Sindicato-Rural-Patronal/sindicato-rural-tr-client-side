@@ -104,7 +104,9 @@ export function CourseScheduleEditor({
             <li key={day.key} className="rounded-xl border border-border bg-card p-3">
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <p className="num min-w-20 text-sm font-semibold capitalize text-foreground">{dayHeading(value, day)}</p>
+                <label htmlFor={`prog-dia-${day.key}`} className="sr-only">{`Data do dia ${dayIndex + 1}`}</label>
                 <DatePicker
+                  id={`prog-dia-${day.key}`}
                   value={date}
                   onChange={ymd => { if (ymd) onChange(setDayDate(value, day.key, ymd)) }}
                   disabled={!value.start}
