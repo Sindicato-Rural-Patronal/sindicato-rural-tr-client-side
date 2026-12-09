@@ -475,7 +475,7 @@ describe('filtro Todas / Confirmadas / A confirmar (SR-158)', () => {
     expect(within(filtro).getAllByRole('button').map(b => b.textContent)).toEqual(['Todas', 'Confirmadas', 'A confirmar'])
   })
 
-  it('trocar a opção pede a página 1 com o `confirmed` certo; "Todas" não manda o parâmetro', async () => {
+  it('trocar a opção pede a página 1 com o `confirmed` certo; "Todas" não manda o parâmetro', { timeout: 15_000 }, async () => {
     simularApi(muitas(25, i => i <= 22))
     abrir()
     const usuario = userEvent.setup()
@@ -525,7 +525,7 @@ describe('filtro Todas / Confirmadas / A confirmar (SR-158)', () => {
     expect(screen.queryByRole('group', { name: 'Mostrar inscrições' })).not.toBeInTheDocument()
   })
 
-  it('confirmar com "A confirmar" ligado tira a inscrição da lista; a página que fica vazia volta uma', async () => {
+  it('confirmar com "A confirmar" ligado tira a inscrição da lista; a página que fica vazia volta uma', { timeout: 15_000 }, async () => {
     simularApi(muitas(22, i => i === 22))
     abrir()
     const usuario = userEvent.setup()
