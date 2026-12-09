@@ -5,7 +5,7 @@ grupo: como-fazer
 ordem: 7
 permissao: READ_COURSE
 veja: cursos, como-criar-curso, como-cadastrar-associado
-busca: inscrever pessoa curso balcao telefone matricular vaga
+busca: inscrever pessoa curso balcao telefone matricular vaga filtro a confirmar nao aparece na lista
 ---
 
 Nem todo mundo se inscreve pelo site: muita gente liga ou aparece no balcão.
@@ -46,4 +46,11 @@ A inscrição feita pelo painel já mostra a etiqueta **Confirmado**. Se precisa
 desfazer, use **Desmarcar confirmação**, no mesmo menu.
 
 > As inscrições que chegam pelo site entram **não confirmadas** e aparecem no
-> Painel Geral esperando. **Confirmar todas** resolve a lista de uma vez.
+> Painel Geral esperando. Para ver só elas, escolha **A confirmar** no filtro
+> da aba **Inscrições**. **Confirmar todas** resolve a lista de uma vez.
+
+## Se algo der errado
+
+| O que aconteceu | O que fazer |
+|---|---|
+| Inscrevi a pessoa e ela não aparece na lista | Confira se o filtro da aba está em **Todas**. A inscrição feita pelo painel entra confirmada, por isso não aparece em **A confirmar** |

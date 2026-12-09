@@ -5,7 +5,7 @@ grupo: dia-a-dia
 ordem: 1
 permissao: READ_COURSE
 veja: como-criar-curso, como-inscrever-alguem, salas-e-agenda, usuarios, exportar-planilhas, montar-relatorio, fotos-e-imagens
-busca: curso aula turma inscricao inscritos aluno presenca lista certificado faep vagas cpf telefone 4 ultimos digitos site nao deixa inscrever apagar campo vazio proximos armazenados aba arquivo sumiu ordem de chegada inscrito em data hora concluido exportar planilha montar relatorio calendario ano inscricoes de todos os cursos excel xlsx ficha de inscricao baixar ficha exportar todas auditoria gerou o documento documento nao foi gerado muitos documentos seguidos visualizar usuarios permissao botao desligado relatorio em pdf numero do evento
+busca: curso aula turma inscricao inscritos aluno presenca lista certificado faep vagas cpf telefone 4 ultimos digitos site nao deixa inscrever apagar campo vazio proximos armazenados aba arquivo sumiu ordem de chegada inscrito em data hora concluido exportar planilha montar relatorio calendario ano inscricoes de todos os cursos excel xlsx ficha de inscricao baixar ficha exportar todas auditoria gerou o documento documento nao foi gerado muitos documentos seguidos visualizar usuarios permissao botao desligado relatorio em pdf numero do evento filtro todas confirmadas a confirmar nao acho inscricao sumiu da lista
 ---
 
 Tudo de curso acontece em **Gestão › Cursos**. A lista mostra cada curso num
@@ -146,6 +146,20 @@ Inscrição não confirmada **não impede o curso de começar** — ela só fica
 contando no aviso do painel. Quando está tudo certo, **Confirmar todas**, no
 topo, resolve a lista inteira de uma vez.
 
+### Filtrar as inscrições
+
+A aba tem um filtro com três opções: **Todas**, **Confirmadas** e **A
+confirmar**. Cada uma mostra a contagem entre parênteses, como **Confirmadas
+(12)**. Trocar a opção mostra só aquelas inscrições e volta para a primeira
+página.
+
+Com **A confirmar** escolhido, a inscrição que você confirma sai da lista. Assim
+você vai confirmando uma por uma até não sobrar nenhuma.
+
+O filtro muda só o que aparece na tela. **Confirmar todas**, **Todos
+presentes**, a **Lista de presença**, a **Planilha** e o **Exportar todas**
+continuam valendo para todas as inscrições do curso, seja qual for a opção.
+
 ### Os botões de cada inscrição
 
 Embaixo dos dados de cada pessoa ficam os ícones **Conversar no WhatsApp** e
@@ -274,6 +288,8 @@ você quer: se o curso não vai mais acontecer, mude a situação para **Rascunh
 | O curso sumiu da lista | Olhe na aba **Armazenados**. No dia do início, o curso sai de **Próximos** sozinho. Se não estiver lá, tire a busca e o filtro de **Ano** |
 | A aba diz *Nenhum curso próximo* ou *Nenhum curso armazenado* | A aba está vazia, mas o curso pode estar na outra |
 | O **Exportar** não levou um curso que eu queria | Ele leva só a aba aberta, com a busca e o ano. Troque de aba ou tire os filtros e exporte de novo, ou marque os cursos e use **Selecionados** |
+| Não acho uma inscrição na lista | Confira se o filtro está em **Todas**. Em **Confirmadas** ou **A confirmar**, a lista mostra só uma parte das inscrições |
+| Confirmei uma inscrição e ela sumiu da lista | O filtro está em **A confirmar**, e ela já não está a confirmar. A inscrição continua no curso: escolha **Todas** ou **Confirmadas** para vê-la |
 | *Nenhuma inscrição confirmada para a lista de presença.* | A **Lista de presença** só leva as inscrições confirmadas. Confirme as inscrições e gere de novo |
 | *O documento não foi gerado: não deu para registrar na auditoria. Confira a internet e tente de novo.* | A **Lista de presença** ou a ficha não sai sem ficar na Auditoria, e o registro falhou. Confira a internet e clique de novo |
 | *Muitos documentos seguidos. Aguarde um minuto e tente de novo.* | Passou de 30 documentos num minuto, somando todo mundo que usa a mesma internet. Espere um minuto e clique de novo |
