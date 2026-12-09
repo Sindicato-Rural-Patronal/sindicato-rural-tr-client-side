@@ -36,5 +36,6 @@ depois não dá para transformar uma reserva solta em repetida.
 Numa reserva repetida, excluir pergunta **"Só esta data"** ou **"Esta e as
 próximas"**. Editar muda só aquela data.
 
-> Curso **não** se marca por aqui: ele entra na agenda sozinho quando você
-> escolhe a sala no cadastro do curso.
+> Curso **não** se marca por aqui: ele entra na agenda sozinho, com a sala de
+> cada horário da programação do curso. Veja
+> [Como criar um curso](?topico=como-criar-curso).
