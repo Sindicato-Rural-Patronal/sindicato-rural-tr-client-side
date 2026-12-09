@@ -1,4 +1,8 @@
 import type { RoomBooking, RoomBookingBody, RoomScheduleItem } from '@/hooks/useRoomBookings'
+import { addDaysYmd, toWallIso, wallDate, wallEndLabel, wallTime } from '@/lib/brasilia-time'
+
+// Movidas para lib/brasilia-time.ts (decisão 004); quem importa daqui continua funcionando.
+export { toWallIso, wallDate, wallTime }
 
 // Agenda das salas (cursos, eventos e reuniões), hoje dentro do Painel Geral.
 // Funções puras: datas "YYYY-MM-DD" e horários "de parede" — igual aos cursos,
@@ -52,12 +56,7 @@ export function isValidYmd(value: unknown): value is string {
 }
 
 /** Soma dias a uma data "YYYY-MM-DD" (conta em UTC, sem horário de verão). */
-export function addDays(ymd: string, days: number): string {
-  const date = parseYmdUtc(ymd)
-  if (!date) return ymd
-  date.setUTCDate(date.getUTCDate() + days)
-  return date.toISOString().slice(0, 10)
-}
+export const addDays = addDaysYmd
 
 /** 0 = domingo … 6 = sábado. */
 function weekdayOf(ymd: string): number {
@@ -79,22 +78,7 @@ export function weekdayLong(ymd: string): string {
   return WEEKDAYS_LONG[weekdayOf(ymd)]
 }
 
-// ── Horário "de parede" ─────────────────────────────────────────────────────
-
-/** Dia do ISO da API ("2026-10-05T08:00:00.000Z" → "2026-10-05"). */
-export function wallDate(iso: string): string {
-  return iso.slice(0, 10)
-}
-
-/** Hora do ISO da API ("2026-10-05T08:00:00.000Z" → "08:00"). */
-export function wallTime(iso: string): string {
-  return iso.slice(11, 16)
-}
-
-/** Data + hora digitadas → ISO que a API espera (mesma regra do formulário de curso). */
-export function toWallIso(date: string, hour: string): string {
-  return `${date}T${hour || '00:00'}:00.000Z`
-}
+// ── Horário "de parede" (as funções de leitura moram em lib/brasilia-time) ──
 
 /**
  * Último dia ocupado. Terminar exatamente à 00:00 não ocupa o dia seguinte
@@ -111,11 +95,11 @@ export function isMultiDay(item: AgendaItemLike): boolean {
   return lastDayOf(item) > wallDate(item.startTime)
 }
 
-/** "08:00–12:00"; em vários dias: "05/10 08:00 – 07/10 12:00". */
+/** "08:00–12:00" ("20:00–24:00" quando vai até a meia-noite); em vários dias: "05/10 08:00 – 07/10 12:00". */
 export function timeRangeLabel(item: AgendaItemLike): string {
   const start = wallTime(item.startTime)
   const end = wallTime(item.endTime)
-  if (!isMultiDay(item)) return `${start}–${end}`
+  if (!isMultiDay(item)) return `${start}–${wallEndLabel(item.endTime, item.startTime)}`
   return `${formatDayMonth(wallDate(item.startTime))} ${start} – ${formatDayMonth(wallDate(item.endTime))} ${end}`
 }
 
@@ -442,7 +426,7 @@ export function occupancyTimeLabel(item: AgendaItemLike, ymd: string): { time: s
   const end = wallTime(item.endTime)
   const before = startDay < ymd
   const after = lastDayOf(item) > ymd
-  if (!before && !after) return { time: `${start} às ${end}`, note: null }
+  if (!before && !after) return { time: `${start} às ${wallEndLabel(item.endTime, item.startTime)}`, note: null }
   const time = `${formatDayMonth(startDay)} ${start} às ${formatDayMonth(wallDate(item.endTime))} ${end}`
   if (before && after) return { time, note: 'Ocupa o dia inteiro' }
   return { time, note: before ? 'Começou antes deste dia' : 'Termina em outro dia' }
