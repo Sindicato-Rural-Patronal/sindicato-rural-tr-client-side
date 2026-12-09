@@ -208,6 +208,15 @@ const ptBR = {
       deleting: 'Excluindo…',
       registrations: 'Inscrições',
       noRegistrations: 'Nenhuma inscrição encontrada.',
+      // Filtro da lista de inscrições da janela do curso (SR-158).
+      registrationFilter: {
+        label: 'Mostrar inscrições',
+        all: 'Todas',
+        confirmed: 'Confirmadas',
+        pending: 'A confirmar',
+        emptyConfirmed: 'Nenhuma inscrição confirmada.',
+        emptyPending: 'Nenhuma inscrição a confirmar.',
+      },
       cancelRegistrationConfirm: 'Confirmar cancelamento',
       ficha: 'Ficha',
       exportAllFichas: 'Exportar todas',
