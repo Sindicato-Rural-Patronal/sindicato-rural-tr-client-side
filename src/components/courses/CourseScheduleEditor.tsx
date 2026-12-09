@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { CalendarPlus, Copy, Plus, Trash2, X } from 'lucide-react'
+import { CalendarPlus, Copy, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DatePicker } from '@/components/ui/date-picker'
@@ -15,8 +15,12 @@ import { cn } from '@/lib/utils'
 // Editor da programação do curso (decisão 008, 8.1), na aba Informações do
 // formulário. Um cartão por dia, uma linha por horário (Início, Término e
 // Local). As regras e as mensagens ficam em lib/course-schedule.ts; aqui é só
-// a tela. Abaixo de 640 px cada linha vira duas (Início e Término lado a lado,
-// o Local na largura toda) e os botões têm 44 px de altura.
+// a tela. Abaixo de 640 px cada linha vira duas (Início e Término lado a lado;
+// embaixo, o Local com o X de remover ao lado, e os campos do local externo na
+// largura toda) e os botões têm 44 px de altura. As colunas são minmax(0, 1fr):
+// com `1fr` o campo de hora não encolhia abaixo dos ~108 px do Chrome e a linha
+// passava da borda do cartão (SR-168). O X não fica na linha das horas porque,
+// a 360 px, sobrariam 76 px para cada uma e a hora sairia cortada.
 
 export function CourseScheduleEditor({
   value, onChange, rooms, roomsLoading, roomsError, onRetryRooms, retryingRooms,
@@ -105,13 +109,15 @@ export function CourseScheduleEditor({
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <p className="num min-w-20 text-sm font-semibold capitalize text-foreground">{dayHeading(value, day)}</p>
                 <label htmlFor={`prog-dia-${day.key}`} className="sr-only">{`Data do dia ${dayIndex + 1}`}</label>
-                <DatePicker
-                  id={`prog-dia-${day.key}`}
-                  value={date}
-                  onChange={ymd => { if (ymd) onChange(setDayDate(value, day.key, ymd)) }}
-                  disabled={!value.start}
-                  className="w-44"
-                />
+                {/* A largura vai no invólucro: no campo, o botão do calendário ficava solto na linha toda. */}
+                <div className="w-44 max-w-full">
+                  <DatePicker
+                    id={`prog-dia-${day.key}`}
+                    value={date}
+                    onChange={ymd => { if (ymd) onChange(setDayDate(value, day.key, ymd)) }}
+                    disabled={!value.start}
+                  />
+                </div>
                 {value.days.length > 1 && (
                   <Button
                     type="button"
@@ -145,7 +151,7 @@ export function CourseScheduleEditor({
                           message && 'border border-destructive/40 bg-destructive-soft/40 p-2',
                         )}
                       >
-                        <div className="grid grid-cols-[1fr_1fr_auto] items-start gap-2 sm:grid-cols-[7rem_7rem_minmax(0,1fr)_auto]">
+                        <div className="grid grid-cols-2 items-start gap-2 sm:grid-cols-[7rem_7rem_minmax(0,1fr)]">
                           <div className="flex flex-col gap-1">
                             <label htmlFor={`${idBase}-ini`} className={labelCls}>Início</label>
                             <Input
@@ -154,23 +160,26 @@ export function CourseScheduleEditor({
                               value={row.start}
                               onChange={e => onChange(updateRow(value, row.key, { start: e.target.value }))}
                               aria-invalid={message ? true : undefined}
-                              className="h-11 sm:h-9"
+                              className="h-11 px-2 sm:h-9 sm:px-3"
                             />
                           </div>
                           <div className="flex flex-col gap-1">
                             <label htmlFor={`${idBase}-fim`} className={labelCls}>Término</label>
                             {row.end === '24:00' ? (
                               // O "24:00" só existe nos cursos convertidos (bloco cortado na meia-noite) e fica como está.
-                              <div className="flex h-11 items-center gap-1 rounded-lg border border-input bg-muted/40 px-2 text-sm sm:h-9">
+                              // No celular o "Alterar" vira um lápis (o texto fica para o leitor de tela): a 360 px não cabia na caixa.
+                              <div className="flex h-11 min-w-0 items-center gap-1 rounded-lg border border-input bg-muted/40 pr-1 pl-2 text-sm sm:h-9 sm:px-2">
                                 <span id={`${idBase}-fim`} className="num" title="Até a meia-noite">24:00</span>
                                 <Button
                                   type="button"
                                   variant="ghost"
                                   size="sm"
-                                  className="ml-auto h-7 px-1.5 text-xs"
+                                  className="ml-auto size-9 px-0 text-xs sm:h-7 sm:w-auto sm:px-1.5"
+                                  title="Alterar"
                                   onClick={() => onChange(updateRow(value, row.key, { end: '' }))}
                                 >
-                                  Alterar
+                                  <Pencil className="size-4 sm:hidden" aria-hidden />
+                                  <span className="max-sm:sr-only">Alterar</span>
                                 </Button>
                               </div>
                             ) : (
@@ -180,7 +189,7 @@ export function CourseScheduleEditor({
                                 value={row.end}
                                 onChange={e => onChange(updateRow(value, row.key, { end: e.target.value }))}
                                 aria-invalid={message ? true : undefined}
-                                className="h-11 sm:h-9"
+                                className="h-11 px-2 sm:h-9 sm:px-3"
                               />
                             )}
                           </div>
@@ -199,20 +208,19 @@ export function CourseScheduleEditor({
                               showDescription={firstOfPlace.has(row.key)}
                               savedPlaces={savedPlaces}
                               invalid={!!message}
+                              trailing={
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="size-11 shrink-0 text-muted-foreground sm:size-9"
+                                  aria-label={`Remover o horário ${row.start || ''}${row.end ? `–${row.end}` : ''}`.trim()}
+                                  onClick={() => onChange(removeRow(value, day.key, row.key))}
+                                >
+                                  <X className="size-4" aria-hidden />
+                                </Button>
+                              }
                             />
-                          </div>
-                          <div className="col-[3/4] row-start-1 flex flex-col gap-1 sm:col-[4/5]">
-                            <span aria-hidden className={cn(labelCls, 'invisible')}>.</span>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="icon"
-                              className="size-11 text-muted-foreground sm:size-9"
-                              aria-label={`Remover o horário ${row.start || ''}${row.end ? `–${row.end}` : ''}`.trim()}
-                              onClick={() => onChange(removeRow(value, day.key, row.key))}
-                            >
-                              <X className="size-4" aria-hidden />
-                            </Button>
                           </div>
                         </div>
                         {message && <p role="alert" className="text-xs text-destructive">{message}</p>}

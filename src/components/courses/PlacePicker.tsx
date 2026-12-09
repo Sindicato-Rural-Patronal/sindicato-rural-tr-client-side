@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
@@ -18,7 +18,7 @@ const EXTERNO = '__externo__'
 
 export function PlacePicker({
   place, rooms, roomsLoading, roomsError, onRetryRooms, retryingRooms, onChange, onDescriptionChange,
-  showDescription, savedPlaces, invalid, idPrefix,
+  showDescription, savedPlaces, invalid, idPrefix, trailing,
 }: {
   place: PlaceForm
   rooms: RoomLike[] | undefined
@@ -35,6 +35,11 @@ export function PlacePicker({
   savedPlaces?: Set<string>
   invalid?: boolean
   idPrefix?: string
+  /**
+   * Ao lado do select (no editor, o X de remover o horário). Fica na linha do
+   * select para os campos do local externo, embaixo, usarem a largura toda.
+   */
+  trailing?: ReactNode
 }) {
   const autoId = useId()
   const base = idPrefix ?? autoId
@@ -54,26 +59,31 @@ export function PlacePicker({
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <NativeSelect
-        id={`${base}-local`}
-        aria-label="Local"
-        value={selectValue}
-        onChange={e => pickValue(e.target.value)}
-        aria-invalid={invalid && !isExternal && !place.roomId ? true : undefined}
-        className="h-11 w-full sm:h-9"
-      >
-        <option value="" disabled>{roomsLoading ? 'Carregando salas…' : 'Escolha o local'}</option>
-        {rooms?.map(r => (
-          <option key={r.id} value={r.id}>
-            {r.name}{r.maxCapacity != null ? ` (cap. ${r.maxCapacity})` : ''}
-          </option>
-        ))}
-        {/* Horário antigo numa sala que saiu da lista (excluída): continua como está. */}
-        {place.kind === 'ROOM' && place.roomId && !roomInList && (
-          <option value={place.roomId}>{place.roomName || 'Sala'}{rooms ? ' (fora da lista)' : ''}</option>
-        )}
-        <option value={EXTERNO}>Local externo…</option>
-      </NativeSelect>
+      <div className="flex min-w-0 items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <NativeSelect
+            id={`${base}-local`}
+            aria-label="Local"
+            value={selectValue}
+            onChange={e => pickValue(e.target.value)}
+            aria-invalid={invalid && !isExternal && !place.roomId ? true : undefined}
+            className="h-11 w-full sm:h-9"
+          >
+            <option value="" disabled>{roomsLoading ? 'Carregando salas…' : 'Escolha o local'}</option>
+            {rooms?.map(r => (
+              <option key={r.id} value={r.id}>
+                {r.name}{r.maxCapacity != null ? ` (cap. ${r.maxCapacity})` : ''}
+              </option>
+            ))}
+            {/* Horário antigo numa sala que saiu da lista (excluída): continua como está. */}
+            {place.kind === 'ROOM' && place.roomId && !roomInList && (
+              <option value={place.roomId}>{place.roomName || 'Sala'}{rooms ? ' (fora da lista)' : ''}</option>
+            )}
+            <option value={EXTERNO}>Local externo…</option>
+          </NativeSelect>
+        </div>
+        {trailing}
+      </div>
       {roomsError && !rooms && (
         <LoadErrorRetry variant="inline" message="Não foi possível carregar as salas." onRetry={() => onRetryRooms?.()} retrying={retryingRooms} />
       )}
