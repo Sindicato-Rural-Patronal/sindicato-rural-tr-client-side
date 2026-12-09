@@ -3,6 +3,8 @@ import { formatDateFromString } from '@/utils/format-data-from-string'
 import { fileSlug, saveBlob } from '@/utils/download'
 import { maskCPF } from '@/utils/masks'
 import { courseDays, sortByName } from '@/utils/course-attendance'
+import type { CourseSession } from '@/@types/course'
+import { dayPlacesLabel, dayTimesLabel, sessionsByDay } from '@/lib/course-schedule'
 
 export type ListaPresencaCourse = {
   title: string
@@ -15,6 +17,11 @@ export type ListaPresencaCourse = {
   endTime?: string | null
   location?: string | null
   instructors?: string[]
+  /**
+   * Programação por dia (curso BY_DAY, decisão 008): uma folha por dia que tem
+   * horário, com o HORÁRIO e o LOCAL daquele dia. Sem ela, como sempre.
+   */
+  sessions?: CourseSession[]
 }
 
 export type ListaPresencaParticipant = { name: string; cpf: string | null }
@@ -46,15 +53,19 @@ function horario(start?: string | null, end?: string | null): string {
   return start || end || ''
 }
 
-function DayPage({ course, participants, day, dayIndex, dayCount }: {
+function DayPage({ course, participants, day, dayIndex, dayCount, dayTime, dayLocation }: {
   course: ListaPresencaCourse
   participants: ListaPresencaParticipant[]
   day: string
   dayIndex: number
   dayCount: number
+  /** BY_DAY: "08:00–12:00 e 13:30–17:00" e "Auditório; Sítio São João" do dia. */
+  dayTime?: string
+  dayLocation?: string
 }) {
   const instructors = (course.instructors ?? []).filter(Boolean).join(', ')
-  const time = horario(course.startTime, course.endTime)
+  const time = dayTime ?? horario(course.startTime, course.endTime)
+  const location = dayLocation ?? course.location
   const multiDay = dayCount > 1
   return (
     <Page size="A4" style={styles.page} wrap>
@@ -82,7 +93,7 @@ function DayPage({ course, participants, day, dayIndex, dayCount }: {
           {time ? <Text><Text style={styles.bold}>HORÁRIO: </Text>{time}</Text> : null}
         </View>
         <View style={styles.infoRow}>
-          {course.location ? <Text><Text style={styles.bold}>LOCAL: </Text>{course.location}</Text> : null}
+          {location ? <Text><Text style={styles.bold}>LOCAL: </Text>{location}</Text> : null}
           {instructors ? <Text><Text style={styles.bold}>INSTRUTOR(ES): </Text>{instructors}</Text> : null}
         </View>
 
@@ -121,6 +132,25 @@ export function ListaPresencaDocument({ course, participants }: {
   participants: ListaPresencaParticipant[]
 }) {
   const sorted = sortByName(participants)
+  const byDay = sessionsByDay(course.sessions ?? [])
+  if (byDay.length > 0) {
+    return (
+      <Document>
+        {byDay.map((day, i) => (
+          <DayPage
+            key={day.date}
+            course={course}
+            participants={sorted}
+            day={day.date}
+            dayIndex={i}
+            dayCount={byDay.length}
+            dayTime={dayTimesLabel(day.sessions)}
+            dayLocation={dayPlacesLabel(day.sessions)}
+          />
+        ))}
+      </Document>
+    )
+  }
   const days = courseDays(course.startDate, course.endDate)
   // Sem data válida ainda sai uma folha, com a data em branco para preencher à mão.
   const pages = days.length > 0 ? days : ['']

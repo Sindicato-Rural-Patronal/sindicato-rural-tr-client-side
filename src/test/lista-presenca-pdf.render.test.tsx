@@ -38,6 +38,18 @@ describe('lista de presença pdf', { timeout: 30_000 }, () => {
     expect(pageCount(buf)).toBe('3')
   })
 
+  it('curso BY_DAY: uma folha por dia que tem horário (dia sem horário não tem folha)', async () => {
+    const sessions = [
+      { id: 's1', startTime: '2026-09-21T08:00:00.000Z', endTime: '2026-09-21T12:00:00.000Z', place: { kind: 'ROOM' as const, id: 'r1', name: 'Auditório', description: null } },
+      { id: 's2', startTime: '2026-09-21T13:30:00.000Z', endTime: '2026-09-21T17:00:00.000Z', place: { kind: 'EXTERNAL' as const, id: 'p1', name: 'Sítio São João', description: null } },
+      { id: 's3', startTime: '2026-09-23T08:00:00.000Z', endTime: '2026-09-23T12:00:00.000Z', place: { kind: 'ROOM' as const, id: 'r1', name: 'Auditório', description: null } },
+    ]
+    const buf = await renderToBuffer(
+      <ListaPresencaDocument course={{ ...course, endDate: '2026-09-23', sessions }} participants={participants} />,
+    )
+    expect(pageCount(buf)).toBe('2')
+  })
+
   it('lista longa continua na folha seguinte', async () => {
     const many = Array.from({ length: 60 }, (_, i) => ({ name: `PESSOA ${String(i).padStart(2, '0')}`, cpf: null }))
     const buf = await renderToBuffer(<ListaPresencaDocument course={course} participants={many} />)

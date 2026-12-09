@@ -18,6 +18,7 @@ import { maskCPF, maskPhone } from '@/utils/masks'
 import { whatsappUrl, telHref, uniqueContactLines, phoneKey } from '@/lib/contact-links'
 import { copyText } from '@/lib/copy-text'
 import { cn } from '@/lib/utils'
+import { isByDay } from '@/lib/course-schedule'
 import { ExportMenu } from '@/components/export/ExportMenu'
 import { PermissionButton } from '@/components/PermissionButton'
 import { SegmentedControl } from '@/components/SegmentedControl'
@@ -357,6 +358,8 @@ export function RegistrationsTab({
           endTime: detail.endTime,
           location: detail.location,
           instructors,
+          // BY_DAY (decisão 008): uma folha por dia que tem horário, com o horário e o local do dia.
+          ...(isByDay(detail) ? { sessions: detail.schedule } : {}),
         },
         confirmed.map(r => ({ name: r.userData.name, cpf: r.userData.cpf })),
         `lista-presenca-${courseTitle}`,
@@ -429,7 +432,12 @@ export function RegistrationsTab({
     }
   }
 
-  const course = { eventNumber, title: courseTitle }
+  // BY_DAY (decisão 008): a ficha ganha a página "Programação do curso".
+  const course = {
+    eventNumber,
+    title: courseTitle,
+    ...(courseDetail && isByDay(courseDetail) ? { sessions: courseDetail.schedule } : {}),
+  }
 
   async function exportOne(userDataId: string, registrationId: string) {
     setFichaId(userDataId)

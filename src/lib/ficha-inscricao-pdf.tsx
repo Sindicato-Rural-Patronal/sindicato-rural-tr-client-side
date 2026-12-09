@@ -10,6 +10,9 @@ import type { UserDataDetail, UserProperty } from '@/hooks/useAdmin'
 import { formatDateFromString } from '@/utils/format-data-from-string'
 import { fileSlug, saveBlob } from '@/utils/download'
 import { maskCPF } from '@/utils/masks'
+import type { CourseSession } from '@/@types/course'
+import { sessionDayLabel, sessionTimeLabel, sessionsByDay } from '@/lib/course-schedule'
+import { wallDate } from '@/lib/brasilia-time'
 
 // Endereço agora vive na propriedade principal do associado (o user.address
 // legado foi descontinuado).
@@ -20,7 +23,12 @@ type PropAddress = NonNullable<UserProperty['address']>
 const MINIMUM_WAGE_CENTS = 151_800 // R$ 1.518,00
 
 export type FichaParticipant = {
-  course: { eventNumber?: string | number | null; title: string }
+  course: {
+    eventNumber?: string | number | null
+    title: string
+    /** Programação por dia (curso BY_DAY, decisão 008): com ela, a ficha ganha a página "Programação do curso". */
+    sessions?: CourseSession[]
+  }
   user: UserDataDetail
 }
 
@@ -143,6 +151,15 @@ const styles = StyleSheet.create({
   signName: { fontFamily: 'Helvetica-Bold', fontSize: 8, textAlign: 'center' },
   signRole: { fontSize: 7, textAlign: 'center' },
   footer: { position: 'absolute', bottom: 12, left: 28, right: 28, fontSize: 6, color: '#777', textAlign: 'center' },
+  // Página "Programação do curso" (BY_DAY)
+  progHead: { flexDirection: 'row', borderWidth: 1, borderColor: '#000', backgroundColor: '#d9d9d9', marginTop: 6 },
+  progRow: { flexDirection: 'row', borderLeftWidth: 1, borderRightWidth: 1, borderBottomWidth: 1, borderColor: '#000' },
+  progDay: { width: '20%', padding: 4, borderRightWidth: 1, borderColor: '#000' },
+  progTime: { width: '18%', padding: 4, borderRightWidth: 1, borderColor: '#000' },
+  progPlace: { flex: 1, padding: 4 },
+  progTh: { fontFamily: 'Helvetica-Bold' },
+  progTd: { fontSize: 9 },
+  progDesc: { fontSize: 7, color: '#444', marginTop: 2 },
 })
 
 function Box({ on }: { on?: boolean }) {
@@ -319,12 +336,64 @@ function FichaPage({ course, user }: FichaParticipant) {
   )
 }
 
+/**
+ * Segunda página da ficha do curso BY_DAY: a tabela Dia | Horário | Local, uma
+ * linha por horário, com a descrição do local externo embaixo do nome. A página
+ * do formulário do SENAR não muda.
+ */
+function ProgramPage({ course }: Pick<FichaParticipant, 'course'>) {
+  const days = sessionsByDay(course.sessions ?? [])
+  return (
+    <Page size="A4" style={styles.page}>
+      <View style={styles.header}>
+        <Text style={styles.headerBrand}>SENAR</Text>
+        <Text style={styles.title}>PROGRAMAÇÃO DO CURSO</Text>
+        <Text style={styles.headerBrand}>SISTEMA FAEP</Text>
+      </View>
+
+      <View style={styles.topRow}>
+        <Text><Text style={styles.bold}>Nº EVENTO: </Text>{course.eventNumber ?? ''}</Text>
+      </View>
+
+      <View style={styles.courseRow}>
+        <Text style={styles.courseLabel}>ETAPA / CURSO</Text>
+        <Text style={styles.courseValue}>{course.title}</Text>
+      </View>
+
+      <View style={styles.progHead} fixed>
+        <Text style={[styles.progDay, styles.progTh]}>DIA</Text>
+        <Text style={[styles.progTime, styles.progTh]}>HORÁRIO</Text>
+        <Text style={[styles.progPlace, styles.progTh]}>LOCAL</Text>
+      </View>
+      {days.flatMap(day => day.sessions.map((session, i) => (
+        <View key={session.id || `${day.date}-${i}`} style={styles.progRow} wrap={false}>
+          <Text style={[styles.progDay, styles.progTd]}>
+            {i === 0 ? `${sessionDayLabel(day.date)}/${wallDate(session.startTime).slice(0, 4)}` : ''}
+          </Text>
+          <Text style={[styles.progTime, styles.progTd]}>{sessionTimeLabel(session)}</Text>
+          <View style={styles.progPlace}>
+            <Text style={styles.progTd}>{session.place.name}</Text>
+            {session.place.kind === 'EXTERNAL' && session.place.description
+              ? <Text style={styles.progDesc}>{session.place.description}</Text>
+              : null}
+          </View>
+        </View>
+      )))}
+
+      <Text style={styles.footer} fixed>
+        Sindicato Rural de Terra Roxa — Ficha de Inscrição — Programação do curso
+      </Text>
+    </Page>
+  )
+}
+
 export function FichaInscricaoDocument({ fichas }: { fichas: FichaParticipant[] }) {
   return (
     <Document>
-      {fichas.map((f, i) => (
-        <FichaPage key={i} {...f} />
-      ))}
+      {fichas.flatMap((f, i) => [
+        <FichaPage key={`f${i}`} {...f} />,
+        ...((f.course.sessions?.length ?? 0) > 0 ? [<ProgramPage key={`p${i}`} course={f.course} />] : []),
+      ])}
     </Document>
   )
 }
