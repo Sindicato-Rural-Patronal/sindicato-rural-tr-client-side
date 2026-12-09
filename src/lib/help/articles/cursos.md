@@ -183,6 +183,11 @@ horários, trocar o local, corrigir um horário que já passou ou tirar um dia.
   inscrição e a lista de presença também mudam (veja *Papelada*, mais abaixo).
 - **Mudar a descrição de um local externo** muda em todos os cursos que usam o
   lugar.
+- **Duas pessoas com o mesmo curso aberto: vale a última que salvar.** O
+  sistema não avisa que outra pessoa salvou antes, e a gravação de quem salvou
+  por último desfaz a mudança da outra. Combine quem edita e recarregue a
+  página (**F5**) antes de mudar a programação de um curso em que outra pessoa
+  pode ter mexido.
 
 Curso cadastrado antes da programação: veja
 [Como criar um curso](?topico=como-criar-curso), na seção *Cursos cadastrados
@@ -379,7 +384,7 @@ você quer: se o curso não vai mais acontecer, mude a situação para **Rascunh
 | *Adicione pelo menos um horário na programação.* | A programação está vazia. Preencha pelo menos um horário |
 | *Este curso tem programação por dia. Recarregue a página (Ctrl+F5) para editar a programação.* | A sua tela é de antes de o sistema ser atualizado. Aperte **Ctrl+F5**, abra o curso de novo e refaça a mudança |
 | *Um dos horários não pertence a este curso. Recarregue a página e tente de novo.* | Alguém mudou a programação deste curso enquanto a sua tela estava aberta. Recarregue a página, abra o curso de novo e refaça a mudança |
-| *A programação deste curso foi alterada em outra tela enquanto você editava. Recarregue a página (F5) e confira os horários antes de salvar de novo.* | Outra pessoa (ou você, em outra aba) salvou a programação deste curso enquanto você editava, e a sua mudança não foi gravada. Aperte **F5**, abra o curso de novo, confira os horários que a outra pessoa salvou e refaça a sua mudança |
+| *A programação deste curso foi alterada em outra tela enquanto você editava. Recarregue a página (F5) e confira os horários antes de salvar de novo.* | Duas telas salvaram a programação deste curso no mesmo instante, e a sua mudança não foi gravada. Aperte **F5**, abra o curso de novo, confira os horários que ficaram gravados e refaça a sua mudança |
 | Os inscritos não ficaram sabendo da mudança de horário | O sistema não avisa ninguém. Avise por telefone ou WhatsApp: veja [Mudar a programação depois de publicado](#mudar-a-programacao-depois-de-publicado) |
 | O curso sumiu da lista | Olhe na aba **Armazenados**. No dia do início, o curso sai de **Próximos** sozinho. Se não estiver lá, tire a busca e o filtro de **Ano** |
 | A aba diz *Nenhum curso próximo* ou *Nenhum curso armazenado* | A aba está vazia, mas o curso pode estar na outra |
