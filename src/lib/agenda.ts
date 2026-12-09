@@ -304,10 +304,15 @@ export function agendaFileName(from: string, to: string): string {
 export type AgendaEntry = {
   key: string
   kind: ScheduleKind
+  /** Id do curso ou da reserva (os horários de um curso repetem o id). */
   id: string
   title: string
-  roomId: string
+  /** `null` no horário de curso em local externo: fica fora da faixa das salas. */
+  roomId: string | null
+  /** A sala, ou o nome do local externo. */
   roomName: string
+  /** Horário de curso fora das salas do Sindicato (decisão 008). */
+  external: boolean
   startTime: string
   endTime: string
   publicOnSite: boolean
@@ -315,15 +320,20 @@ export type AgendaEntry = {
   responsible: string | null
 }
 
-/** Curso da agenda das salas (GET /admin/room-schedule, kind COURSE). */
+/**
+ * Curso da agenda das salas (GET /admin/room-schedule, kind COURSE). A API nova
+ * manda um item por horário (`sessionId`): cada um é um bloco do seu dia. O
+ * horário em local externo vem sem sala e aparece com o nome do lugar.
+ */
 export function courseEntry(item: RoomScheduleItem): AgendaEntry {
   return {
-    key: `course-${item.id}`,
+    key: `course-${item.sessionId ?? item.id}`,
     kind: 'COURSE',
     id: item.id,
     title: item.title,
-    roomId: item.roomId,
-    roomName: item.roomName,
+    roomId: item.roomId ?? null,
+    roomName: item.roomName ?? item.placeName ?? '',
+    external: !item.roomId,
     startTime: item.startTime,
     endTime: item.endTime,
     publicOnSite: false,
@@ -340,6 +350,7 @@ export function bookingEntry(booking: RoomBooking): AgendaEntry {
     title: booking.title,
     roomId: booking.roomId,
     roomName: booking.roomName,
+    external: false,
     startTime: booking.startTime,
     endTime: booking.endTime,
     publicOnSite: booking.publicOnSite,
@@ -353,6 +364,21 @@ export function agendaEntries(courses: RoomScheduleItem[], bookings: RoomBooking
     ...courses.filter(c => c.kind === 'COURSE').map(courseEntry),
     ...bookings.map(bookingEntry),
   ]
+}
+
+/** "Sítio São João (local externo)"; a sala vai como está. */
+export function entryPlaceLabel(item: Pick<AgendaEntry, 'roomName' | 'external'>): string {
+  return item.external ? `${item.roomName} (local externo)` : item.roomName
+}
+
+/**
+ * Quantos cursos e quantas reservas há entre os itens. Os cursos são contados
+ * pelo id (distintos): com um item por horário, um curso de três dias não pode
+ * virar "3 cursos".
+ */
+export function agendaCounts(items: AgendaEntry[]): { courses: number; bookings: number } {
+  const courses = new Set(items.filter(i => i.kind === 'COURSE').map(i => i.id))
+  return { courses: courses.size, bookings: items.filter(i => i.kind !== 'COURSE').length }
 }
 
 const KIND_ORDER: Record<ScheduleKind, number> = { COURSE: 0, EVENT: 1, MEETING: 2 }
@@ -550,6 +576,8 @@ export function occupancyRows(
     ({ roomId, roomName, blocks: [], lanes: 1, outside: [], lines: [] })
   for (const room of rooms) rows.set(room.id, newRow(room.id, room.name))
   for (const item of itemsOfDay(items, ymd)) {
+    // Horário em local externo não ocupa sala: fica só na lista do dia.
+    if (!item.roomId) continue
     let row = rows.get(item.roomId)
     if (!row) {
       // Sala fora da lista (ou que ainda não carregou): mostra a linha assim mesmo.

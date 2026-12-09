@@ -47,10 +47,13 @@ import { cn } from '@/lib/utils'
 import { ChevronLeft, ChevronRight, Plus, SlidersHorizontal } from 'lucide-react'
 
 // Agenda das salas do período (cursos, eventos e reuniões) — uma consulta só.
-// O painel NÃO pagina mais a lista de cursos para pintar o calendário.
+// O painel NÃO pagina mais a lista de cursos para pintar o calendário. Sem sala
+// escolhida, `includeExternal=true` traz também os horários de curso em local
+// externo (decisão 008, 6.4): senão um curso todo no sítio sumiria do calendário.
 async function fetchRoomSchedule(range: { from: string; to: string; roomId?: string }): Promise<RoomScheduleItem[]> {
   const qs = new URLSearchParams({ from: range.from, to: range.to })
   if (range.roomId) qs.set('roomId', range.roomId)
+  else qs.set('includeExternal', 'true')
   const json = await apiFetch(`/admin/room-schedule?${qs}`).then(r => r.json())
   return Array.isArray(json) ? json : (json?.data ?? [])
 }
@@ -181,7 +184,7 @@ export function DashboardPage({ search, onSearch, onOpenCourse }: {
   const gridTo = cells[cells.length - 1].date
 
   const agenda = useQuery({
-    queryKey: ['admin', 'room-schedule', { from: gridFrom, to: gridTo, roomId: sala }],
+    queryKey: ['admin', 'room-schedule', { from: gridFrom, to: gridTo, roomId: sala, includeExternal: sala ? undefined : 'true' }],
     queryFn: () => fetchRoomSchedule({ from: gridFrom, to: gridTo, roomId: sala }),
     enabled: podeVerCursos,
   })

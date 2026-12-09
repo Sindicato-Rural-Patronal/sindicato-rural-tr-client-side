@@ -26,10 +26,20 @@ export type RoomBooking = {
 
 export type RoomScheduleItem = {
   kind: ScheduleKind
+  /** Id do curso ou da reserva (num curso de vários horários, repete em cada um). */
   id: string
+  /**
+   * Horário da programação (decisão 008, 6.4): a API nova manda um item por
+   * horário de curso. `null` nas reservas; ausente na API de antes da F3, que
+   * manda um item por curso.
+   */
+  sessionId?: string | null
   title: string
-  roomId: string
-  roomName: string
+  /** `null` só no horário em local externo (com `includeExternal=true`). */
+  roomId: string | null
+  roomName: string | null
+  /** Nome do local externo; `null` (ou ausente) no que é em sala. */
+  placeName?: string | null
   startTime: string
   endTime: string
   status: string | null
@@ -85,13 +95,20 @@ export function useRoomBookings(filters: RoomBookingFilters, options: { enabled?
   })
 }
 
+/**
+ * Agenda das salas do período. `includeExternal` traz também os horários de
+ * curso em local externo (sem sala); a API nunca os manda com `roomId` no
+ * filtro, e a API de antes da F3 ignora o parâmetro.
+ */
 export function useRoomSchedule(
-  filters: { from: string; to: string; roomId?: string },
+  filters: { from: string; to: string; roomId?: string; includeExternal?: boolean },
   options: { enabled?: boolean } = {},
 ) {
+  const { includeExternal, ...rest } = filters
+  const params = { ...rest, includeExternal: includeExternal && !rest.roomId ? 'true' : undefined }
   return useQuery<RoomScheduleItem[]>({
-    queryKey: ['admin', 'room-schedule', filters],
-    queryFn: () => apiFetch(`/admin/room-schedule?${queryString(filters)}`).then(r => asArray<RoomScheduleItem>(r)),
+    queryKey: ['admin', 'room-schedule', params],
+    queryFn: () => apiFetch(`/admin/room-schedule?${queryString(params)}`).then(r => asArray<RoomScheduleItem>(r)),
     enabled: options.enabled ?? true,
     placeholderData: previous => previous,
   })
