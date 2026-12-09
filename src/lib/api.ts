@@ -8,10 +8,13 @@ export const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/,
 
 export class ApiError extends Error {
   status: number
-  constructor(status: number, message: string) {
+  /** O corpo JSON da resposta de erro, quando veio (ex.: `conflicts[]` da programação do curso). */
+  data: unknown
+  constructor(status: number, message: string, data: unknown = null) {
     super(message)
     this.name = 'ApiError'
     this.status = status
+    this.data = data
   }
 }
 
@@ -28,7 +31,7 @@ function handleUnauthorized(status: number) {
 async function throwApiError(res: Response): Promise<never> {
   handleUnauthorized(res.status)
   const data = await res.clone().json().catch(() => null)
-  throw new ApiError(res.status, data?.error ?? data?.message ?? `HTTP ${res.status}`)
+  throw new ApiError(res.status, data?.error ?? data?.message ?? `HTTP ${res.status}`, data)
 }
 
 export async function apiFetch(path: string, options: RequestInit = {}): Promise<Response> {

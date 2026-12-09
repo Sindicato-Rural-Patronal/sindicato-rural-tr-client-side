@@ -396,6 +396,16 @@ export function cleanPlaceName(name: string): string {
   return name.trim().replace(/\s+/g, ' ')
 }
 
+export const PLACE_DESCRIPTION_HINT = 'Endereço, ponto de referência, contato, link do mapa'
+export const PLACE_PUBLIC_NOTICE = 'Aparece no site do curso para quem vai se inscrever.'
+
+/** "Usado em 3 cursos: mudar a descrição muda em todos." (só quando outro curso usa o lugar). */
+export function placeUsageNotice(courseCount: number, usedByThisCourse: boolean): string | null {
+  const others = courseCount - (usedByThisCourse ? 1 : 0)
+  if (others < 1) return null
+  return `Usado em ${courseCount} ${courseCount === 1 ? 'curso' : 'cursos'}: mudar a descrição muda em todos.`
+}
+
 /** Para comparar nomes: minúsculo, sem acento e com os espaços limpos ("Sítio São João " = "sitio sao joao"). */
 export function normalizePlaceName(name: string): string {
   return cleanPlaceName(name).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()

@@ -3,14 +3,24 @@ import { apiFetch, apiUpload } from '@/lib/api'
 import type { Course } from '@/@types/course'
 import type { Registration } from '@/hooks/useAdmin'
 import type { CourseView } from '@/lib/course-views'
+import type { CourseSessionInput } from '@/lib/course-schedule'
 
 export type CreateCourseBody = {
   name: string
   description: string
-  roomId: string
+  /**
+   * Programação (decisão 008). Com ela, a API calcula `startTime`, `endTime` e
+   * `roomId` (sala principal) e ignora os do corpo; o front manda os três
+   * derivados para a API de antes da F3 (6.2).
+   */
+  schedule?: CourseSessionInput[]
+  /** Sala principal derivada; ausente no curso sem sala. */
+  roomId?: string
   status?: 'PUBLIC' | 'PRIVATE' | 'UNPUBLISHED' | 'IN_PROGRESS' | 'COMPLETED'
   startTime: string
   endTime: string
+  /** Vagas do curso; ausente = a capacidade da sala principal (obrigatório sem sala). */
+  seats?: number
   price?: number
   workloadHours?: number
   registrationDeadline?: string
@@ -31,7 +41,9 @@ export type CreateCourseResponse = {
   instructorsCopied?: number
 }
 
-export type UpdateCourseBody = Partial<Omit<CreateCourseBody, 'registrationDeadline' | 'observations' | 'eventNumber' | 'price' | 'workloadHours' | 'minStudents'>> & {
+export type UpdateCourseBody = Partial<Omit<CreateCourseBody, 'registrationDeadline' | 'observations' | 'eventNumber' | 'price' | 'workloadHours' | 'minStudents' | 'seats'>> & {
+  /** `null` volta para a capacidade da sala principal; ausente mantém. */
+  seats?: number | null
   /** `null` apaga o valor gravado (nos números vira 0); ausente mantém. */
   price?: number | null
   workloadHours?: number | null

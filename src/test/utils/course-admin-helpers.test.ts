@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { brPhoneNational, whatsappUrl, telHref, uniqueContactLines, phoneKey } from '@/lib/contact-links'
 import { markdownToPlainText } from '@/lib/markdown-text'
-import { courseToDuplicateForm, roomIdByName } from '@/lib/course-duplicate'
+import { courseToDuplicateForm } from '@/lib/course-duplicate'
 import type { Course } from '@/@types/course'
 
 describe('brPhoneNational', () => {
@@ -98,17 +98,14 @@ describe('courseToDuplicateForm', () => {
     instructors: [],
   } as Course
 
-  it('copia os dados, limpa datas, prazo e nº do evento e começa como rascunho', () => {
+  it('copia os dados, limpa o "Começa em", o prazo e o nº do evento e começa como rascunho', () => {
     const form = courseToDuplicateForm(course, [{ id: 'r0', name: 'AUDITORIO' }, { id: 'r1', name: 'SALA 1' }])
-    expect(form).toEqual({
+    const { schedule, ...resto } = form
+    expect(resto).toEqual({
       name: 'MANEJO DE PASTAGEM',
       description: '## Conteúdo',
-      roomId: 'r1',
       status: 'UNPUBLISHED',
-      startDate: '',
-      startHour: '08:00',
-      endDate: '',
-      endHour: '17:00',
+      seats: null,
       price: 150,
       workloadHours: 16,
       regDeadlineDate: '',
@@ -117,11 +114,32 @@ describe('courseToDuplicateForm', () => {
       eventNumber: '',
       minStudents: 8,
     })
+    // API de antes da F3 (sem `schedule`): a programação sai do bloco, com a sala pelo nome.
+    expect(schedule.start).toBe('')
+    expect(schedule.days.map(d => d.offset)).toEqual([0, 1, 2])
+    expect(schedule.days.map(d => d.rows.map(r => [r.start, r.end, r.place.kind === 'ROOM' && r.place.roomId, r.id])))
+      .toEqual([[['08:00', '17:00', 'r1', undefined]], [['08:00', '17:00', 'r1', undefined]], [['08:00', '17:00', 'r1', undefined]]])
+  })
+
+  it('copia a programação da API (horários e locais) e as vagas, sem os ids dos horários', () => {
+    const form = courseToDuplicateForm({
+      ...course,
+      seats: 15,
+      schedule: [
+        { id: 's1', startTime: '2026-08-10T08:00:00.000Z', endTime: '2026-08-10T12:00:00.000Z', place: { kind: 'ROOM', id: 'r0', name: 'AUDITORIO', description: null } },
+        { id: 's2', startTime: '2026-08-11T13:00:00.000Z', endTime: '2026-08-11T17:00:00.000Z', place: { kind: 'EXTERNAL', id: 'p1', name: 'Sítio São João', description: 'Porteira azul' } },
+      ],
+    }, undefined)
+    expect(form.seats).toBe(15)
+    expect(form.schedule.start).toBe('')
+    expect(form.schedule.days.flatMap(d => d.rows).map(r => [r.id, r.place])).toEqual([
+      [undefined, { kind: 'ROOM', roomId: 'r0', roomName: 'AUDITORIO' }],
+      [undefined, { kind: 'EXTERNAL', name: 'Sítio São João', description: 'Porteira azul' }],
+    ])
   })
 
   it('sala não encontrada (ou salas ainda carregando) fica em branco', () => {
-    expect(courseToDuplicateForm(course, undefined).roomId).toBe('')
-    expect(roomIdByName([{ id: 'r0', name: 'AUDITORIO' }], 'SALA 1')).toBe('')
-    expect(roomIdByName([{ id: 'r0', name: 'AUDITORIO' }], null)).toBe('')
+    const rows = courseToDuplicateForm(course, undefined).schedule.days.flatMap(d => d.rows)
+    expect(rows.every(r => r.place.kind === 'ROOM' && r.place.roomId === '')).toBe(true)
   })
 })
