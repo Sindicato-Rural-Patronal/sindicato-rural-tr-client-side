@@ -71,7 +71,9 @@ sala, data, início e término, responsável, descrição.
 > Se a sala já estiver ocupada naquele horário, o sistema recusa e avisa dentro
 > da própria janela. Ele **não deixa** você marcar duas coisas em cima da outra.
 > Quando quem ocupa é um curso, o aviso diz o horário do curso naquele dia:
-> *Sala ocupada: Curso "Manejo de Pastagem" em 06/10 08:00–17:00*.
+> *Sala ocupada: Curso "Manejo de Pastagem" em 06/10 08:00–17:00*. Se o
+> horário do curso vai até a meia-noite, o aviso mostra *24:00*: *… em 05/10
+> 19:00–24:00*.
 
 ## Editando e excluindo
 
