@@ -385,3 +385,207 @@ describe('ficha de inscrição sem "Visualizar usuários" (SR-111)', () => {
     expect(downloadFichaPdf).not.toHaveBeenCalled()
   })
 })
+
+describe('filtro Todas / Confirmadas / A confirmar (SR-158)', () => {
+  function resposta(corpo: unknown) {
+    return Promise.resolve({ status: 200, json: () => Promise.resolve(corpo) })
+  }
+
+  /**
+   * A API da SR-157: `confirmed=true|false` filtra `data`, `total` e `totalPages`; sem ele
+   * vêm todas. Confirmar (PATCH …/confirm) muda a inscrição no "banco", como na API.
+   * `ignoraFiltro` é a API da produção de hoje, que não conhece o parâmetro e devolve todas;
+   * `semListaCompleta` deixa a lista completa (limit=500) carregando para sempre.
+   */
+  function simularApi(
+    regs: Registration[],
+    { ignoraFiltro = false, semListaCompleta = false, startDate = '2099-01-01' } = {},
+  ) {
+    const banco = regs.map(r => ({ ...r }))
+    apiFetch.mockImplementation((path: string, init?: RequestInit) => {
+      if (path === '/admin/me') return resposta({ permissions: ['READ_COURSE', 'UPDATE_COURSE', 'READ_USER'] })
+      const confirmar = path.match(/^\/admin\/registrations\/([^/]+)\/confirm$/)
+      if (confirmar) {
+        const reg = banco.find(r => r.id === confirmar[1])!
+        reg.confirmed = JSON.parse(init!.body as string).confirmed
+        return resposta({})
+      }
+      if (path.startsWith('/admin/courses/c1/registrations?')) {
+        const q = new URLSearchParams(path.split('?')[1])
+        const page = Number(q.get('page'))
+        const limit = Number(q.get('limit'))
+        if (semListaCompleta && limit === 500) return new Promise(() => {})
+        const confirmed = q.get('confirmed')
+        const filtradas = ignoraFiltro || confirmed === null ? banco : banco.filter(r => r.confirmed === (confirmed === 'true'))
+        return resposta({
+          data: filtradas.slice((page - 1) * limit, page * limit),
+          total: filtradas.length, page, limit, totalPages: Math.ceil(filtradas.length / limit),
+        })
+      }
+      if (path === '/admin/courses/c1') return resposta({ id: 'c1', title: 'Curso de Soja', status: 'PUBLIC', instructors: [], startDate })
+      if (path.startsWith('/admin/export/documents/')) return Promise.resolve({ status: 204 })
+      const pessoa = path.match(/^\/admin\/users\/u-(.+)$/)
+      if (pessoa) return resposta({ id: `u-${pessoa[1]}`, name: banco.find(r => r.id === pessoa[1])!.userData.name })
+      return resposta({})
+    })
+    return banco
+  }
+
+  /** As páginas da lista pedidas (limit=20), na ordem, sem a lista completa (limit=500). */
+  function pedidosDaLista() {
+    return apiFetch.mock.calls
+      .map(c => c[0] as string)
+      .filter(p => p.startsWith('/admin/courses/c1/registrations?') && p.includes('limit=20'))
+  }
+
+  function nomesNaLista() {
+    return [...document.querySelectorAll('p.font-medium')].map(el => el.textContent)
+  }
+
+  const MISTA = [
+    inscricao('r1', 'Zilda Alves', '2026-10-29T14:05:00.000Z', { userData: { ...ORDEM_DE_CHEGADA[0].userData, phone: '44999990001' } }),
+    inscricao('r2', 'Bruno Lima', '2026-10-30T02:35:00.000Z', { confirmed: false, userData: { ...ORDEM_DE_CHEGADA[1].userData, phone: '44999990002' } }),
+    inscricao('r3', 'Ana Souza', '2026-10-30T17:35:00.000Z', { userData: { ...ORDEM_DE_CHEGADA[2].userData, phone: '44999990003' } }),
+  ]
+
+  function muitas(n: number, confirmada: (i: number) => boolean) {
+    return Array.from({ length: n }, (_, k) => {
+      const i = k + 1
+      return inscricao(`r${i}`, `Pessoa ${String(i).padStart(2, '0')}`, '2026-10-29T14:05:00.000Z', { confirmed: confirmada(i) })
+    })
+  }
+
+  it('mostra as três opções com as contagens da lista completa, e "Todas" ligada', async () => {
+    simularApi(MISTA)
+    abrir()
+    const filtro = await screen.findByRole('group', { name: 'Mostrar inscrições' })
+    const todas = await within(filtro).findByRole('button', { name: 'Todas (3)' })
+    expect(todas).toHaveAttribute('aria-pressed', 'true')
+    expect(within(filtro).getByRole('button', { name: 'Confirmadas (2)' })).toHaveAttribute('aria-pressed', 'false')
+    expect(within(filtro).getByRole('button', { name: 'A confirmar (1)' })).toHaveAttribute('aria-pressed', 'false')
+    // As contagens saem da lista completa: nenhum pedido com `confirmed` até a pessoa escolher.
+    expect(pedidosDaLista()).toEqual(['/admin/courses/c1/registrations?page=1&limit=20'])
+  })
+
+  it('enquanto a lista completa carrega, as opções aparecem só com o rótulo', async () => {
+    simularApi(MISTA, { semListaCompleta: true })
+    abrir()
+    await screen.findByText('Zilda Alves')
+    const filtro = screen.getByRole('group', { name: 'Mostrar inscrições' })
+    expect(within(filtro).getAllByRole('button').map(b => b.textContent)).toEqual(['Todas', 'Confirmadas', 'A confirmar'])
+  })
+
+  it('trocar a opção pede a página 1 com o `confirmed` certo; "Todas" não manda o parâmetro', async () => {
+    simularApi(muitas(25, i => i <= 22))
+    abrir()
+    const usuario = userEvent.setup()
+    await screen.findByText('Pessoa 01')
+    // Vai para a página 2 de "Todas".
+    await usuario.click(screen.getByRole('button', { name: 'Próxima página' }))
+    await screen.findByText('Pessoa 21')
+    expect(pedidosDaLista().at(-1)).toBe('/admin/courses/c1/registrations?page=2&limit=20')
+
+    await usuario.click(await screen.findByRole('button', { name: 'Confirmadas (22)' }))
+    await screen.findByText('Pessoa 01')
+    expect(pedidosDaLista().at(-1)).toBe('/admin/courses/c1/registrations?page=1&limit=20&confirmed=true')
+    expect(screen.getByRole('button', { name: 'Confirmadas (22)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '1' })).toHaveAttribute('aria-current', 'page')
+
+    await usuario.click(screen.getByRole('button', { name: 'A confirmar (3)' }))
+    await waitFor(() => expect(nomesNaLista()).toEqual(['Pessoa 23', 'Pessoa 24', 'Pessoa 25']))
+    expect(pedidosDaLista().at(-1)).toBe('/admin/courses/c1/registrations?page=1&limit=20&confirmed=false')
+    // Três inscrições cabem numa página: sem paginação.
+    expect(screen.queryByRole('navigation', { name: 'Páginas' })).not.toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Todas (25)' }))
+    await screen.findByText('Pessoa 01')
+    expect(pedidosDaLista().at(-1)).toBe('/admin/courses/c1/registrations?page=1&limit=20')
+    // Nenhum valor diferente de true/false vai para a API.
+    for (const p of pedidosDaLista()) expect(p).not.toMatch(/confirmed=(?!true$|false$)/)
+  })
+
+  it.each([
+    ['A confirmar (0)', 'Nenhuma inscrição a confirmar.', MISTA.map(r => ({ ...r, confirmed: true }))],
+    ['Confirmadas (0)', 'Nenhuma inscrição confirmada.', MISTA.map(r => ({ ...r, confirmed: false }))],
+  ])('filtro sem nenhuma inscrição (%s): "%s"', async (opcao, mensagem, regs) => {
+    simularApi(regs)
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.setup().click(await screen.findByRole('button', { name: opcao }))
+    expect(await screen.findByText(mensagem)).toBeInTheDocument()
+    expect(screen.queryByText('Zilda Alves')).not.toBeInTheDocument()
+    // O filtro continua na tela para voltar a "Todas".
+    expect(screen.getByRole('button', { name: 'Todas (3)' })).toBeInTheDocument()
+  })
+
+  it('curso sem inscrição nenhuma não mostra o filtro', async () => {
+    simularApi([])
+    abrir()
+    expect(await screen.findByText('Nenhuma inscrição encontrada.')).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Mostrar inscrições' })).not.toBeInTheDocument()
+  })
+
+  it('confirmar com "A confirmar" ligado tira a inscrição da lista; a página que fica vazia volta uma', async () => {
+    simularApi(muitas(22, i => i === 22))
+    abrir()
+    const usuario = userEvent.setup()
+    await screen.findByText('Pessoa 01')
+    await usuario.click(await screen.findByRole('button', { name: 'A confirmar (21)' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Próxima página' }))
+    await waitFor(() => expect(nomesNaLista()).toEqual(['Pessoa 21']))
+
+    await usuario.click(screen.getByRole('button', { name: 'Confirmar inscrição' }))
+    // A página 2 ficou vazia (20 a confirmar = uma página): volta para a 1, com as 20.
+    await waitFor(() => expect(nomesNaLista()).toHaveLength(20))
+    expect(nomesNaLista()).not.toContain('Pessoa 21')
+    expect(pedidosDaLista().at(-1)).toBe('/admin/courses/c1/registrations?page=1&limit=20&confirmed=false')
+    expect(await screen.findByRole('button', { name: 'A confirmar (20)' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('Nenhuma inscrição a confirmar.')).not.toBeInTheDocument()
+  })
+
+  it('a API sem o filtro (produção de hoje) devolve todas, e a lista mostra só as pedidas', async () => {
+    simularApi(MISTA, { ignoraFiltro: true })
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'A confirmar (1)' }))
+    await waitFor(() => expect(nomesNaLista()).toEqual(['Bruno Lima']))
+    expect(pedidosDaLista().at(-1)).toBe('/admin/courses/c1/registrations?page=1&limit=20&confirmed=false')
+  })
+
+  it('com o filtro ligado, as ações em massa continuam valendo para todas as inscrições', async () => {
+    simularApi(MISTA, { startDate: brasiliaToday() })
+    downloadFichaPdf.mockResolvedValue(undefined)
+    downloadListaPresencaPdf.mockResolvedValue(undefined)
+    abrir()
+    const usuario = userEvent.setup()
+    await screen.findByText('Zilda Alves')
+    await usuario.click(await screen.findByRole('button', { name: 'A confirmar (1)' }))
+    await waitFor(() => expect(nomesNaLista()).toEqual(['Bruno Lima']))
+
+    // O topo, "Confirmar todas" e "Todos presentes" contam o curso inteiro.
+    expect(screen.getByText('3 inscrições')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Confirmar todas \(1\)/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Todos presentes \(2\)/ })).toBeInTheDocument()
+    expect(screen.getByText(/0 presentes · 0 faltas · 2 sem marcar/)).toBeInTheDocument()
+
+    // Copiar telefones: os três, não só o da lista.
+    await usuario.click(screen.getByRole('button', { name: 'Copiar telefones' }))
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('3 telefones copiados.'))
+    expect((await navigator.clipboard.readText()).split('\n')).toHaveLength(3)
+
+    // "Exportar todas": as fichas das três inscrições.
+    await usuario.click(screen.getByRole('button', { name: 'Exportar todas' }))
+    await waitFor(() => expect(downloadFichaPdf).toHaveBeenCalled())
+    expect(downloadFichaPdf.mock.calls[0][0]).toHaveLength(3)
+
+    // Lista de presença: as confirmadas do curso (que nem aparecem com este filtro).
+    await usuario.click(screen.getByRole('button', { name: /Lista de presença/ }))
+    await waitFor(() => expect(downloadListaPresencaPdf).toHaveBeenCalled())
+    expect((downloadListaPresencaPdf.mock.calls[0][1] as { name: string }[]).map(p => p.name)).toEqual(['Zilda Alves', 'Ana Souza'])
+
+    // Só a página da lista leva o `confirmed`; as buscas de todas (limit=500) não.
+    const comFiltro = apiFetch.mock.calls.map(c => c[0] as string).filter(p => p.includes('confirmed='))
+    expect(comFiltro.length).toBeGreaterThan(0)
+    for (const p of comFiltro) expect(p).toContain('limit=20')
+  })
+})
