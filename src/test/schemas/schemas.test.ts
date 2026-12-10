@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { pessoaSchema, roomSchema, courseBaseSchema } from '@/lib/schemas'
+import { emptySchedule } from '@/lib/course-schedule'
 
 describe('pessoaSchema', () => {
   const valid = { name: 'João Silva', email: 'joao@email.com', phone: '11987654321', cpf: '123.456.789-01' }
@@ -60,10 +61,7 @@ describe('courseBaseSchema', () => {
   const valid = {
     name: 'Curso de Milho',
     status: 'PUBLIC' as const,
-    startDate: '2025-06-01',
-    startHour: '08:00',
-    endDate: '2025-06-30',
-    endHour: '17:00',
+    schedule: emptySchedule(),
   }
 
   it('valida dados mínimos obrigatórios', () => {
@@ -71,22 +69,18 @@ describe('courseBaseSchema', () => {
   })
 
   it('aceita título vazio (o backend grava "CURSO SEM NOME")', () => {
-    // O cadastro do curso costuma começar pela sala e pelas datas, para já
-    // reservar a agenda; o título vem depois.
+    // O cadastro do curso costuma começar pela programação, para já reservar a
+    // agenda; o título vem depois.
     expect(courseBaseSchema.safeParse({ ...valid, name: '' }).success).toBe(true)
     const semCampo = { ...valid } as Record<string, unknown>
     delete semCampo.name
     expect(courseBaseSchema.safeParse(semCampo).success).toBe(true)
   })
 
-  it('rejeita startDate vazio', () => {
-    const result = courseBaseSchema.safeParse({ ...valid, startDate: '' })
-    expect(result.success).toBe(false)
-  })
-
-  it('rejeita endDate vazio', () => {
-    const result = courseBaseSchema.safeParse({ ...valid, endDate: '' })
-    expect(result.success).toBe(false)
+  it('rejeita sem a programação', () => {
+    const semProgramacao = { ...valid } as Record<string, unknown>
+    delete semProgramacao.schedule
+    expect(courseBaseSchema.safeParse(semProgramacao).success).toBe(false)
   })
 
   it('rejeita status inválido', () => {
@@ -97,5 +91,16 @@ describe('courseBaseSchema', () => {
   it('aceita price = 0', () => {
     const result = courseBaseSchema.safeParse({ ...valid, price: 0 })
     expect(result.success).toBe(true)
+  })
+
+  it('vagas: vazio vale; inteiro de 1 a 10.000, com as mensagens da API', () => {
+    expect(courseBaseSchema.safeParse({ ...valid, seats: null }).success).toBe(true)
+    expect(courseBaseSchema.safeParse({ ...valid, seats: 30 }).success).toBe(true)
+    const zero = courseBaseSchema.safeParse({ ...valid, seats: 0 })
+    expect(zero.success).toBe(false)
+    expect(zero.error?.issues[0].message).toBe('As vagas precisam ser um número inteiro maior que zero.')
+    expect(courseBaseSchema.safeParse({ ...valid, seats: 2.5 }).error?.issues[0].message)
+      .toBe('As vagas precisam ser um número inteiro maior que zero.')
+    expect(courseBaseSchema.safeParse({ ...valid, seats: 10_001 }).error?.issues[0].message).toBe('As vagas vão até 10.000.')
   })
 })

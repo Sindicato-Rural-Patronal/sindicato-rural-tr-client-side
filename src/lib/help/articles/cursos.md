@@ -1,11 +1,11 @@
 ---
 titulo: Cursos e inscrições
-resumo: Criar um curso, acompanhar inscrições, marcar presença e encerrar.
+resumo: Criar um curso, a programação no site, acompanhar inscrições, marcar presença e encerrar.
 grupo: dia-a-dia
 ordem: 1
 permissao: READ_COURSE
 veja: como-criar-curso, como-inscrever-alguem, salas-e-agenda, usuarios, exportar-planilhas, montar-relatorio, fotos-e-imagens
-busca: curso aula turma inscricao inscritos aluno presenca lista certificado faep vagas cpf telefone 4 ultimos digitos site nao deixa inscrever apagar campo vazio proximos armazenados aba arquivo sumiu ordem de chegada inscrito em data hora concluido exportar planilha montar relatorio calendario ano inscricoes de todos os cursos excel xlsx ficha de inscricao baixar ficha exportar todas auditoria gerou o documento documento nao foi gerado muitos documentos seguidos visualizar usuarios permissao botao desligado relatorio em pdf numero do evento
+busca: curso aula turma inscricao inscritos aluno presenca lista certificado faep vagas cpf telefone 4 ultimos digitos site nao deixa inscrever apagar campo vazio proximos armazenados aba arquivo sumiu ordem de chegada inscrito em data hora concluido exportar planilha montar relatorio calendario ano inscricoes de todos os cursos excel xlsx ficha de inscricao baixar ficha exportar todas auditoria gerou o documento documento nao foi gerado muitos documentos seguidos visualizar usuarios permissao botao desligado relatorio em pdf numero do evento filtro todas confirmadas a confirmar nao acho inscricao sumiu da lista programacao horario por dia como chegar varios locais local externo sitio mudar horario curso em andamento avisar inscritos whatsapp sala ocupada conflito vagas abaixo dos inscritos local sem nome horario incompleto se sobrepoem escolha a data do primeiro dia programacao do curso recarregue a pagina
 ---
 
 Tudo de curso acontece em **Gestão › Cursos**. A lista mostra cada curso num
@@ -68,22 +68,31 @@ O menu tem também:
 inscrições de todos os cursos. O passo a passo do montador está em
 [Como montar um relatório](?topico=montar-relatorio).
 
+Na planilha, cada curso é uma linha. *Início* e *Término* são o primeiro e o
+último horário da programação, e *Sala* é a sala principal (a do primeiro
+horário numa sala; vazia no curso todo em local externo). A programação dia a
+dia não vai para a planilha.
+
 ## Criando um curso
 
 O formulário tem três abas:
 
-- **Informações** — título, **Status** (a situação), sala, datas, horários, valor, carga
-  horária, prazo de inscrição, nº do evento e mínimo de alunos.
+- **Informações** — **Status** (a situação), nº do evento, título, a
+  **Programação** (os dias, os horários e o local de cada horário), prazo de
+  inscrição, valor, carga horária, mínimo de alunos, **Vagas** e observações.
 - **Descrição** — o texto completo que aparece na página do curso no site.
 - **Imagens** — a capa e a galeria de fotos.
 
-Campos com **\*** são obrigatórios. A **sala** é obrigatória: é ela que põe o
-curso na agenda e evita que duas coisas sejam marcadas no mesmo horário.
+Campos com **\*** são obrigatórios. Não há campo de sala nem de datas: cada
+horário da programação tem o seu local, numa sala do Sindicato ou num local
+externo, e é ele que ocupa a sala na agenda. O passo a passo está em
+[Como criar um curso](?topico=como-criar-curso).
 
 > **Curso parecido com um que já houve?** Use **Duplicar curso**, no menu
-> **Mais** (o **⋯**) do cartão. Ele abre a criação já preenchida, com a capa e
-> os instrutores copiados, e deixa em branco justamente o que muda: datas,
-> prazo e nº do evento. Vem como
+> **Mais** (o **⋯**) do cartão. Ele abre a criação já preenchida, com a
+> programação, as vagas, a capa e os instrutores copiados, e deixa em branco
+> justamente o que muda: o **Começa em** (a data do primeiro dia), o prazo e o
+> nº do evento. Vem como
 > **Rascunho**, então dá para ajustar com calma antes de publicar. A galeria de
 > fotos não é copiada — aquelas fotos eram do curso passado.
 
@@ -110,13 +119,79 @@ campo em branco era ignorado e o valor antigo continuava lá.
 
 *Valor*, *Carga horária* e *Mín. alunos* são numéricos e o sistema não guarda
 "vazio" para eles: ao apagar, ficam **0**. Na tela, o campo aparece em branco
-mesmo assim.
+mesmo assim. *Vagas* é diferente: vazio volta para a capacidade da sala
+principal.
 
 ### Prazo de inscrição
 
 O prazo vale **até o fim do dia** que você escolher. Se você também informar a
 hora, vale até aquela hora. O site desliga o botão *Inscrever-se* e escreve o
 motivo: prazo vencido, lotado, já começou ou já terminou.
+
+## A programação no site
+
+O site escolhe sozinho como mostrar os horários do curso:
+
+| Como é a programação | O que a página do curso mostra |
+|---|---|
+| Um horário por dia, o mesmo todos os dias, em dias seguidos e na mesma sala. Os cursos cadastrados antes da programação também ficam assim | Como sempre: **Período**, **Horário** e **Local** |
+| Qualquer outra: dois horários no dia (o almoço), um dia com outro horário, um dia pulado, um local externo, mais de uma sala | **Programação**, na lateral, no lugar de **Horário** e **Local**: um bloco por dia (*seg, 05/10*) e uma linha por horário (*08:00–12:00 · AUDITORIO*) |
+
+No segundo caso:
+
+- o topo da página mostra o período e o lugar. Com mais de um lugar, mostra
+  *Vários locais*;
+- o horário num local externo traz embaixo **Como chegar**, que abre e fecha
+  com a descrição do lugar. O link do mapa que estiver na descrição se clica e
+  abre em outra aba;
+- depois de se inscrever, a pessoa vê a mesma programação na tela *Inscrição
+  realizada*;
+- nessa tela, **Adicionar à agenda** põe um compromisso por horário na agenda
+  da pessoa, **Abrir no Google Agenda** marca o primeiro horário, com a
+  programação inteira na descrição, e **Enviar para meu WhatsApp** leva o
+  período e *Programação no link:*.
+
+> A descrição do local externo é pública. Telefone de uma pessoa só entra nela
+> com a autorização da pessoa. Veja
+> [Como criar um curso](?topico=como-criar-curso), na seção *Sala ou local
+> externo*.
+
+## Mudar a programação depois de publicado
+
+Dá para mudar a programação a qualquer hora, em **Editar**: com o curso
+publicado, com inscritos e até **em andamento**. Você pode acrescentar
+horários, trocar o local, corrigir um horário que já passou ou tirar um dia.
+
+- **O sistema não avisa os inscritos.** Mudou dia, horário ou local de um curso
+  com inscritos? Avise cada um por telefone ou WhatsApp. Na aba **Inscrições**,
+  use **Copiar telefones** ou os ícones **Conversar no WhatsApp** e **Ligar** de
+  cada linha.
+- **A sala só é conferida nos horários novos ou mudados.** Um horário que ficou
+  igual não é conferido de novo. Assim, um choque antigo de agenda não trava a
+  edição do curso.
+- **As vagas podem mudar.** Com o campo **Vagas** vazio, as vagas são a
+  capacidade da sala do primeiro horário numa sala. Se ela passa a ser uma sala
+  menor, as vagas acompanham, e o sistema não deixa ficar com menos vagas do
+  que inscritos.
+- **Mudar a data do primeiro dia não muda o prazo de inscrição.** Depois de
+  mexer no **Começa em**, confira o **Inscrições até (data)**.
+- **O dia do início é o do primeiro horário.** É ele que decide se o curso fica
+  em **Próximos** ou em **Armazenados**.
+- **O jeito de mostrar no site pode mudar.** Um curso que era "o mesmo horário
+  todo dia" e ganha um intervalo, um dia pulado ou um local externo passa a
+  mostrar a **Programação** dia a dia (veja a seção acima). A ficha de
+  inscrição e a lista de presença também mudam (veja *Papelada*, mais abaixo).
+- **Mudar a descrição de um local externo** muda em todos os cursos que usam o
+  lugar.
+- **Duas pessoas com o mesmo curso aberto: vale a última que salvar.** O
+  sistema não avisa que outra pessoa salvou antes, e a gravação de quem salvou
+  por último desfaz a mudança da outra. Combine quem edita e recarregue a
+  página (**F5**) antes de mudar a programação de um curso em que outra pessoa
+  pode ter mexido.
+
+Curso cadastrado antes da programação: veja
+[Como criar um curso](?topico=como-criar-curso), na seção *Cursos cadastrados
+antes da programação*.
 
 ## Inscrições
 
@@ -145,6 +220,20 @@ em **Desmarcar confirmação**.
 Inscrição não confirmada **não impede o curso de começar** — ela só fica lá,
 contando no aviso do painel. Quando está tudo certo, **Confirmar todas**, no
 topo, resolve a lista inteira de uma vez.
+
+### Filtrar as inscrições
+
+A aba tem um filtro com três opções: **Todas**, **Confirmadas** e **A
+confirmar**. Cada uma mostra a contagem entre parênteses, como **Confirmadas
+(12)**. Trocar a opção mostra só aquelas inscrições e volta para a primeira
+página.
+
+Com **A confirmar** escolhido, a inscrição que você confirma sai da lista. Assim
+você vai confirmando uma por uma até não sobrar nenhuma.
+
+O filtro muda só o que aparece na tela. **Confirmar todas**, **Todos
+presentes**, a **Lista de presença**, a **Planilha** e o **Exportar todas**
+continuam valendo para todas as inscrições do curso, seja qual for a opção.
 
 ### Os botões de cada inscrição
 
@@ -227,6 +316,18 @@ No topo da lista:
   das confirmadas. Veja [Como montar um relatório](?topico=montar-relatorio).
 - **Lista de presença** — o PDF para assinar no dia, só com as confirmadas.
 
+**No curso que mostra a Programação dia a dia no site** (veja
+[A programação no site](#a-programacao-no-site)), os dois documentos
+acompanham a programação:
+
+- a **ficha de inscrição** ganha uma segunda página, *PROGRAMAÇÃO DO CURSO*,
+  com a tabela *DIA*, *HORÁRIO* e *LOCAL* e a descrição de cada local externo.
+  A página do formulário do SENAR não muda;
+- a **Lista de presença** sai com uma folha por dia que tem horário, cada uma
+  com o *HORÁRIO* e o *LOCAL* daquele dia (*08:00–12:00 e 13:30–17:00*).
+
+Nos outros cursos, a ficha e a lista ficam como sempre.
+
 A ficha de inscrição leva os dados do cadastro da pessoa. Por isso, **Baixar
 ficha de inscrição** e **Exportar todas** pedem também a permissão de ver
 usuários. Sem ela, os dois ficam desligados, e a dica diz *Pede a permissão
@@ -271,9 +372,25 @@ você quer: se o curso não vai mais acontecer, mude a situação para **Rascunh
 
 | O que aconteceu | O que fazer |
 |---|---|
+| Ao salvar o curso: *No dia 06/10, das 08:00 às 12:00, a sala AUDITORIO está ocupada: Reunião "Diretoria" (06/10, 10:00–11:00).* A linha do horário fica em vermelho com *Sala AUDITORIO ocupada: …* | Outro curso ou uma reserva já usa a sala nesse horário. Mude o horário ou o local da linha marcada (a marca some quando a linha muda), ou combine com quem marcou a outra coisa. A mensagem traz uma frase por horário do curso. Se duas coisas ocupam a sala no mesmo horário, as duas vêm na mesma frase: *…a sala AUDITORIO está ocupada: Reunião "Diretoria" (05/10, 08:00–09:00) e Evento "Feira" (05/10, 10:00–11:00).* Com mais de três horários com choque, a mensagem termina em *E mais 2 horários com conflito.*, e todas as linhas com choque ficam marcadas |
+| *O curso já tem 25 inscritos e ficaria com 20 vagas. Aumente as vagas ou escolha outra sala.* | A mudança deixaria menos vagas do que inscritos. Digite em **Vagas** um número pelo menos igual ao de inscritos, ou deixe o horário numa sala que caiba todo mundo |
+| *Informe o número de vagas: o curso não usa sala do Sindicato.* | Nenhum horário é numa sala do Sindicato, então o campo **Vagas** é obrigatório. Digite o número de vagas |
+| *No dia 05/10, das 08:00 às 12:00: escolha uma sala do Sindicato ou um local externo.* | O **Local** da linha está vazio, ou é **Local externo…** sem nome. Escolha a sala ou escreva o **Nome do local** |
+| *Dê um nome ao local externo (de 2 a 120 letras).* | O **Nome do local** está curto ou comprido demais. Escreva o nome do lugar, como *Sítio São João* |
+| *No dia 05/10, preencha o início e o término do horário.* | A linha está incompleta. Preencha o **Início** e o **Término**, ou tire a linha no **X** |
+| *No dia 05/10, o horário que começa às 14:00 precisa terminar depois do início.* | O **Término** está antes do **Início**. Confira os dois. Aula que passa da meia-noite vira dois horários: um até 23:59 e outro a partir de 00:00 no dia seguinte |
+| *Dois horários se sobrepõem no dia 05/10: 08:00–12:00 e 11:00–13:00.* | A turma não fica em dois lugares ao mesmo tempo. Acerte um dos dois horários |
+| *Escolha a data do primeiro dia.* | O **Começa em** está vazio. Acontece no **Duplicar curso**, que deixa a data em branco. Escolha a data e salve de novo |
+| *Adicione pelo menos um horário na programação.* | A programação está vazia. Preencha pelo menos um horário |
+| *Este curso tem programação por dia. Recarregue a página (Ctrl+F5) para editar a programação.* | A sua tela é de antes de o sistema ser atualizado. Aperte **Ctrl+F5**, abra o curso de novo e refaça a mudança |
+| *Um dos horários não pertence a este curso. Recarregue a página e tente de novo.* | Alguém mudou a programação deste curso enquanto a sua tela estava aberta. Recarregue a página, abra o curso de novo e refaça a mudança |
+| *A programação deste curso foi alterada em outra tela enquanto você editava. Recarregue a página (F5) e confira os horários antes de salvar de novo.* | Duas telas salvaram a programação deste curso no mesmo instante, e a sua mudança não foi gravada. Aperte **F5**, abra o curso de novo, confira os horários que ficaram gravados e refaça a sua mudança |
+| Os inscritos não ficaram sabendo da mudança de horário | O sistema não avisa ninguém. Avise por telefone ou WhatsApp: veja [Mudar a programação depois de publicado](#mudar-a-programacao-depois-de-publicado) |
 | O curso sumiu da lista | Olhe na aba **Armazenados**. No dia do início, o curso sai de **Próximos** sozinho. Se não estiver lá, tire a busca e o filtro de **Ano** |
 | A aba diz *Nenhum curso próximo* ou *Nenhum curso armazenado* | A aba está vazia, mas o curso pode estar na outra |
 | O **Exportar** não levou um curso que eu queria | Ele leva só a aba aberta, com a busca e o ano. Troque de aba ou tire os filtros e exporte de novo, ou marque os cursos e use **Selecionados** |
+| Não acho uma inscrição na lista | Confira se o filtro está em **Todas**. Em **Confirmadas** ou **A confirmar**, a lista mostra só uma parte das inscrições |
+| Confirmei uma inscrição e ela sumiu da lista | O filtro está em **A confirmar**, e ela já não está a confirmar. A inscrição continua no curso: escolha **Todas** ou **Confirmadas** para vê-la |
 | *Nenhuma inscrição confirmada para a lista de presença.* | A **Lista de presença** só leva as inscrições confirmadas. Confirme as inscrições e gere de novo |
 | *O documento não foi gerado: não deu para registrar na auditoria. Confira a internet e tente de novo.* | A **Lista de presença** ou a ficha não sai sem ficar na Auditoria, e o registro falhou. Confira a internet e clique de novo |
 | *Muitos documentos seguidos. Aguarde um minuto e tente de novo.* | Passou de 30 documentos num minuto, somando todo mundo que usa a mesma internet. Espere um minuto e clique de novo |

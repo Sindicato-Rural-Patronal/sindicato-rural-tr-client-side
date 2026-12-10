@@ -69,6 +69,9 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   registrationDeadline: 'Prazo de inscrição',
   workloadHours: 'Carga horária',
   minStudents: 'Mínimo de alunos',
+  // Programação dos cursos (decisão 008): os horários e as vagas do curso.
+  schedule: 'Programação',
+  seats: 'Vagas',
   eventNumber: 'Número do evento',
   observations: 'Observações',
   course: 'Curso',

@@ -46,7 +46,8 @@ cadastro pode entrar, com cargo e ordem de exibição.
 
 Nome, descrição e capacidade das seis salas. São poucas e quase nunca mudam,
 por isso viraram um ajuste aqui em vez de item do menu. A capacidade aparece
-depois, quando você escolhe a sala de um curso. Veja
+depois, quando você escolhe a sala de um horário do curso, e vale como as vagas
+do curso que deixa o campo **Vagas** vazio. Veja
 [Salas, reservas e agenda](?topico=salas-e-agenda).
 
 ## Sobre as permissões desta tela

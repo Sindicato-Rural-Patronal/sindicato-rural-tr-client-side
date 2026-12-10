@@ -56,6 +56,7 @@ import {
   isNewsLive, isScheduled, scheduleLabel, scheduleToForm, scheduleToPublishAt,
   validateSchedule, type NewsScheduleForm,
 } from '@/lib/news-schedule'
+import { wallDateMonthShort } from '@/lib/brasilia-time'
 import { copyText } from '@/lib/copy-text'
 import { upperNoAccents } from '@/utils/text-format'
 
@@ -842,11 +843,9 @@ function AdminNewsCard({
 }) {
   const { t } = useTranslation()
   const { can } = usePermissions()
-  const date = news.publishedAt
-    ? new Date(news.publishedAt).toLocaleDateString('pt-BR', {
-        day: '2-digit', month: 'short', year: 'numeric',
-      })
-    : null
+  // Hora de parede (decisão 004): lida pelos dígitos. Com `new Date(...)` a
+  // notícia publicada entre 0h e 2h59 aparecia com o dia anterior.
+  const date = news.publishedAt ? wallDateMonthShort(news.publishedAt) : null
   const scheduled = isScheduled(news.publishAt)
   const live = isNewsLive(news)
   const publicPath = `/noticias/${news.id}`

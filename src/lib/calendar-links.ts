@@ -2,6 +2,8 @@
 // texto para o WhatsApp. Datas/horas do curso são a hora "de parede" de Brasília
 // (UTC-3 fixo, sem horário de verão desde 2019).
 
+import type { CourseSession } from '@/@types/course'
+import { scheduleText } from '@/lib/course-schedule'
 import { fileSlug } from '@/utils/download'
 
 export type CourseEvent = {
@@ -18,6 +20,27 @@ export type CourseEvent = {
   location: string
   /** Endereço da página do curso. */
   url: string
+  /**
+   * Programação por dia (curso BY_DAY, decisão 008). Com ela, o .ics traz um
+   * evento por horário, o Google o primeiro horário com a programação na
+   * descrição, e o WhatsApp o período e "Programação no link". Sem ela (DAILY e
+   * CONTINUOUS), tudo como antes.
+   */
+  sessions?: CourseSession[]
+}
+
+/** Horário de parede (ISO com Z) → o instante de verdade (Brasília = UTC-3). */
+function wallToInstant(iso: string): Date | null {
+  const ms = Date.parse(iso)
+  return Number.isNaN(ms) ? null : new Date(ms + BRASILIA_OFFSET_HOURS * 3_600_000)
+}
+
+/** Os horários válidos da programação, em ordem (vazio = curso sem programação por dia). */
+function sessionsOf(ev: CourseEvent): { session: CourseSession; start: Date; end: Date }[] {
+  return (ev.sessions ?? [])
+    .map(session => ({ session, start: wallToInstant(session.startTime), end: wallToInstant(session.endTime) }))
+    .filter((s): s is { session: CourseSession; start: Date; end: Date } => !!s.start && !!s.end && s.end > s.start)
+    .sort((a, b) => a.start.getTime() - b.start.getTime())
 }
 
 const BRASILIA_OFFSET_HOURS = 3
@@ -108,6 +131,8 @@ function foldLine(line: string): string {
 
 /** Conteúdo do arquivo .ics do curso (null se as datas forem inválidas). */
 export function buildCourseIcs(ev: CourseEvent, now: Date = new Date()): string | null {
+  const sessions = sessionsOf(ev)
+  if (sessions.length > 0) return buildSessionsIcs(ev, sessions, now)
   const times = courseEventTimes(ev)
   if (!times) return null
   const lines = [
@@ -136,8 +161,47 @@ export function buildCourseIcs(ev: CourseEvent, now: Date = new Date()): string 
   return lines.map(foldLine).join('\r\n') + '\r\n'
 }
 
+/** BY_DAY: um VEVENT por horário, cada um com o seu local. */
+function buildSessionsIcs(ev: CourseEvent, sessions: ReturnType<typeof sessionsOf>, now: Date): string {
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Sindicato Rural de Terra Roxa//Cursos//PT-BR',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    ...sessions.flatMap(({ session, start, end }, i) => [
+      'BEGIN:VEVENT',
+      `UID:curso-${ev.id}-${session.id || i + 1}@sindicatoruraltr`,
+      `DTSTAMP:${utcStamp(now)}`,
+      `DTSTART:${utcStamp(start)}`,
+      `DTEND:${utcStamp(end)}`,
+      `SUMMARY:${icsText(ev.title)}`,
+      ...(session.place.name ? [`LOCATION:${icsText(session.place.name)}`] : []),
+      `DESCRIPTION:${icsText(ev.url)}`,
+      `URL:${ev.url}`,
+      'END:VEVENT',
+    ]),
+    'END:VCALENDAR',
+  ]
+  return lines.map(foldLine).join('\r\n') + '\r\n'
+}
+
 /** Link "adicionar ao Google Agenda" (null se as datas forem inválidas). */
 export function googleCalendarUrl(ev: CourseEvent): string | null {
+  const sessions = sessionsOf(ev)
+  if (sessions.length > 0) {
+    // O Google cria um evento só: o primeiro horário, com a programação inteira na descrição.
+    const first = sessions[0]
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: ev.title,
+      dates: `${utcStamp(first.start)}/${utcStamp(first.end)}`,
+      details: `Programação:\n${scheduleText(sessions.map(s => s.session))}\n\n${ev.url}`,
+      location: first.session.place.name,
+      ctz: 'America/Sao_Paulo',
+    })
+    return `https://calendar.google.com/calendar/render?${params.toString()}`
+  }
   const times = courseEventTimes(ev)
   if (!times) return null
   const params = new URLSearchParams({
@@ -163,6 +227,10 @@ export function courseDaysLabel(startDate: string, endDate: string): string {
 
 /** Texto com os dados do curso (só fatos: nome, data, horário, local e link). */
 export function courseShareText(ev: CourseEvent): string {
+  if (sessionsOf(ev).length > 0) {
+    // BY_DAY: os horários e os lugares mudam de um dia para o outro; ficam no link.
+    return [ev.title, `Data: ${courseDaysLabel(ev.startDate, ev.endDate)}`, 'Programação no link:', ev.url].join('\n')
+  }
   const lines = [
     ev.title,
     `Data: ${courseDaysLabel(ev.startDate, ev.endDate)}`,

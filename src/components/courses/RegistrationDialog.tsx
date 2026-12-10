@@ -7,6 +7,8 @@ import {
   buildCourseIcs, googleCalendarUrl, icsFileName, whatsappShareUrl, type CourseEvent,
 } from '@/lib/calendar-links'
 import { phoneDigits } from '@/lib/org-contact'
+import { isByDay } from '@/lib/course-schedule'
+import { CourseSchedule } from '@/components/courses/CourseSchedule'
 import { cn } from '@/lib/utils'
 import { CPF_LABEL } from '@/lib/cin'
 import {
@@ -81,7 +83,10 @@ function RegisteredView({ course, already, onClose }: { course: Course; already:
     endTime: course.endTime,
     location: course.location,
     url: `${window.location.origin}/cursos/${course.id}`,
+    // BY_DAY: o .ics leva um evento por horário, e o Google e o WhatsApp a programação.
+    ...(isByDay(course) ? { sessions: course.schedule } : {}),
   }
+  const byDay = isByDay(course)
   const googleUrl = googleCalendarUrl(event)
   const days = course.startDate === course.endDate
     ? formatDateFromString(course.startDate)
@@ -117,15 +122,27 @@ function RegisteredView({ course, already, onClose }: { course: Course; already:
           <Calendar className="mt-0.5 size-4 shrink-0 text-faint-foreground" aria-hidden />
           <p><span className="text-muted-foreground">{t('courseDetail.period')}: </span><span className="num">{days}</span></p>
         </div>
-        <div className="flex items-start gap-2.5">
-          <Clock className="mt-0.5 size-4 shrink-0 text-faint-foreground" aria-hidden />
-          <p><span className="text-muted-foreground">{t('courseDetail.schedule')}: </span><span className="num">{course.startTime} – {course.endTime}</span></p>
-        </div>
-        {course.location && (
+        {byDay ? (
           <div className="flex items-start gap-2.5">
-            <MapPin className="mt-0.5 size-4 shrink-0 text-faint-foreground" aria-hidden />
-            <p><span className="text-muted-foreground">{t('courseDetail.location')}: </span>{course.location}</p>
+            <Clock className="mt-0.5 size-4 shrink-0 text-faint-foreground" aria-hidden />
+            <div className="min-w-0 flex-1">
+              <p className="text-muted-foreground">{t('courseDetail.program')}:</p>
+              <CourseSchedule sessions={course.schedule ?? []} className="mt-1.5" />
+            </div>
           </div>
+        ) : (
+          <>
+            <div className="flex items-start gap-2.5">
+              <Clock className="mt-0.5 size-4 shrink-0 text-faint-foreground" aria-hidden />
+              <p><span className="text-muted-foreground">{t('courseDetail.schedule')}: </span><span className="num">{course.startTime} – {course.endTime}</span></p>
+            </div>
+            {course.location && (
+              <div className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-faint-foreground" aria-hidden />
+                <p><span className="text-muted-foreground">{t('courseDetail.location')}: </span>{course.location}</p>
+              </div>
+            )}
+          </>
         )}
       </div>
 

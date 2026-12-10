@@ -125,35 +125,99 @@ describe('CourseFormDialog — criação', () => {
   it('renderiza título "Novo Curso"', async () => {
     await renderCourseFormDialog(null)
     expect(screen.getByText('Novo Curso')).toBeInTheDocument()
+    // Saíram a sala e as datas do curso: a programação tem o lugar de cada horário.
+    expect(screen.queryByText('Sala')).not.toBeInTheDocument()
+    expect(screen.getByText('Programação')).toBeInTheDocument()
+    expect(screen.getByText('1 dia · 0 h')).toBeInTheDocument()
   }, 15000)
 
-  it('botão Criar desabilitado com form inválido', async () => {
+  it('salvar sem a programação mostra o que falta e não chama a API', async () => {
     await renderCourseFormDialog(null)
-    const btn = screen.getByRole('button', { name: 'Criar' })
-    expect(btn).toBeDisabled()
+    const criar = screen.getByRole('button', { name: 'Criar' })
+    await waitFor(() => expect(criar).not.toBeDisabled())
+    fireEvent.click(criar)
+    expect(await screen.findAllByText('Escolha a data do primeiro dia.')).not.toHaveLength(0)
+    expect(screen.getByText('No dia 1, preencha o início e o término do horário.')).toBeInTheDocument()
+    expect(createMutate).not.toHaveBeenCalled()
   }, 15000)
 
-  // O botão segue a validade do schema (título, datas e horários de início/fim).
-  // A sala é cobrada só no submit, então não entra aqui.
-  it('botão Criar habilitado após preencher campos obrigatórios', async () => {
+  it('cria com a programação, a sala principal derivada e a carga horária da soma', async () => {
+    createMutate.mockResolvedValue({ json: () => Promise.resolve({ id: 'novo' }) })
     const user = userEvent.setup()
     await renderCourseFormDialog(null)
 
-    const btn = screen.getByRole('button', { name: 'Criar' })
     await user.type(screen.getByPlaceholderText(/Manejo/i), 'Curso de Soja')
+    const [comecaEm] = screen.getAllByTestId('date-picker')
+    fireEvent.change(comecaEm, { target: { value: '2026-10-01' } })
+    fireEvent.change(screen.getByLabelText('Início'), { target: { value: '08:00' } })
+    fireEvent.change(screen.getByLabelText('Término'), { target: { value: '12:00' } })
+    await user.selectOptions(screen.getByLabelText('Local'), 'room-1')
 
-    const [startDate, endDate] = screen.getAllByTestId('date-picker')
-    fireEvent.change(startDate, { target: { value: '2026-10-01' } })
-    fireEvent.change(endDate, { target: { value: '2026-10-02' } })
+    // Vagas: vazio = capacidade da sala principal.
+    expect(screen.getByLabelText('Vagas')).toHaveAttribute('placeholder', 'Vazio = capacidade da sala Sala A (30)')
+    // Carga horária acompanha a soma.
+    expect(screen.getByLabelText('Carga horária')).toHaveValue(4)
 
-    const [startHour, endHour] = screen.getAllByDisplayValue('')
-      .filter(el => (el as HTMLInputElement).type === 'time')
-    await user.type(startHour, '08:00')
-    expect(btn).toBeDisabled()
-    await user.type(endHour, '17:00')
+    await user.click(screen.getByRole('button', { name: /Copiar o último dia/ }))
+    expect(screen.getByText('2 dias · 8 h')).toBeInTheDocument()
+    expect(screen.getByLabelText('Carga horária')).toHaveValue(8)
 
-    await waitFor(() => expect(btn).not.toBeDisabled())
-  }, 15000)
+    fireEvent.click(screen.getByRole('button', { name: 'Criar' }))
+    await waitFor(() => expect(createMutate).toHaveBeenCalled())
+    const body = createMutate.mock.calls[0][0]
+    expect(body).toMatchObject({
+      name: 'Curso de Soja',
+      roomId: 'room-1',
+      startTime: '2026-10-01T08:00:00.000Z',
+      endTime: '2026-10-02T12:00:00.000Z',
+      workloadHours: 8,
+      schedule: [
+        { startTime: '2026-10-01T08:00:00.000Z', endTime: '2026-10-01T12:00:00.000Z', roomId: 'room-1' },
+        { startTime: '2026-10-02T08:00:00.000Z', endTime: '2026-10-02T12:00:00.000Z', roomId: 'room-1' },
+      ],
+    })
+    expect(body).not.toHaveProperty('seats')
+  }, 20000)
+
+  it('curso todo em local externo: as vagas ficam obrigatórias', async () => {
+    const user = userEvent.setup()
+    await renderCourseFormDialog(null)
+    const [comecaEm] = screen.getAllByTestId('date-picker')
+    fireEvent.change(comecaEm, { target: { value: '2026-10-01' } })
+    fireEvent.change(screen.getByLabelText('Início'), { target: { value: '08:00' } })
+    fireEvent.change(screen.getByLabelText('Término'), { target: { value: '12:00' } })
+    await user.selectOptions(screen.getByLabelText('Local'), '__externo__')
+    await user.type(screen.getByLabelText('Nome do local'), 'Sítio São João')
+    expect(screen.getByText('Aparece no site do curso para quem vai se inscrever.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Vagas *')).toHaveAttribute('placeholder', 'Obrigatório: o curso não usa sala do Sindicato')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Criar' }))
+    expect(await screen.findAllByText('Informe o número de vagas: o curso não usa sala do Sindicato.')).not.toHaveLength(0)
+    expect(createMutate).not.toHaveBeenCalled()
+  }, 20000)
+
+  it('conflito de sala devolvido pela API marca a linha do horário', async () => {
+    const { ApiError } = await import('@/lib/api')
+    createMutate.mockRejectedValue(new ApiError(400, 'No dia 01/10, das 08:00 às 12:00, a sala Sala A está ocupada: Reunião "Diretoria" (01/10, 10:00–11:00).', {
+      conflicts: [{
+        index: 0, startTime: '2026-10-01T08:00:00.000Z', endTime: '2026-10-01T12:00:00.000Z', roomId: 'room-1', roomName: 'Sala A',
+        occupant: { kind: 'MEETING', id: 'b1', title: 'Diretoria', startTime: '2026-10-01T10:00:00.000Z', endTime: '2026-10-01T11:00:00.000Z' },
+      }],
+    }))
+    const user = userEvent.setup()
+    await renderCourseFormDialog(null)
+    const [comecaEm] = screen.getAllByTestId('date-picker')
+    fireEvent.change(comecaEm, { target: { value: '2026-10-01' } })
+    fireEvent.change(screen.getByLabelText('Início'), { target: { value: '08:00' } })
+    fireEvent.change(screen.getByLabelText('Término'), { target: { value: '12:00' } })
+    await user.selectOptions(screen.getByLabelText('Local'), 'room-1')
+    fireEvent.click(screen.getByRole('button', { name: 'Criar' }))
+
+    expect(await screen.findByText('Sala Sala A ocupada: Reunião "Diretoria" (01/10, 10:00–11:00).')).toBeInTheDocument()
+    // Mexer na linha tira a marca.
+    fireEvent.change(screen.getByLabelText('Término'), { target: { value: '10:00' } })
+    expect(screen.queryByText('Sala Sala A ocupada: Reunião "Diretoria" (01/10, 10:00–11:00).')).not.toBeInTheDocument()
+  }, 20000)
 })
 
 describe('CourseFormDialog — duplicar curso', () => {
@@ -204,12 +268,15 @@ describe('CourseFormDialog — duplicar curso', () => {
     // tira o Beltrano da cópia
     fireEvent.click(screen.getByRole('checkbox', { name: /Beltrano/ }))
 
-    const [startDate, endDate] = screen.getAllByTestId('date-picker')
-    fireEvent.change(startDate, { target: { value: '2026-10-01' } })
-    fireEvent.change(endDate, { target: { value: '2026-10-02' } })
-
+    // Sem o "Começa em", salvar pede a data do primeiro dia.
     const btn = screen.getByRole('button', { name: 'Criar' })
     await waitFor(() => expect(btn).not.toBeDisabled())
+    fireEvent.click(btn)
+    expect(await screen.findAllByText('Escolha a data do primeiro dia.')).not.toHaveLength(0)
+    expect(createMutate).not.toHaveBeenCalled()
+
+    const [comecaEm] = screen.getAllByTestId('date-picker')
+    fireEvent.change(comecaEm, { target: { value: '2026-10-01' } })
     fireEvent.click(btn)
 
     await waitFor(() => expect(createMutate).toHaveBeenCalled())
@@ -219,7 +286,8 @@ describe('CourseFormDialog — duplicar curso', () => {
       status: 'UNPUBLISHED',
       roomId: 'room-1',
       startTime: '2026-10-01T08:00:00.000Z',
-      endTime: '2026-10-02T17:00:00.000Z',
+      endTime: '2026-10-03T17:00:00.000Z',
+      // a carga digitada (16) não bate com a soma (27): fica a corrigida à mão
       workloadHours: 16,
       minStudents: 5,
       copyCoverFromCourseId: 'course-1',
@@ -228,6 +296,9 @@ describe('CourseFormDialog — duplicar curso', () => {
     })
     expect(body.eventNumber).toBeUndefined()
     expect(body.registrationDeadline).toBeUndefined()
+    // A API antiga não manda a programação: ela sai do bloco (3 dias, 08:00–17:00), sem ids.
+    expect(body.schedule).toHaveLength(3)
+    expect(body.schedule.every((s: { id?: string; roomId?: string }) => !s.id && s.roomId === 'room-1')).toBe(true)
   }, 15000)
 })
 
@@ -299,6 +370,8 @@ describe('CourseFormDialog — edição: apagar campos', () => {
     expect(body.price).toBeNull()
     expect(body.workloadHours).toBeNull()
     expect(body.minStudents).toBeNull()
+    expect(body.seats).toBeNull()
+    expect(body.schedule).toHaveLength(3)
     // o que não foi apagado segue com o valor
     expect(body).toMatchObject({ eventNumber: '261676', observations: 'Trazer bota' })
   }, 20000)

@@ -71,4 +71,14 @@ describe('ficha inscrição pdf', { timeout: 30_000 }, () => {
     const count = pdf.match(/\/Count\s+(\d+)/)?.[1]
     expect(count).toBe('2')
   })
+
+  it('curso BY_DAY: cada ficha ganha a página "Programação do curso"', async () => {
+    const sessions = [
+      { id: 's1', startTime: '2026-10-05T08:00:00.000Z', endTime: '2026-10-05T12:00:00.000Z', place: { kind: 'ROOM' as const, id: 'r1', name: 'Auditório', description: null } },
+      { id: 's2', startTime: '2026-10-06T13:30:00.000Z', endTime: '2026-10-06T17:00:00.000Z', place: { kind: 'EXTERNAL' as const, id: 'p1', name: 'Sítio São João', description: 'Estrada da Lagoa, km 4\nhttps://maps.example/sitio' } },
+    ]
+    const course = { eventNumber: '1', title: 'A', sessions }
+    const buf = await renderToBuffer(<FichaInscricaoDocument fichas={[{ course, user: sampleUser }, { course, user: sampleUser }]} />)
+    expect(buf.toString('latin1').match(/\/Count\s+(\d+)/)?.[1]).toBe('4')
+  })
 })

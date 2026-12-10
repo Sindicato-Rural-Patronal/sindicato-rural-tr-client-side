@@ -34,7 +34,7 @@ import {
 } from '@/components/export/MontadorDeFontes'
 import { textosDaAgenda } from '@/components/export/filter-texts'
 import {
-  KIND_LABEL, addDays, agendaCountLabel, agendaEntries, formatDateBr, isValidYmd, itemsByDay, itemsOfDay,
+  KIND_LABEL, addDays, agendaCountLabel, agendaCounts, agendaEntries, formatDateBr, isValidYmd, itemsByDay, itemsOfDay,
   plusOneHour, rangeLabel, visibleRange, weekDays, weekdayLong,
   type AgendaEntry, type AgendaTypeFilter, type AgendaView, type BookingType,
 } from '@/lib/agenda'
@@ -106,7 +106,9 @@ export function AgendaSection({
 
   // Uma busca por período: cursos (agenda das salas) e reservas (com o
   // responsável, que a agenda não traz). Nada é buscado dia a dia.
-  const schedule = useRoomSchedule({ from, to, roomId: sala }, { enabled: canRead })
+  // `includeExternal`: o curso num local externo também aparece na lista (sem a
+  // faixa de ocupação, que é por sala); com uma sala escolhida, não vem.
+  const schedule = useRoomSchedule({ from, to, roomId: sala, includeExternal: true }, { enabled: canRead })
   const bookings = useRoomBookings(
     { from, to, roomId: sala, type: bookingType, search: search || undefined },
     { enabled: canRead && showBookings },
@@ -127,8 +129,9 @@ export function AgendaSection({
     for (const day of perDay) for (const item of day.items) seen.set(item.key, item)
     return [...seen.values()]
   }, [perDay])
-  const cursosVisiveis = visiveis.filter(i => i.kind === 'COURSE').length
-  const contagem = agendaCountLabel(cursosVisiveis, visiveis.length - cursosVisiveis)
+  // Cursos distintos: um curso de três horários conta uma vez.
+  const contas = agendaCounts(visiveis)
+  const contagem = agendaCountLabel(contas.courses, contas.bookings)
 
   const carregando = (canRead && showBookings && bookings.isLoading) || (canRead && showCourses && schedule.isLoading)
   const erro = (showBookings && bookings.isError) || (showCourses && schedule.isError)

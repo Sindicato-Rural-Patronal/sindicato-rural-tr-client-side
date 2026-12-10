@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { ROOM_NAMES } from '@/lib/room-names'
+import type { ScheduleForm } from '@/lib/course-schedule'
 
 const cpfSchema = z.string().min(1, 'CPF obrigatório')
   .refine(v => v.replace(/\D/g, '').length === 11, 'CPF inválido')
@@ -20,17 +21,20 @@ export const roomSchema = z.object({
   maxCapacity: z.number().int().min(1, 'Mínimo 1'),
 })
 
+const SEATS_INTEGER = 'As vagas precisam ser um número inteiro maior que zero.'
+
 export const courseBaseSchema = z.object({
   // Título em branco é permitido: o backend grava "CURSO SEM NOME". O cadastro
-  // costuma começar pela sala e pelas datas, para já reservar a agenda.
+  // costuma começar pela programação, para já reservar a agenda.
   name:            z.string().optional().default(''),
   description:     z.string().optional().default(''),
-  roomId:          z.string().optional(),
   status:          z.enum(['PUBLIC', 'PRIVATE', 'UNPUBLISHED', 'IN_PROGRESS', 'COMPLETED']),
-  startDate:       z.string().min(1, 'Data de início obrigatória'),
-  startHour:       z.string().min(1, 'Horário de início obrigatório'),
-  endDate:         z.string().min(1, 'Data de término obrigatória'),
-  endHour:         z.string().min(1, 'Horário de término obrigatório'),
+  // Programação (decisão 008): os dias e horários do editor. As regras (com as
+  // mensagens da API) ficam em `validateSchedule`, conferidas ao salvar.
+  schedule:        z.custom<ScheduleForm>(v => !!v && typeof v === 'object' && Array.isArray((v as ScheduleForm).days)),
+  // Vagas do curso (6.8): vazio = a capacidade da sala principal. Obrigatório
+  // sem sala (`validateSeats`, que olha a programação).
+  seats:           z.number().int(SEATS_INTEGER).min(1, SEATS_INTEGER).max(10_000, 'As vagas vão até 10.000.').nullable().optional(),
   // null = campo vazio na tela. `undefined` não serve: o React Hook Form devolve
   // o valor padrão (o do curso) quando o campo vira undefined.
   price:           z.number().min(0).nullable().optional(),

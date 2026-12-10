@@ -1,11 +1,14 @@
-import { formatDateBr, isValidYmd, toWallIso, wallDate, wallTime } from '@/lib/agenda'
+import { formatDateBr, isValidYmd } from '@/lib/agenda'
+import { nowWallClock, toWallIso, wallDate, wallTime } from '@/lib/brasilia-time'
 
 // Agendamento de notícia. `publishAt` é hora "de parede" de Brasília rotulada
 // em UTC ("…T08:00:00.000Z" = 08:00 em Terra Roxa), igual aos cursos e às
 // reservas de sala. Funções puras: nada aqui usa o fuso do navegador a não ser
-// `nowWallClock`, que converte o relógio do computador para o de Brasília.
+// `nowWallClock` (lib/brasilia-time), que lê o relógio de Brasília.
 
-const BRASILIA_OFFSET_MS = 3 * 60 * 60 * 1000
+/** "Agora" no mesmo formato dos horários gravados. Mora em lib/brasilia-time (decisão 004). */
+export { nowWallClock }
+
 const HOUR_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 
 export type NewsPublishMode = 'now' | 'scheduled'
@@ -16,11 +19,6 @@ export type NewsScheduleForm = {
   date: string
   /** "HH:MM". */
   hour: string
-}
-
-/** "Agora" no mesmo formato dos horários gravados (relógio de Brasília com Z). */
-export function nowWallClock(now: Date = new Date()): string {
-  return new Date(now.getTime() - BRASILIA_OFFSET_MS).toISOString()
 }
 
 /** Notícia marcada para entrar no ar depois. */

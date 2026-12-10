@@ -1,7 +1,7 @@
 import { Document, Page, View, Text, StyleSheet, pdf } from '@react-pdf/renderer'
 import { saveBlob, fileSlug } from '@/utils/download'
 import {
-  KIND_LABEL, agendaFileName, formatDateBr, rangeLabel, timeRangeLabel, weekdayLong,
+  KIND_LABEL, agendaFileName, entryPlaceLabel, formatDateBr, rangeLabel, timeRangeLabel, weekdayLong,
   type AgendaEntry,
 } from '@/lib/agenda'
 
@@ -54,7 +54,7 @@ function DayTable({ day }: { day: AgendaPdfDay }) {
           <View style={styles.th}>
             <Text style={[styles.cTime, styles.thText]}>HORÁRIO</Text>
             <Text style={[styles.cTitle, styles.thText]}>TÍTULO</Text>
-            <Text style={[styles.cRoom, styles.thText]}>SALA</Text>
+            <Text style={[styles.cRoom, styles.thText]}>LOCAL</Text>
             <Text style={[styles.cKind, styles.thText]}>TIPO</Text>
             <Text style={[styles.cResp, styles.thText]}>RESPONSÁVEL</Text>
           </View>
@@ -62,7 +62,7 @@ function DayTable({ day }: { day: AgendaPdfDay }) {
             <View key={item.key} style={styles.tr}>
               <Text style={styles.cTime}>{timeRangeLabel(item)}</Text>
               <Text style={styles.cTitle}>{item.title}</Text>
-              <Text style={styles.cRoom}>{item.roomName}</Text>
+              <Text style={styles.cRoom}>{entryPlaceLabel(item)}</Text>
               <Text style={styles.cKind}>{KIND_LABEL[item.kind]}</Text>
               <Text style={styles.cResp}>{item.responsible ?? ''}</Text>
             </View>

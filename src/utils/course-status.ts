@@ -1,3 +1,5 @@
+import { brasiliaToday, nowWallClock } from '@/lib/brasilia-time'
+
 export type CourseSituation = 'open' | 'in_progress' | 'closed'
 
 /**
@@ -6,15 +8,11 @@ export type CourseSituation = 'open' | 'in_progress' | 'closed'
  */
 export type RegistrationBlock = 'ended' | 'in_progress' | 'deadline' | 'full' | null
 
-const BRASILIA_OFFSET_MS = 3 * 60 * 60 * 1000
-
 /**
- * Hoje em Brasília, "YYYY-MM-DD" (UTC-3 fixo — sem horário de verão desde 2019).
- * Não usa o fuso do aparelho: o prazo é o mesmo para quem abre de qualquer lugar.
+ * Hoje em Brasília, "YYYY-MM-DD". Mora em lib/brasilia-time (decisão 004);
+ * continua exportada daqui para quem já importava.
  */
-export function brasiliaToday(now: Date = new Date()): string {
-  return new Date(now.getTime() - BRASILIA_OFFSET_MS).toISOString().slice(0, 10)
-}
+export { brasiliaToday }
 
 // Datas vêm como "YYYY-MM-DD" (ou ISO com a hora "de parede" + Z): o dia é o começo da string.
 function dayOf(iso: string | null | undefined): string | null {
@@ -43,8 +41,8 @@ export function isRegistrationDeadlinePassed(
   if (!day) return false
   const hm = deadlineTimeOf(time)
   if (!hm) return day < brasiliaToday(now)
-  // Compara em "hora de parede": o prazo como se fosse UTC e o agora deslocado para Brasília.
-  return now.getTime() - BRASILIA_OFFSET_MS > Date.parse(`${day}T${hm}:00.000Z`)
+  // Compara em "hora de parede": o prazo e o agora de Brasília, os dois escritos com Z.
+  return Date.parse(nowWallClock(now)) > Date.parse(`${day}T${hm}:00.000Z`)
 }
 
 /** O curso terminou quando o dia do fim (Brasília) já passou — no último dia ainda não. */

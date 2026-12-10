@@ -13,6 +13,8 @@ describe('auditoria: nome dos campos', () => {
     expect(auditFieldLabel('endTime')).toBe('Término')
     expect(auditFieldLabel('permissions')).toBe('Permissões')
     expect(auditFieldLabel('password')).toBe('Senha')
+    expect(auditFieldLabel('schedule')).toBe('Programação')
+    expect(auditFieldLabel('seats')).toBe('Vagas')
     expect(auditFieldLabel('campoNovo')).toBe('campoNovo')
   })
 })

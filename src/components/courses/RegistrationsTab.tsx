@@ -18,8 +18,11 @@ import { maskCPF, maskPhone } from '@/utils/masks'
 import { whatsappUrl, telHref, uniqueContactLines, phoneKey } from '@/lib/contact-links'
 import { copyText } from '@/lib/copy-text'
 import { cn } from '@/lib/utils'
+import { isByDay } from '@/lib/course-schedule'
 import { ExportMenu } from '@/components/export/ExportMenu'
 import { PermissionButton } from '@/components/PermissionButton'
+import { SegmentedControl } from '@/components/SegmentedControl'
+import type { SegmentedOption } from '@/components/SegmentedControl'
 import { CheckCheck, CircleCheckBig, Circle, CircleOff, ClipboardList, Eye, FileDown, FileSignature, Loader2, Mail, Paperclip, Phone, PlayCircle, UserCheck, UserPlus, UserRoundCheck, UserRoundX, UserX, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -85,6 +88,34 @@ async function mapWithConcurrency<T, R>(
 function plural(n: number, one: string, many: string) {
   return n === 1 ? `1 ${one}` : `${n} ${many}`
 }
+
+/**
+ * Filtro da lista de inscrições (SR-158): Todas, Confirmadas ou A confirmar. Vira o
+ * `confirmed` da página (`GET …/registrations?confirmed=true|false`; Todas não manda).
+ * Só a lista e a paginação mudam: "Confirmar todas", "Todos presentes", a lista de
+ * presença, as fichas, a planilha e "Copiar telefones/e-mails" continuam com todas.
+ */
+type FiltroInscricoes = 'todas' | 'confirmadas' | 'a-confirmar'
+
+const CONFIRMED_DO_FILTRO: Record<FiltroInscricoes, boolean | undefined> = {
+  todas: undefined,
+  confirmadas: true,
+  'a-confirmar': false,
+}
+
+/**
+ * O controle de segmento empilha rótulo e número em três colunas quando a aba é
+ * estreita (o celular: a 360 px a aba tem uns 275, e "Confirmadas" ocupa 82 dos 84
+ * de cada coluna, por isso o `px-0.5`), sem rolar de lado; de 448 px para cima, numa
+ * linha só. Mede o contêiner, não a tela.
+ */
+const FILTRO_ESTREITO = [
+  'w-full @md:w-auto',
+  '@max-md:grid @max-md:grid-cols-3',
+  '@max-md:[&>button]:h-auto @max-md:[&>button]:min-h-11 @max-md:[&>button]:flex-col @max-md:[&>button]:justify-center',
+  '@max-md:[&>button]:gap-0 @max-md:[&>button]:px-0.5 @max-md:[&>button]:py-1 @max-md:[&>button]:whitespace-normal',
+  '@max-md:[&>button]:text-center @max-md:[&>button]:leading-tight',
+].join(' ')
 
 // Inscrição feita pela equipe: escolhe a pessoa do cadastro.
 function AddRegistrationDialog({ courseId, open, onClose, registeredIds }: {
@@ -168,8 +199,16 @@ export function RegistrationsTab({
 }) {
   const [page, setPage] = useState(1)
   const limit = 20
-  const { data: resp, isLoading, isError: regsError, isFetching: regsFetching, refetch: refetchRegs } = useCourseRegistrations(courseId, { page, limit })
-  const registrations = resp?.data ?? []
+  // O filtro fica só no estado da aba: a aba da janela do curso não vai para a URL
+  // (o `?aba=` da rota só abre a janela), então ele volta a "Todas" ao reabrir.
+  const [filtro, setFiltro] = useState<FiltroInscricoes>('todas')
+  const confirmed = CONFIRMED_DO_FILTRO[filtro]
+  const { data: resp, isLoading, isError: regsError, isFetching: regsFetching, refetch: refetchRegs } = useCourseRegistrations(courseId, { page, limit, confirmed })
+  // A API sem o filtro (a da produção até subir a SR-157) ignora o `confirmed` e
+  // devolve todas: a página é filtrada aqui também, para a lista não mostrar o que
+  // não foi pedido. Com a API nova não muda nada.
+  const registrations = (resp?.data ?? []).filter(r => confirmed === undefined || r.confirmed === confirmed)
+  // Da lista filtrada: paginação e vazio.
   const total = resp?.total ?? 0
   const totalPages = resp ? Math.ceil(total / limit) : 1
   // Todas as inscrições (não só a página): quem já está inscrito, pendentes e contatos.
@@ -207,15 +246,54 @@ export function RegistrationsTab({
   const completed = courseStatus === 'COMPLETED'
   const registeredIds = allRegs.data ? new Set(allRegs.data.map(r => r.userDataId)) : undefined
   const pendingCount = allRegs.data?.filter(r => !r.confirmed).length ?? 0
+  // Quantas inscrições o curso tem, sem o filtro: o texto do topo, os botões que valem
+  // para todas e o "Todos (N)" da planilha. Em "Todas" é o total da página, como antes.
+  const totalTodas = filtro === 'todas' ? (resp ? total : undefined) : allRegs.data?.length
+  const temInscricoes = (totalTodas ?? total) > 0
+  // O número de cada opção do filtro sai da lista completa, sem chamada nova; enquanto
+  // ela carrega, só o rótulo.
+  const contagemDoFiltro: Record<FiltroInscricoes, number> | null = allRegs.data
+    ? { todas: allRegs.data.length, confirmadas: allRegs.data.length - pendingCount, 'a-confirmar': pendingCount }
+    : null
   // Presença: aparece quando o curso já começou (iniciado, concluído ou chegou o dia do início).
   const started = hasCourseStarted({ status: courseStatus, startDate: courseDetail?.startDate })
   const counts = allRegs.data ? attendanceCounts(allRegs.data) : null
   // "Todos presentes" só marca as confirmadas ainda sem marcar (mesma regra do backend).
   const unmarkedConfirmed = counts?.unmarked ?? 0
 
-  // Cancelar a última inscrição de uma página > 1 deixaria a lista vazia.
-  if (resp && total > 0 && page > totalPages) {
-    setPage(totalPages)
+  // Página que ficou vazia volta para a última que existe: cancelar a última inscrição
+  // de uma página > 1, ou confirmar a última de uma página com o filtro "A confirmar".
+  const ultimaPagina = Math.max(totalPages, 1)
+  if (resp && page > ultimaPagina) {
+    setPage(ultimaPagina)
+  }
+
+  // Trocar o filtro volta para a página 1 (a página 3 de "Todas" pode não existir em "Confirmadas").
+  function trocarFiltro(novo: FiltroInscricoes) {
+    setFiltro(novo)
+    setPage(1)
+  }
+
+  const opcoesDoFiltro: SegmentedOption<FiltroInscricoes>[] = ([
+    ['todas', t('admin.courses.registrationFilter.all')],
+    ['confirmadas', t('admin.courses.registrationFilter.confirmed')],
+    ['a-confirmar', t('admin.courses.registrationFilter.pending')],
+  ] as const).map(([value, rotulo]) => ({
+    value,
+    // Dois pedaços: numa linha no computador; rótulo em cima e número embaixo na aba
+    // estreita. O espaço fica fora dos `span` para o nome do botão ser "Todas (3)" (o
+    // flex não desenha o espaço solto; quem separa é o `gap` do botão).
+    label: (
+      <>
+        <span>{rotulo}</span>
+        {contagemDoFiltro && <>{' '}<span className="tabular-nums">({contagemDoFiltro[value]})</span></>}
+      </>
+    ),
+  }))
+  const vazioDoFiltro: Record<FiltroInscricoes, string> = {
+    todas: t('admin.courses.noRegistrations'),
+    confirmadas: t('admin.courses.registrationFilter.emptyConfirmed'),
+    'a-confirmar': t('admin.courses.registrationFilter.emptyPending'),
   }
 
   async function handleStart() {
@@ -280,6 +358,8 @@ export function RegistrationsTab({
           endTime: detail.endTime,
           location: detail.location,
           instructors,
+          // BY_DAY (decisão 008): uma folha por dia que tem horário, com o horário e o local do dia.
+          ...(isByDay(detail) ? { sessions: detail.schedule } : {}),
         },
         confirmed.map(r => ({ name: r.userData.name, cpf: r.userData.cpf })),
         `lista-presenca-${courseTitle}`,
@@ -352,7 +432,12 @@ export function RegistrationsTab({
     }
   }
 
-  const course = { eventNumber, title: courseTitle }
+  // BY_DAY (decisão 008): a ficha ganha a página "Programação do curso".
+  const course = {
+    eventNumber,
+    title: courseTitle,
+    ...(courseDetail && isByDay(courseDetail) ? { sessions: courseDetail.schedule } : {}),
+  }
 
   async function exportOne(userDataId: string, registrationId: string) {
     setFichaId(userDataId)
@@ -457,7 +542,10 @@ export function RegistrationsTab({
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm text-muted-foreground tabular-nums">
-            {resp ? `${total} ${t('admin.courses.registrations').toLowerCase()}` : t('common.loading')}
+            {totalTodas !== undefined
+              ? `${totalTodas} ${t('admin.courses.registrations').toLowerCase()}`
+              // Com filtro, o total vem da lista completa: se ela falhou, fica sem número.
+              : filtro !== 'todas' && allRegs.isError ? null : t('common.loading')}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             {inProgress && (
@@ -475,7 +563,7 @@ export function RegistrationsTab({
                 <CheckCheck /> Confirmar todas <span className="tabular-nums">({pendingCount})</span>
               </Button>
             )}
-            {canManage && total > 0 && !inProgress && !completed && (
+            {canManage && temInscricoes && !inProgress && !completed && (
               <Button size="sm" variant="outline" disabled={startCourse.isPending} onClick={() => setStartOpen(true)}>
                 {startCourse.isPending ? <Loader2 className="animate-spin" /> : <PlayCircle />}
                 {t('admin.courses.startCourse')}
@@ -489,7 +577,7 @@ export function RegistrationsTab({
           </div>
         </div>
 
-        {started && total > 0 && (
+        {started && temInscricoes && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2">
             <p className="text-sm text-foreground tabular-nums">
               <span className="font-medium">Presença:</span>{' '}
@@ -503,7 +591,7 @@ export function RegistrationsTab({
           </div>
         )}
 
-        {total > 0 && (
+        {temInscricoes && (
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" disabled={copying === 'phones'} onClick={() => copyContacts('phones')}>
               {copying === 'phones' ? <Loader2 className="animate-spin" /> : <Phone />}
@@ -531,7 +619,7 @@ export function RegistrationsTab({
               label="Planilha"
               size="sm"
               filters={{ courseIds: [courseId] }}
-              total={total}
+              total={totalTodas}
               confirmedTotal={allRegs.data ? allRegs.data.length - pendingCount : undefined}
               filterTexts={{ courseIds: `Curso: ${courseTitle}` }}
             />
@@ -542,6 +630,20 @@ export function RegistrationsTab({
           </div>
         )}
       </div>
+
+      {/* O filtro fica junto da lista que ele filtra, embaixo das ações que valem para
+          todas. Sem nenhuma inscrição, some (a não ser que esteja ligado). */}
+      {(temInscricoes || filtro !== 'todas') && (
+        <div className="@container">
+          <SegmentedControl<FiltroInscricoes>
+            label={t('admin.courses.registrationFilter.label')}
+            value={filtro}
+            onChange={trocarFiltro}
+            options={opcoesDoFiltro}
+            className={FILTRO_ESTREITO}
+          />
+        </div>
+      )}
 
       {isLoading && (
         <div className="flex flex-col gap-2">
@@ -564,7 +666,7 @@ export function RegistrationsTab({
       )}
 
       {!isLoading && !regsError && registrations.length === 0 && (
-        <EmptyState framed icon={UserCheck} title={t('admin.courses.noRegistrations')} className="py-10" />
+        <EmptyState framed icon={UserCheck} title={vazioDoFiltro[filtro]} className="py-10" />
       )}
 
       {/* "Anexar ficha preenchida (PDF)": o seletor de arquivo da linha escolhida no menu. */}

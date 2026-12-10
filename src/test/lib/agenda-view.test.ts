@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
-  agendaCountLabel, agendaEntries, agendaFileName, hourAtFraction, itemsByDay, itemsOfDay,
+  agendaCountLabel, agendaCounts, agendaEntries, agendaFileName, entryPlaceLabel, hourAtFraction, itemsByDay, itemsOfDay,
   minutesToWall, occupancyLabelMinWidth, occupancyRows, occupancyTicks, occupancyTimeLabel,
   occupiedDays, plusOneHour, rangeLabel, startOfWeek, suggestedFreeHour, visibleRange,
   wallMinutes, weekDays,
@@ -27,7 +27,7 @@ const salas = [{ id: 'r1', name: 'AUDITORIO' }, { id: 'r2', name: 'SALA 1' }]
 
 const entry = (over: Partial<AgendaEntry>): AgendaEntry => ({
   key: over.key ?? `k-${over.id ?? '1'}`, kind: 'EVENT', id: '1', title: 'EVENTO',
-  roomId: 'r1', roomName: 'AUDITORIO',
+  roomId: 'r1', roomName: 'AUDITORIO', external: false,
   startTime: '2026-10-05T08:00:00.000Z', endTime: '2026-10-05T12:00:00.000Z',
   publicOnSite: false, responsible: null, ...over,
 })
@@ -294,5 +294,43 @@ describe('faixa de ocupação', () => {
     expect(hourAtFraction(0.2)).toBe('10:00')
     // No fim da faixa sobra pelo menos uma hora para a reserva.
     expect(hourAtFraction(1)).toBe('21:00')
+  })
+})
+
+describe('programação dos cursos (decisão 008): um item por horário', () => {
+  // A API nova manda um item por horário, com o id do curso repetido.
+  const manha = curso({ sessionId: 's1' })
+  const tarde = curso({ sessionId: 's2', startTime: '2026-10-05T13:30:00.000Z', endTime: '2026-10-05T17:00:00.000Z' })
+  const sitio = curso({
+    sessionId: 's3', roomId: null, roomName: null, placeName: 'Sítio São João',
+    startTime: '2026-10-06T08:00:00.000Z', endTime: '2026-10-06T12:00:00.000Z',
+  })
+
+  it('cada horário é um bloco, com a chave do horário; sem sessionId (API antiga), a do curso', () => {
+    const items = agendaEntries([manha, tarde, sitio], [])
+    expect(items.map(i => i.key)).toEqual(['course-s1', 'course-s2', 'course-s3'])
+    expect(agendaEntries([curso()], [])[0].key).toBe('course-c1')
+    expect(itemsOfDay(items, '2026-10-05').map(i => i.key)).toEqual(['course-s1', 'course-s2'])
+  })
+
+  it('o horário em local externo aparece com o nome do lugar e fica fora da faixa das salas', () => {
+    const [externo] = agendaEntries([sitio], [])
+    expect(externo).toMatchObject({ roomId: null, roomName: 'Sítio São João', external: true })
+    expect(entryPlaceLabel(externo)).toBe('Sítio São João (local externo)')
+    expect(entryPlaceLabel(agendaEntries([manha], [])[0])).toBe('AUDITORIO')
+    const rows = occupancyRows(agendaEntries([sitio], []), salas, '2026-10-06')
+    expect(rows.map(r => r.roomId)).toEqual(['r1', 'r2'])
+    expect(rows.every(r => r.blocks.length === 0 && r.lines.length === 0)).toBe(true)
+  })
+
+  it('conta cursos distintos: três horários do mesmo curso são "1 curso"', () => {
+    const items = agendaEntries([manha, tarde, sitio, curso({ id: 'c2', sessionId: 's9' })], [reserva()])
+    expect(agendaCounts(items)).toEqual({ courses: 2, bookings: 1 })
+    expect(agendaCountLabel(1, 0)).toBe('1 curso')
+  })
+
+  it('os dias com curso saem dos horários (dia sem horário não tem bolinha)', () => {
+    const outroDia = curso({ sessionId: 's4', startTime: '2026-10-08T08:00:00.000Z', endTime: '2026-10-08T12:00:00.000Z' })
+    expect([...occupiedDays([manha, outroDia], '2026-10-01', '2026-10-31')]).toEqual(['2026-10-05', '2026-10-08'])
   })
 })

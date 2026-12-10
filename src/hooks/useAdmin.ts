@@ -553,11 +553,19 @@ export function useDeleteAdmin() {
   })
 }
 
-export function useCourseRegistrations(courseId: string, params: { page?: number; limit?: number } = {}) {
-  const { page = 1, limit = 100 } = params
+/**
+ * Uma página das inscrições do curso. `confirmed` filtra (SR-157/SR-158): `true` só as
+ * confirmadas, `false` só as a confirmar, sem ele todas. O filtro vale para `data`,
+ * `total` e `totalPages`. A chave fica sob `['admin', 'courses', id, 'registrations']`,
+ * que as mutações invalidam, então a lista filtrada também se atualiza.
+ */
+export function useCourseRegistrations(courseId: string, params: { page?: number; limit?: number; confirmed?: boolean } = {}) {
+  const { page = 1, limit = 100, confirmed } = params
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) })
+  if (confirmed !== undefined) query.set('confirmed', String(confirmed))
   return useQuery<PaginatedResponse<Registration>>({
-    queryKey: ['admin', 'courses', courseId, 'registrations', page, limit],
-    queryFn: () => apiFetch(`/admin/courses/${courseId}/registrations?page=${page}&limit=${limit}`).then(r => r.json()),
+    queryKey: ['admin', 'courses', courseId, 'registrations', page, limit, confirmed ?? 'todas'],
+    queryFn: () => apiFetch(`/admin/courses/${courseId}/registrations?${query}`).then(r => r.json()),
     enabled: !!courseId,
   })
 }

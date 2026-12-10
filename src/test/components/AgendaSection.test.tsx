@@ -9,7 +9,7 @@ import type { AberturaDoMontador, FonteDoMontador } from '@/components/export/Mo
 
 const spies = vi.hoisted(() => ({
   bookingFilters: [] as RoomBookingFilters[],
-  scheduleFilters: [] as { from: string; to: string; roomId?: string }[],
+  scheduleFilters: [] as { from: string; to: string; roomId?: string; includeExternal?: boolean }[],
   /** O que a Agenda entrega ao montador de relatórios (o último render). */
   montador: null as FonteDoMontador | null,
 }))
@@ -48,7 +48,7 @@ vi.mock('@/hooks/useRoomBookings', () => ({
       !filters.search || b.title.includes(filters.search) || (b.responsibleName ?? b.responsible?.name ?? '').includes(filters.search))
     return { data, isLoading: false, isError: false, isFetching: false, refetch: vi.fn() }
   },
-  useRoomSchedule: (filters: { from: string; to: string; roomId?: string }) => {
+  useRoomSchedule: (filters: { from: string; to: string; roomId?: string; includeExternal?: boolean }) => {
     spies.scheduleFilters.push(filters)
     return { data: [curso], isLoading: false, isError: false, isFetching: false, refetch: vi.fn() }
   },
@@ -119,7 +119,7 @@ describe('AgendaSection', () => {
     expect(spies.bookingFilters[0]).toMatchObject({ from: '2026-10-05', to: '2026-10-05' })
     fireEvent.click(screen.getByRole('button', { name: 'Semana' }))
     expect(spies.bookingFilters.at(-1)).toMatchObject({ from: '2026-10-05', to: '2026-10-11' })
-    expect(spies.scheduleFilters.at(-1)).toMatchObject({ from: '2026-10-05', to: '2026-10-11' })
+    expect(spies.scheduleFilters.at(-1)).toMatchObject({ from: '2026-10-05', to: '2026-10-11', includeExternal: true })
   })
 
   it('a visão da semana mostra os sete dias e os itens de cada um', () => {

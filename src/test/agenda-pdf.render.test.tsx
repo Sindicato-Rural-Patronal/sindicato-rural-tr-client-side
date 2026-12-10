@@ -6,7 +6,7 @@ import type { AgendaEntry } from '@/lib/agenda'
 
 const item = (over: Partial<AgendaEntry>): AgendaEntry => ({
   key: over.key ?? 'k1', kind: 'EVENT', id: '1', title: 'DIA DE CAMPO',
-  roomId: 'r1', roomName: 'AUDITORIO',
+  roomId: 'r1', roomName: 'AUDITORIO', external: false,
   startTime: '2026-10-05T08:00:00.000Z', endTime: '2026-10-05T12:00:00.000Z',
   publicOnSite: false, responsible: 'MARIA DA SILVA', ...over,
 })

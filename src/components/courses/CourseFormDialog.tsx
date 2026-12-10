@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { apiErrorMessage } from '@/lib/api-error-message'
-import { apiUpload } from '@/lib/api'
+import { ApiError, apiUpload } from '@/lib/api'
 import { useEffect, useState, useRef } from 'react'
 import { toast } from 'sonner'
 import MDEditor from '@uiw/react-md-editor'
@@ -14,7 +14,12 @@ import { useRooms } from '@/hooks/useRooms'
 import { buildCourseBody } from '@/lib/course-body'
 import { courseBaseSchema } from '@/lib/schemas'
 import type { CourseFormData } from '@/lib/schemas'
-import { courseToDuplicateForm, roomIdByName } from '@/lib/course-duplicate'
+import { courseToDuplicateForm } from '@/lib/course-duplicate'
+import {
+  conflictMessage, conflictsOf, emptySchedule, hoursLabel, normalizePlaceName, rowSignature, scheduleForDuplicate,
+  scheduleFromCourse, scheduleToBody, seatsHint, sumHours, validateSchedule, validateSeats,
+  type RoomLike, type ScheduleForm,
+} from '@/lib/course-schedule'
 import { Label } from '@/components/ui/label'
 import { Images, X, ImageUp, ImagePlus, Upload } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -23,6 +28,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { DatePicker } from '@/components/ui/date-picker'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { CourseScheduleEditor } from '@/components/courses/CourseScheduleEditor'
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form'
 import type { Course } from '@/@types/course'
 import { ErrorAlert } from '@/components/ErrorAlert'
@@ -53,23 +59,23 @@ const courseFormSchema = courseBaseSchema
 
 // ─── create / edit form dialog ────────────────────────────────────────────────
 
-const emptyFormDefaults: CourseFormData = {
-  name: '', description: '', roomId: '', status: 'UNPUBLISHED',
-  startDate: '', startHour: '', endDate: '', endHour: '',
-  price: null, workloadHours: null,
-  regDeadlineDate: '', regDeadlineHour: '', observations: '', eventNumber: '', minStudents: null,
+function emptyFormDefaults(): CourseFormData {
+  return {
+    name: '', description: '', status: 'UNPUBLISHED',
+    schedule: emptySchedule(), seats: null,
+    price: null, workloadHours: null,
+    regDeadlineDate: '', regDeadlineHour: '', observations: '', eventNumber: '', minStudents: null,
+  }
 }
 
-function courseToForm(c: Course): CourseFormData {
+/** Curso para editar → formulário. Sem `schedule` (API de antes da F3), a programação sai do bloco. */
+function courseToForm(c: Course, rooms: RoomLike[] | undefined): CourseFormData {
   return {
     name: c.title,
     description: c.description ?? '',
-    roomId: '',
     status: c.status,
-    startDate: c.startDate ? c.startDate.slice(0, 10) : '',
-    startHour: c.startTime ?? '',
-    endDate: c.endDate ? c.endDate.slice(0, 10) : '',
-    endHour: c.endTime ?? '',
+    schedule: scheduleFromCourse(c, rooms),
+    seats: c.seats ?? null,
     price: c.price ?? null,
     workloadHours: c.workloadHours ?? null,
     regDeadlineDate: c.registrationDeadline ? c.registrationDeadline.slice(0, 10) : '',
@@ -355,27 +361,82 @@ function CourseFormDialogSession({ open, editing, duplicateOf = null, onClose }:
     () => new Set(source?.instructors.map(i => i.id) ?? []),
   )
 
+  // Os valores iniciais são calculados uma vez por abertura (as linhas da
+  // programação ganham chaves novas a cada cálculo).
+  const [initialValues] = useState<CourseFormData>(() =>
+    editing ? courseToForm(editing, rooms) : source ? courseToDuplicateForm(source, rooms) : emptyFormDefaults())
+
   const form = useForm<CourseFormData>({
     resolver: zodResolver(courseFormSchema),
     mode: 'onTouched',
-    defaultValues: editing ? courseToForm(editing) : source ? courseToDuplicateForm(source, rooms) : emptyFormDefaults,
+    defaultValues: initialValues,
   })
 
-  // A sala do curso: a API devolve o NOME dela (`location`), não o id, e a lista
-  // de salas costuma chegar depois de o diálogo abrir. Sem isto o select da
-  // edição aparecia vazio ("Selecione a sala") mesmo num curso que tem sala —
-  // parecia que a sala tinha sumido. Vale para editar e para duplicar.
-  // `reset` e não `setValue`: a sala já gravada é o ponto de partida do
-  // formulário, não uma alteração de quem abriu — com `setValue` ela entraria
-  // na comparação com os valores iniciais e fechar o diálogo passaria a
-  // perguntar "sair sem salvar?" sem ninguém ter mexido em nada.
+  // API de antes da F3: o curso não traz a programação nem o `roomId`, e a sala
+  // dos horários é achada pelo NOME (`location`) — mas a lista de salas costuma
+  // chegar depois de o diálogo abrir. `reset` e não `setValue`: a sala gravada é
+  // o ponto de partida do formulário, não uma alteração de quem abriu (com
+  // `setValue`, fechar perguntaria "sair sem salvar?" sem ninguém ter mexido).
   const origem = editing ?? source
   useEffect(() => {
-    if (!origem || !rooms || form.getValues('roomId')) return
-    const roomId = roomIdByName(rooms, origem.location)
-    if (roomId) form.reset({ ...form.getValues(),
-roomId })
-  }, [origem, rooms, form])
+    if (!origem || !rooms || (origem.schedule?.length ?? 0) > 0 || origem.roomId) return
+    const atual = form.getValues('schedule')
+    const semSala = atual.days.some(d => d.rows.some(r => r.place.kind === 'ROOM' && !r.place.roomId))
+    if (!semSala) return
+    const schedule = editing ? scheduleFromCourse(origem, rooms) : scheduleForDuplicate(origem, rooms)
+    if (schedule.days.some(d => d.rows.some(r => r.place.kind === 'ROOM' && r.place.roomId))) {
+      form.reset({ ...form.getValues(), schedule })
+    }
+  }, [origem, editing, rooms, form])
+
+  const [tab, setTab] = useState('info')
+  // Os avisos da programação aparecem todos depois da primeira tentativa de salvar.
+  const [showScheduleErrors, setShowScheduleErrors] = useState(false)
+  // Conflitos de sala devolvidos pela API, por linha, com a assinatura da linha
+  // na hora do erro: mexer na linha tira a marca.
+  const [conflicts, setConflicts] = useState<Record<string, { message: string; signature: string }>>({})
+
+  // Carga horária (decisão 008, 6.6): acompanha a soma dos horários enquanto
+  // bate com ela; digitar outro número deixa "corrigida à mão".
+  const [workloadAuto, setWorkloadAuto] = useState(() => {
+    const total = Math.round(sumHours(initialValues.schedule))
+    if (initialValues.workloadHours == null) return !editing
+    return initialValues.workloadHours === total
+  })
+
+  // Locais externos que este curso já usa (o aviso "Usado em N cursos" não conta o próprio curso).
+  const [savedPlaces] = useState(() => new Set(
+    (editing?.schedule ?? []).filter(s => s.place.kind === 'EXTERNAL').map(s => normalizePlaceName(s.place.name)),
+  ))
+
+  const schedule = useWatch({ control: form.control, name: 'schedule' }) as ScheduleForm
+  const seats = useWatch({ control: form.control, name: 'seats' })
+  const scheduleIssues = validateSchedule(schedule)
+  const hours = sumHours(schedule)
+  const hint = seatsHint(rooms, schedule)
+  const visibleConflicts: Record<string, string> = {}
+  for (const [rowKey, c] of Object.entries(conflicts)) {
+    if (rowSignature(schedule, rowKey) === c.signature) visibleConflicts[rowKey] = c.message
+  }
+
+  function changeSchedule(next: ScheduleForm) {
+    form.setValue('schedule', next, { shouldDirty: true })
+    if (workloadAuto) {
+      const total = Math.round(sumHours(next))
+      form.setValue('workloadHours', total > 0 ? total : null, { shouldDirty: true })
+    }
+    if (form.formState.errors.seats) form.clearErrors('seats')
+  }
+
+  function applyScheduleSum() {
+    setWorkloadAuto(true)
+    const total = Math.round(sumHours(form.getValues('schedule')))
+    form.setValue('workloadHours', total > 0 ? total : null, { shouldDirty: true, shouldValidate: true })
+  }
+
+  // Vagas que valem e o aviso "O curso já tem N inscritos." (só na edição).
+  const effectiveSeats = seats ?? hint.roomCapacity
+  const belowEnrolled = !!editing && effectiveSeats != null && effectiveSeats < (editing.enrolled ?? 0)
 
   const isPending = createCourse.isPending || updateCourse.isPending || uploadingStaged
 
@@ -396,10 +457,18 @@ roomId })
   }
 
   async function onSubmit(data: CourseFormData) {
-    if (isCreating && !data.roomId) {
-      form.setError('roomId', { message: t('validation.roomRequired') })
+    // Mesmas regras da API (decisão 008, 6.1 e 6.8), conferidas antes de mandar.
+    const issues = validateSchedule(data.schedule)
+    const seatsError = validateSeats(data.seats, data.schedule)
+    if (issues.length > 0 || seatsError) {
+      setShowScheduleErrors(true)
+      if (seatsError) form.setError('seats', { message: seatsError })
+      form.setError('root', { message: issues[0]?.message ?? seatsError ?? '' })
+      setTab('info')
       return
     }
+    setConflicts({})
+    const rowKeys = scheduleToBody(data.schedule, !!editing).rowKeys
     // Duplicar: a capa escolhida aqui vence a cópia; instrutores só os marcados.
     const wantCoverCopy = !!source && copyCover && !!source.coverImage && !stagedBanner
     const instructorIds = source ? source.instructors.filter(i => keptInstructors.has(i.id)).map(i => i.id) : []
@@ -409,7 +478,6 @@ roomId })
       } else {
         const res = await createCourse.mutateAsync({
           ...buildCourseBody(data, false),
-          roomId: data.roomId!,
           ...(wantCoverCopy ? { copyCoverFromCourseId: source!.id } : {}),
           ...(instructorIds.length > 0
             ? { copyInstructorsFromCourseId: source!.id, instructorAssignmentIds: instructorIds }
@@ -460,6 +528,18 @@ roomId })
       const msg = apiErrorMessage(e, t('common.error'))
       form.setError('root', { message: msg })
       toast.error(msg)
+      // Sala ocupada: a API manda todos os conflitos, com a posição do horário no
+      // `schedule` enviado; a linha do editor fica marcada com o que ocupa a sala.
+      const found = e instanceof ApiError ? conflictsOf(e.data) : []
+      if (found.length > 0) {
+        const marks: Record<string, { message: string; signature: string }> = {}
+        for (const c of found) {
+          const rowKey = rowKeys[c.index]
+          if (rowKey && !marks[rowKey]) marks[rowKey] = { message: conflictMessage(c), signature: rowSignature(data.schedule, rowKey) }
+        }
+        setConflicts(marks)
+        setTab('info')
+      }
     }
   }
 
@@ -477,7 +557,7 @@ roomId })
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 overflow-hidden flex flex-col">
-            <Tabs defaultValue="info" className="flex-1 overflow-hidden flex flex-col">
+            <Tabs value={tab} onValueChange={setTab} className="flex-1 overflow-hidden flex flex-col">
               <TabsList className="mx-6 mt-4 max-w-[calc(100%-3rem)]">
                 <TabsTrigger value="info">{t('admin.courses.tabs.info')}</TabsTrigger>
                 <TabsTrigger value="description">{t('admin.courses.tabs.description')}</TabsTrigger>
@@ -487,7 +567,7 @@ roomId })
               <TabsContent value="info" className="flex-1 overflow-y-auto px-6 pb-4 space-y-4">
                 {source && (
                   <p className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">
-                    Cópia de <strong className="text-foreground">{source.title}</strong>. Preencha as datas e o prazo de inscrição e confira os dados antes de criar. A galeria de fotos não é copiada.
+                    Cópia de <strong className="text-foreground">{source.title}</strong>. A programação foi copiada: escolha a data do primeiro dia em "Começa em", preencha o prazo de inscrição e confira os dados antes de criar. A galeria de fotos não é copiada.
                   </p>
                 )}
 
@@ -533,54 +613,20 @@ roomId })
                   </FormItem>
                 )} />
 
-                <FormField control={form.control} name="roomId" render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>{t('admin.courses.form.room')}</FormLabel>
-                    <Select value={field.value ?? ''} onValueChange={field.onChange}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder={roomsLoading ? t('common.loading') : t('admin.courses.form.selectRoom')} />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {rooms?.map(r => (
-                          <SelectItem key={r.id} value={r.id}>{r.name} (cap. {r.maxCapacity})</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    {roomsError && !rooms && (
-                      <LoadErrorRetry variant="inline" message="Não foi possível carregar as salas." onRetry={() => void refetchRooms()} retrying={roomsFetching} />
-                    )}
-                    <FormMessage />
-                  </FormItem>
-                )} />
-
-                {/* Celular: início e término empilhados (data e hora lado a lado em cada um); com 2 colunas a data ficava com 45px. */}
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <FormItem>
-                    <FormLabel>{t('admin.courses.form.startDate')}</FormLabel>
-                    <div className="grid grid-cols-[1fr_auto] gap-2">
-                      <FormField control={form.control} name="startDate" render={({ field }) => (
-                        <DatePicker value={field.value ?? ''} onChange={field.onChange} />
-                      )} />
-                      <FormField control={form.control} name="startHour" render={({ field }) => (
-                        <FormControl><Input type="time" {...field} className="w-27.5" /></FormControl>
-                      )} />
-                    </div>
-                    <FormMessage>{form.formState.errors.startDate?.message ?? form.formState.errors.startHour?.message}</FormMessage>
-                  </FormItem>
-                  <FormItem>
-                    <FormLabel>{t('admin.courses.form.endDate')}</FormLabel>
-                    <div className="grid grid-cols-[1fr_auto] gap-2">
-                      <FormField control={form.control} name="endDate" render={({ field }) => (
-                        <DatePicker value={field.value ?? ''} onChange={field.onChange} />
-                      )} />
-                      <FormField control={form.control} name="endHour" render={({ field }) => (
-                        <FormControl><Input type="time" {...field} className="w-27.5" /></FormControl>
-                      )} />
-                    </div>
-                    <FormMessage>{form.formState.errors.endDate?.message ?? form.formState.errors.endHour?.message}</FormMessage>
-                  </FormItem>
+                <div className="border-t pt-4">
+                  <CourseScheduleEditor
+                    value={schedule}
+                    onChange={changeSchedule}
+                    rooms={rooms}
+                    roomsLoading={roomsLoading}
+                    roomsError={roomsError}
+                    onRetryRooms={() => void refetchRooms()}
+                    retryingRooms={roomsFetching}
+                    issues={scheduleIssues}
+                    showErrors={showScheduleErrors}
+                    conflicts={visibleConflicts}
+                    savedPlaces={savedPlaces}
+                  />
                 </div>
 
                 <FormItem>
@@ -596,7 +642,7 @@ roomId })
                   <p className="text-xs text-muted-foreground">Sem hora: vale até o fim do dia.</p>
                 </FormItem>
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormField control={form.control} name="price" render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t('admin.courses.form.price')}</FormLabel>
@@ -607,7 +653,18 @@ roomId })
                   <FormField control={form.control} name="workloadHours" render={({ field }) => (
                     <FormItem>
                       <FormLabel>{t('admin.courses.form.workload')}</FormLabel>
-                      <FormControl><Input type="number" min="0" placeholder="0" value={field.value ?? ''} onChange={e => field.onChange(e.target.value === '' ? null : e.target.valueAsNumber)} onBlur={field.onBlur} ref={field.ref} /></FormControl>
+                      <FormControl><Input type="number" min="0" placeholder="0" value={field.value ?? ''} onChange={e => { setWorkloadAuto(false); field.onChange(e.target.value === '' ? null : e.target.valueAsNumber) }} onBlur={field.onBlur} ref={field.ref} /></FormControl>
+                      {workloadAuto ? (
+                        <p className="text-xs text-muted-foreground">Acompanha a soma dos horários.</p>
+                      ) : (
+                        <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+                          <span className="num">Soma dos horários: {hoursLabel(hours)}</span>
+                          <span aria-hidden>·</span>
+                          <button type="button" onClick={applyScheduleSum} className="inline-flex min-h-8 items-center font-medium text-primary underline underline-offset-4">
+                            Usar a soma
+                          </button>
+                        </p>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )} />
@@ -615,6 +672,18 @@ roomId })
                     <FormItem>
                       <FormLabel>{t('admin.courses.form.minStudents')}</FormLabel>
                       <FormControl><Input type="number" min="0" placeholder="0" value={field.value ?? ''} onChange={e => field.onChange(e.target.value === '' ? null : e.target.valueAsNumber)} onBlur={field.onBlur} ref={field.ref} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )} />
+                  {/* Vagas (decisão 008, 6.8): vazio = a capacidade da sala principal (a do
+                      primeiro horário em sala); sem sala nenhuma, obrigatório. */}
+                  <FormField control={form.control} name="seats" render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Vagas{hint.required ? ' *' : ''}</FormLabel>
+                      <FormControl><Input type="number" min="1" step="1" placeholder={hint.placeholder} value={field.value ?? ''} onChange={e => field.onChange(e.target.value === '' ? null : e.target.valueAsNumber)} onBlur={field.onBlur} ref={field.ref} /></FormControl>
+                      {belowEnrolled && (
+                        <p className="text-xs text-warning">O curso já tem {editing!.enrolled} inscritos.</p>
+                      )}
                       <FormMessage />
                     </FormItem>
                   )} />
@@ -695,7 +764,9 @@ roomId })
 
             <div className="px-6 py-4 border-t bg-muted/30 flex justify-end gap-2 shrink-0">
               <Button type="button" variant="outline" onClick={requestClose}>{t('common.cancel')}</Button>
-              <Button type="submit" disabled={!form.formState.isValid || isPending}>
+              {/* Sempre clicável (menos salvando): o que falta aparece ao clicar, na linha
+                  da programação e no aviso de baixo — um botão desligado não dizia o porquê. */}
+              <Button type="submit" disabled={isPending}>
                 {isPending
                   ? (isCreating ? t('admin.courses.form.creating') : t('admin.courses.form.saving'))
                   : (isCreating ? t('admin.courses.form.create') : t('admin.courses.form.save'))}
