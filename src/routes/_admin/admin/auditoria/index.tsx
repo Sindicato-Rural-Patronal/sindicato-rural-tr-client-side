@@ -77,6 +77,8 @@ const ENTITIES = [
   'Configurações do site', 'Contato público', 'Convênio', 'Convite', 'Cotação', 'Curso',
   // As gestões e os membros da diretoria do site (decisão 009, SR-176).
   'Diretoria',
+  // Os PDFs da página /documentos do site (decisão 012, SR-191).
+  'Documento do site',
   'Empresa',
   'Endereço', 'Exportação', 'Fechamento de caixa', 'Galeria', 'Inscrição', 'Instrutor', 'Lançamento', 'Login', 'Mensagem',
   'Modelo de relatório', 'Notícia',

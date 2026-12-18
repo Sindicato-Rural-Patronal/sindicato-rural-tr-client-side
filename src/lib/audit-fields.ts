@@ -132,6 +132,8 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   account: 'Caixa',
   color: 'Cor',
   notes: 'Observações',
+  // Observação da equipe na inscrição (SR-197/SR-198).
+  registrationNotes: 'Observação',
   // Fechamento de caixa: reabrir apaga o fechamento, e a trilha guarda o que estava fechado.
   month: 'Mês',
   expectedBalanceCents: 'Saldo esperado',
@@ -157,6 +159,14 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   isSubstitute: 'Suplente',
   showPhoto: 'Foto no site',
   term: 'Gestão',
+  // Documento do site (decisão 012): `category` (o rótulo), `title`, `description` e
+  // `isPublished` já têm nome. As datas são puras ("AAAA-MM-DD") e `file` vem pronto
+  // ("CCT 2026.pdf · 1,2 MB · 3f2a9c1b": o nome original, o tamanho e o começo do SHA-256).
+  validFrom: 'Início da vigência',
+  validUntil: 'Fim da vigência',
+  registrationNumber: 'Nº de registro',
+  protocolDate: 'Data de protocolo',
+  file: 'Arquivo',
 }
 
 /**
@@ -179,6 +189,9 @@ export function auditFieldLabel(field: string, entity?: string | null): string {
   if (daEntidade && Object.hasOwn(daEntidade, field)) return daEntidade[field]
   return Object.hasOwn(AUDIT_FIELD_LABELS, field) ? AUDIT_FIELD_LABELS[field] : field
 }
+
+// Datas puras que não terminam em "Date" (a vigência do documento do site, decisão 012).
+const PURE_DATE_FIELDS = new Set(['validFrom', 'validUntil'])
 
 // Campos gravados como "relógio local com Z" (horário do curso): mostra como está.
 const WALL_CLOCK_FIELDS = new Set(['startTime', 'endTime', 'registrationDeadline'])
@@ -216,9 +229,10 @@ export function formatAuditValue(field: string, value: AuditValue | undefined): 
   // Mês do Financeiro ("2026-10", fechamento e recorrência) → "10/2026".
   const ym = /^(\d{4})-(\d{2})$/.exec(value)
   if (ym && (field === 'month' || field.endsWith('Month'))) return `${ym[2]}/${ym[1]}`
-  // Data pura "AAAA-MM-DD" (o mandato da diretoria, decisão 004) → "01/01/2024".
+  // Data pura "AAAA-MM-DD" (o mandato da diretoria e as datas do documento do site,
+  // decisão 004) → "01/01/2024".
   const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
-  if (ymd && field.endsWith('Date')) return `${ymd[3]}/${ymd[2]}/${ymd[1]}`
+  if (ymd && (field.endsWith('Date') || PURE_DATE_FIELDS.has(field))) return `${ymd[3]}/${ymd[2]}/${ymd[1]}`
   const iso = value.match(ISO_RE)
   if (iso) {
     const [, y, m, d, hh, mm] = iso

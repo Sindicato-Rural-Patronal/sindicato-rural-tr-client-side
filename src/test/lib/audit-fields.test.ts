@@ -48,6 +48,48 @@ describe('auditoria: diretoria do site (decisão 009)', () => {
   })
 })
 
+describe('auditoria: documento do site (decisão 012)', () => {
+  // A API grava "Documento do site" com os campos do documento; a categoria já
+  // vem como rótulo e o arquivo já vem pronto (nome · tamanho · começo do hash).
+  const mudanca = [
+    { field: 'category', before: 'Institucional', after: 'Convenções trabalhistas' },
+    { field: 'title', before: 'CCT', after: 'Convenção coletiva 2026/2027' },
+    { field: 'description', before: null, after: 'Pisos salariais' },
+    { field: 'validFrom', before: null, after: '2026-05-01' },
+    { field: 'validUntil', before: null, after: '2027-04-30' },
+    { field: 'registrationNumber', before: null, after: 'MR000001/2026' },
+    { field: 'protocolDate', before: null, after: '2026-06-10' },
+    { field: 'isPublished', before: false, after: true },
+    { field: 'file', before: null, after: 'cct.pdf · 1,2 MB · 3f2a9c1b' },
+  ]
+
+  it('cada campo tem o nome da tela', () => {
+    expect(auditChanges(mudanca).map(c => auditFieldLabel(c.field, 'Documento do site'))).toEqual([
+      'Categoria', 'Título', 'Descrição', 'Início da vigência', 'Fim da vigência', 'Nº de registro',
+      'Data de protocolo', 'No site', 'Arquivo',
+    ])
+  })
+
+  it('as datas puras em dd/mm/aaaa; a categoria, o registro e o arquivo como vieram', () => {
+    expect(formatAuditValue('validFrom', '2026-05-01')).toBe('01/05/2026')
+    expect(formatAuditValue('validUntil', '2027-04-30')).toBe('30/04/2027')
+    expect(formatAuditValue('protocolDate', '2026-06-10')).toBe('10/06/2026')
+    expect(formatAuditValue('validUntil', null)).toBe('—')
+    expect(formatAuditValue('category', 'Convenções trabalhistas')).toBe('Convenções trabalhistas')
+    expect(formatAuditValue('registrationNumber', 'MR000001/2026')).toBe('MR000001/2026')
+    expect(formatAuditValue('file', 'cct.pdf · 1,2 MB · 3f2a9c1b')).toBe('cct.pdf · 1,2 MB · 3f2a9c1b')
+    expect(formatAuditValue('isPublished', true)).toBe('Sim')
+  })
+})
+
+describe('auditoria: observação da inscrição (SR-197)', () => {
+  it('"registrationNotes" aparece como "Observação", e o texto sai como veio', () => {
+    expect(auditFieldLabel('registrationNotes')).toBe('Observação')
+    expect(formatAuditValue('registrationNotes', 'Chega às 9h')).toBe('Chega às 9h')
+    expect(formatAuditValue('registrationNotes', null)).toBe('—')
+  })
+})
+
 describe('auditoria: valores de antes/depois', () => {
   it('vazio, sim/não e presença', () => {
     expect(formatAuditValue('email', null)).toBe('—')
