@@ -893,7 +893,7 @@ describe('observação da inscrição (SR-198)', () => {
     ])
   })
 
-  it('sem mudança, Salvar só fecha o campo; Esc cancela sem salvar', async () => {
+  it('sem mudança (só espaços a mais), Salvar só fecha o campo, sem chamar a API', async () => {
     const usuario = userEvent.setup()
     comObservacao([inscricao('r1', 'Zilda Alves', '2026-10-29T14:05:00.000Z', { notes: 'Chega às 9h.' })])
     abrir()
@@ -902,14 +902,21 @@ describe('observação da inscrição (SR-198)', () => {
     await usuario.type(screen.getByRole('textbox', { name: 'Observação' }), ' ')
     await usuario.click(screen.getByRole('button', { name: 'Salvar observação' }))
     expect(screen.queryByRole('textbox', { name: 'Observação' })).not.toBeInTheDocument()
+    expect(patchesDaObservacao()).toEqual([])
+    expect(toast.success).not.toHaveBeenCalled()
+  })
 
+  it('Esc cancela o campo sem salvar, e a observação continua a de antes', async () => {
+    const usuario = userEvent.setup()
+    comObservacao([inscricao('r1', 'Zilda Alves', '2026-10-29T14:05:00.000Z', { notes: 'Chega às 9h.' })])
+    abrir()
+    await screen.findByText(/Chega às 9h\./)
     await usuario.click(within(acoesDe('Zilda Alves')).getByRole('button', { name: 'Editar observação' }))
-    await usuario.type(screen.getByRole('textbox', { name: 'Observação' }), ' e sai às 11h')
+    await usuario.type(screen.getByRole('textbox', { name: 'Observação' }), 'x')
     await usuario.keyboard('{Escape}')
     expect(screen.queryByRole('textbox', { name: 'Observação' })).not.toBeInTheDocument()
     expect(screen.getByText(/Chega às 9h\./)).toBeInTheDocument()
     expect(patchesDaObservacao()).toEqual([])
-    expect(toast.success).not.toHaveBeenCalled()
   })
 
   it('erro da API aparece no campo, como veio, e o campo fica aberto com o texto', async () => {
