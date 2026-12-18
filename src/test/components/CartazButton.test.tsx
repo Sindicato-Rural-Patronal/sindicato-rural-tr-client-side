@@ -8,7 +8,13 @@ import type { Course } from '@/@types/course'
 const downloadCartazPdf = vi.fn()
 vi.mock('@/lib/cartaz-pdf', () => ({ downloadCartazPdf: (...args: unknown[]) => downloadCartazPdf(...args) }))
 const toastError = vi.fn()
-vi.mock('sonner', () => ({ toast: { error: (...args: unknown[]) => toastError(...args) } }))
+const toastWarning = vi.fn()
+vi.mock('sonner', () => ({
+  toast: {
+    error: (...args: unknown[]) => toastError(...args),
+    warning: (...args: unknown[]) => toastWarning(...args),
+  },
+}))
 const apiFetch = vi.fn()
 vi.mock('@/lib/api', async importOriginal => ({
   ...(await importOriginal<typeof import('@/lib/api')>()),
@@ -28,18 +34,29 @@ const curso = { id: 'c1', title: 'Liderança Rural', coverImage: 'https://exempl
 beforeEach(() => {
   downloadCartazPdf.mockReset()
   toastError.mockReset()
+  toastWarning.mockReset()
   apiFetch.mockReset()
 })
 
 describe('CartazButton', () => {
   it('gera o cartaz com o curso, os dados do Sindicato e o endereço do site, sem passar pela auditoria', async () => {
-    downloadCartazPdf.mockResolvedValue(undefined)
+    downloadCartazPdf.mockResolvedValue({ faltouCapa: false })
     render(<CartazButton course={curso} />)
     await userEvent.click(screen.getByRole('button', { name: 'Cartaz' }))
     await waitFor(() => expect(downloadCartazPdf).toHaveBeenCalledTimes(1))
     expect(downloadCartazPdf).toHaveBeenCalledWith(curso, expect.objectContaining(ORG), `${window.location.host}/cursos`)
     // Sem dado de inscrito: nenhuma linha na auditoria.
     expect(apiFetch).not.toHaveBeenCalled()
+    expect(toastWarning).not.toHaveBeenCalled()
+  })
+
+  it('se a capa não carregar, o cartaz sai e a pessoa é avisada (SR-202)', async () => {
+    downloadCartazPdf.mockResolvedValue({ faltouCapa: true })
+    render(<CartazButton course={curso} />)
+    await userEvent.click(screen.getByRole('button', { name: 'Cartaz' }))
+    await waitFor(() => expect(toastWarning).toHaveBeenCalledWith(
+      'O cartaz saiu sem a capa: a imagem não carregou.', { duration: 12000 }))
+    expect(toastError).not.toHaveBeenCalled()
   })
 
   it('enquanto o curso não carregou, o botão fica desligado', () => {

@@ -5,6 +5,9 @@ import type { Course } from '@/@types/course'
 import { Button } from '@/components/ui/button'
 import { useOrgInfo } from '@/hooks/useSiteSettings'
 
+/** O PDF já baixou: o aviso fica mais tempo, para a pessoa não imprimir sem perceber. */
+const CARTAZ_SEM_CAPA = 'O cartaz saiu sem a capa: a imagem não carregou.'
+
 /**
  * "Cartaz" (SR-196): o cartaz do curso em PDF, A4 em pé, para imprimir e pendurar no
  * mural. Só o que o site já mostra do curso, sem dado de inscrito, por isso não passa pela
@@ -19,7 +22,8 @@ export function CartazButton({ course }: { course: Course | null | undefined }) 
     setGerando(true)
     try {
       const { downloadCartazPdf } = await import('@/lib/cartaz-pdf')
-      await downloadCartazPdf(course, org, `${window.location.host}/cursos`)
+      const { faltouCapa } = await downloadCartazPdf(course, org, `${window.location.host}/cursos`)
+      if (faltouCapa) toast.warning(CARTAZ_SEM_CAPA, { duration: 12000 })
     } catch {
       toast.error('Erro ao gerar o cartaz.')
     } finally {

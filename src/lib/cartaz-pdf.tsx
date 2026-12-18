@@ -346,7 +346,7 @@ export function CartazDocument({ course, org, site, capa }: {
 /**
  * Baixa a capa do curso e devolve como data URL, para o PDF não depender de a imagem
  * carregar no meio da montagem. Só JPEG e PNG (o react-pdf não lê WebP); qualquer falha
- * devolve null e o cartaz sai sem a capa.
+ * devolve null, e o cartaz sai sem a capa (quem gerou é avisado).
  */
 export async function carregarCapa(url: string | null | undefined): Promise<string | null> {
   if (!url) return null
@@ -366,13 +366,17 @@ export async function carregarCapa(url: string | null | undefined): Promise<stri
   }
 }
 
-/** Gera o cartaz e baixa o PDF ("cartaz-<curso>.pdf"). */
+/**
+ * Gera o cartaz e baixa o PDF ("cartaz-<curso>.pdf"). `faltouCapa` = o curso tem capa, mas
+ * ela não carregou e o cartaz saiu sem; curso sem capa não conta.
+ */
 export async function downloadCartazPdf(
   course: CartazCourse & { coverImage?: string | null },
   org: CartazOrg,
   site: string,
-) {
+): Promise<{ faltouCapa: boolean }> {
   const capa = await carregarCapa(course.coverImage)
   const blob = await pdf(<CartazDocument course={course} org={org} site={site} capa={capa} />).toBlob()
   saveBlob(blob, nomeDoArquivoCartaz(course.title))
+  return { faltouCapa: !!course.coverImage && !capa }
 }
