@@ -63,10 +63,17 @@ export type Registration = {
   confirmed: boolean
   /** Presença: true = presente, false = faltou, null = sem marcar. */
   attended: boolean | null
+  /**
+   * Observação da equipe (SR-197/SR-198): até 500 letras, só no painel. Null sem
+   * observação; ausente na API de antes da SR-197.
+   */
+  notes?: string | null
   createdAt: string
   userData: {
     id: string
     name: string
+    /** Apelido do cadastro (SR-190), para os crachás e as etiquetas; null sem apelido. */
+    nickname?: string | null
     email: string | null
     phone: string
     cpf: string | null
@@ -591,6 +598,30 @@ export function useConfirmRegistration(courseId: string) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'courses', courseId, 'registrations'] })
       queryClient.invalidateQueries({ queryKey: ['admin', 'courses'] })
+    },
+  })
+}
+
+/**
+ * Observação da equipe na inscrição (SR-198; contrato da SR-197): `PATCH
+ * /admin/registrations/:id` com `{ notes }` (null apaga) → `{ id, notes }`, o texto como
+ * ficou gravado (sem os espaços das pontas). Põe a resposta na lista na hora e recarrega.
+ */
+export function useUpdateRegistrationNotes(courseId: string) {
+  const queryClient = useQueryClient()
+  const key = ['admin', 'courses', courseId, 'registrations']
+  return useMutation({
+    mutationFn: ({ id, notes }: { id: string; notes: string | null }): Promise<{ id: string; notes: string | null }> =>
+      apiFetch(`/admin/registrations/${id}`, { method: 'PATCH', body: JSON.stringify({ notes }) }).then(r => r.json()),
+    onSuccess: (saved, { id, notes }) => {
+      const gravada = saved && typeof saved === 'object' && 'notes' in saved ? saved.notes : notes
+      const trocar = (list: Registration[]) => list.map(r => (r.id === id ? { ...r, notes: gravada } : r))
+      queryClient.setQueriesData<{ data?: Registration[] } | Registration[] | undefined>({ queryKey: key }, old => {
+        if (Array.isArray(old)) return trocar(old)
+        if (old?.data) return { ...old, data: trocar(old.data) }
+        return old
+      })
+      queryClient.invalidateQueries({ queryKey: key })
     },
   })
 }
