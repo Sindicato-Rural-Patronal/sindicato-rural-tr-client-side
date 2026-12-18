@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { toast } from 'sonner'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -196,9 +197,11 @@ describe('CourseFormDialog — criação', () => {
     expect(createMutate).not.toHaveBeenCalled()
   }, 20000)
 
-  it('conflito de sala devolvido pela API marca a linha do horário', async () => {
+  it('conflito de sala: marca a linha e põe a frase da API numa caixa só, sem aviso flutuante', async () => {
     const { ApiError } = await import('@/lib/api')
-    createMutate.mockRejectedValue(new ApiError(400, 'No dia 01/10, das 08:00 às 12:00, a sala Sala A está ocupada: Reunião "Diretoria" (01/10, 10:00–11:00).', {
+    const fraseDaApi = 'No dia 01/10, das 08:00 às 12:00, a sala Sala A está ocupada: Reunião "Diretoria" (01/10, 10:00–11:00).'
+    const marcaDaLinha = 'Sala Sala A ocupada: Reunião "Diretoria" (01/10, 10:00–11:00).'
+    createMutate.mockRejectedValue(new ApiError(400, fraseDaApi, {
       conflicts: [{
         index: 0, startTime: '2026-10-01T08:00:00.000Z', endTime: '2026-10-01T12:00:00.000Z', roomId: 'room-1', roomName: 'Sala A',
         occupant: { kind: 'MEETING', id: 'b1', title: 'Diretoria', startTime: '2026-10-01T10:00:00.000Z', endTime: '2026-10-01T11:00:00.000Z' },
@@ -213,10 +216,45 @@ describe('CourseFormDialog — criação', () => {
     await user.selectOptions(screen.getByLabelText('Local'), 'room-1')
     fireEvent.click(screen.getByRole('button', { name: 'Criar' }))
 
-    expect(await screen.findByText('Sala Sala A ocupada: Reunião "Diretoria" (01/10, 10:00–11:00).')).toBeInTheDocument()
-    // Mexer na linha tira a marca.
+    // Na linha, o que ocupa a sala; na caixa do formulário, a frase da API como veio.
+    const linha = (await screen.findByText(marcaDaLinha)).closest('li')!
+    expect(screen.getAllByText(fraseDaApi)).toHaveLength(1)
+    expect(screen.getByText(fraseDaApi)).toHaveAttribute('role', 'alert')
+    expect(toast.error).not.toHaveBeenCalled()
+
+    // "Ver o horário" rola só a aba, até a linha ficar no meio, e põe o foco nela.
+    // Aba de 400 px a partir do y 100, rolada 1200; a linha, de 100 px, está em y -500.
+    const aba = screen.getByRole('tabpanel')
+    let rolagem = 1200
+    Object.defineProperty(aba, 'scrollTop', { configurable: true, get: () => rolagem, set: (v: number) => { rolagem = v } })
+    vi.spyOn(aba, 'getBoundingClientRect').mockReturnValue({ top: 100, height: 400 } as DOMRect)
+    vi.spyOn(linha, 'getBoundingClientRect').mockReturnValue({ top: -500, height: 100 } as DOMRect)
+    await user.click(screen.getByRole('button', { name: 'Ver o horário' }))
+    expect(rolagem).toBe(1200 - 600 - 150)
+    expect(linha).toHaveFocus()
+
+    // Mexer na linha tira a marca e o "Ver o horário"; a caixa fica até salvar de novo.
     fireEvent.change(screen.getByLabelText('Término'), { target: { value: '10:00' } })
-    expect(screen.queryByText('Sala Sala A ocupada: Reunião "Diretoria" (01/10, 10:00–11:00).')).not.toBeInTheDocument()
+    expect(screen.queryByText(marcaDaLinha)).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ver o horário' })).not.toBeInTheDocument()
+    expect(screen.getByText(fraseDaApi)).toBeInTheDocument()
+  }, 20000)
+
+  it('erro da API sem conflito de sala continua com o aviso flutuante', async () => {
+    const { ApiError } = await import('@/lib/api')
+    createMutate.mockRejectedValue(new ApiError(400, 'O prazo de inscrição precisa ser antes do início do curso.', {}))
+    const user = userEvent.setup()
+    await renderCourseFormDialog(null)
+    const [comecaEm] = screen.getAllByTestId('date-picker')
+    fireEvent.change(comecaEm, { target: { value: '2026-10-01' } })
+    fireEvent.change(screen.getByLabelText('Início'), { target: { value: '08:00' } })
+    fireEvent.change(screen.getByLabelText('Término'), { target: { value: '12:00' } })
+    await user.selectOptions(screen.getByLabelText('Local'), 'room-1')
+    fireEvent.click(screen.getByRole('button', { name: 'Criar' }))
+
+    expect(await screen.findByText('O prazo de inscrição precisa ser antes do início do curso.')).toBeInTheDocument()
+    expect(toast.error).toHaveBeenCalledWith('O prazo de inscrição precisa ser antes do início do curso.')
+    expect(screen.queryByRole('button', { name: 'Ver o horário' })).not.toBeInTheDocument()
   }, 20000)
 })
 

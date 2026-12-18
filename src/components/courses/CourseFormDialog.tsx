@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { apiErrorMessage } from '@/lib/api-error-message'
 import { ApiError, apiUpload } from '@/lib/api'
 import { useEffect, useState, useRef } from 'react'
+import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 import MDEditor from '@uiw/react-md-editor'
 import '@uiw/react-md-editor/markdown-editor.css'
@@ -395,6 +396,8 @@ function CourseFormDialogSession({ open, editing, duplicateOf = null, onClose }:
   // Conflitos de sala devolvidos pela API, por linha, com a assinatura da linha
   // na hora do erro: mexer na linha tira a marca.
   const [conflicts, setConflicts] = useState<Record<string, { message: string; signature: string }>>({})
+  // A seção da programação: "Ver o horário" procura nela a linha marcada.
+  const scheduleRef = useRef<HTMLDivElement>(null)
 
   // Carga horária (decisão 008, 6.6): acompanha a soma dos horários enquanto
   // bate com ela; digitar outro número deixa "corrigida à mão".
@@ -527,9 +530,10 @@ function CourseFormDialogSession({ open, editing, duplicateOf = null, onClose }:
       setUploadingStaged(false)
       const msg = apiErrorMessage(e, t('common.error'))
       form.setError('root', { message: msg })
-      toast.error(msg)
       // Sala ocupada: a API manda todos os conflitos, com a posição do horário no
-      // `schedule` enviado; a linha do editor fica marcada com o que ocupa a sala.
+      // `schedule` enviado; a linha do editor fica marcada com o que ocupa a sala e
+      // a frase da API fica na caixa de baixo, com "Ver o horário". Sem o aviso
+      // flutuante: era a terceira vez que o conflito aparecia (SR-179).
       const found = e instanceof ApiError ? conflictsOf(e.data) : []
       if (found.length > 0) {
         const marks: Record<string, { message: string; signature: string }> = {}
@@ -539,8 +543,29 @@ function CourseFormDialogSession({ open, editing, duplicateOf = null, onClose }:
         }
         setConflicts(marks)
         setTab('info')
+        return
       }
+      toast.error(msg)
     }
+  }
+
+  // "Ver o horário": a caixa do erro fica fora da parte que rola, e a linha marcada
+  // costuma estar fora da tela (no celular, quase sempre). Leva a primeira linha
+  // marcada para o meio da aba e põe o foco nela; o Tab seguinte cai no Início.
+  // Rola só a aba: o scrollIntoView rolaria também a janela do diálogo (que é
+  // overflow-hidden, e o cabeçalho sumia para cima) e a página atrás dela.
+  const conflictCount = Object.keys(visibleConflicts).length
+  function showConflictRow() {
+    flushSync(() => setTab('info'))
+    const row = scheduleRef.current?.querySelector<HTMLElement>('[data-conflito]')
+    if (!row) return
+    const scroller = row.closest<HTMLElement>('[role="tabpanel"]')
+    if (scroller) {
+      const r = row.getBoundingClientRect()
+      const s = scroller.getBoundingClientRect()
+      scroller.scrollTop += r.top - s.top - Math.max(0, (s.height - r.height) / 2)
+    }
+    row.focus({ preventScroll: true })
   }
 
   const status = useWatch({ control: form.control, name: 'status' })
@@ -613,7 +638,7 @@ function CourseFormDialogSession({ open, editing, duplicateOf = null, onClose }:
                   </FormItem>
                 )} />
 
-                <div className="border-t pt-4">
+                <div ref={scheduleRef} className="border-t pt-4">
                   <CourseScheduleEditor
                     value={schedule}
                     onChange={changeSchedule}
@@ -759,7 +784,20 @@ function CourseFormDialogSession({ open, editing, duplicateOf = null, onClose }:
             </Tabs>
 
             {form.formState.errors.root && (
-              <div className="px-6"><ErrorAlert message={form.formState.errors.root.message ?? null} /></div>
+              <div className="px-6">
+                <ErrorAlert
+                  message={form.formState.errors.root.message ?? null}
+                  action={conflictCount > 0 ? (
+                    <button
+                      type="button"
+                      onClick={showConflictRow}
+                      className="inline-flex min-h-11 items-center rounded-sm font-medium underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-ring/40 md:min-h-8"
+                    >
+                      {conflictCount === 1 ? 'Ver o horário' : 'Ver o primeiro horário'}
+                    </button>
+                  ) : undefined}
+                />
+              </div>
             )}
 
             <div className="px-6 py-4 border-t bg-muted/30 flex justify-end gap-2 shrink-0">

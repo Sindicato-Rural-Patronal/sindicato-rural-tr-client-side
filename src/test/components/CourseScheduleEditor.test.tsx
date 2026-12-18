@@ -114,12 +114,23 @@ describe('CourseScheduleEditor', () => {
     expect(screen.getByText('No dia 05/10, preencha o início e o término do horário.')).toBeInTheDocument()
   })
 
-  it('o conflito de sala aparece na linha', () => {
+  it('o conflito de sala aparece na linha, que fica marcada para o "Ver o horário" do formulário', () => {
     render(<Harness
-      initial={umDia([{ key: 'a', start: '08:00', end: '12:00', place: { kind: 'ROOM', roomId: 'sala-aud' } }])}
+      initial={umDia([
+        { key: 'a', start: '08:00', end: '12:00', place: { kind: 'ROOM', roomId: 'sala-aud' } },
+        { key: 'b', start: '14:00', end: '12:00', place: { kind: 'ROOM', roomId: 'sala-1' } },
+      ])}
       conflicts={{ a: 'Sala Auditório ocupada: Reunião "Diretoria" (05/10, 10:00–11:00).' }}
     />)
-    expect(screen.getByRole('alert')).toHaveTextContent('Sala Auditório ocupada: Reunião "Diretoria" (05/10, 10:00–11:00).')
+    const conflito = screen.getByText('Sala Auditório ocupada: Reunião "Diretoria" (05/10, 10:00–11:00).')
+    expect(conflito).toHaveAttribute('role', 'alert')
+    const linha = conflito.closest('li')!
+    expect(linha).toHaveAttribute('data-conflito')
+    expect(linha).toHaveAttribute('tabindex', '-1')
+    // Aviso da validação também marca a linha, mas não é conflito: o "Ver o horário" não vai até ela.
+    const outra = screen.getByText('No dia 05/10, o horário que começa às 14:00 precisa terminar depois do início.').closest('li')!
+    expect(outra).not.toHaveAttribute('data-conflito')
+    expect(outra).not.toHaveAttribute('tabindex')
   })
 
   it('local externo: sugestão preenche nome e descrição, com os avisos embaixo da descrição', async () => {

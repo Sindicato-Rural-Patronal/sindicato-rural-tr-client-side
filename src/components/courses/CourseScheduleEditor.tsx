@@ -104,8 +104,12 @@ export function CourseScheduleEditor({
       <ol className="flex flex-col gap-3">
         {value.days.map((day, dayIndex) => {
           const date = dayDate(value, day)
+          // `relative`: os rótulos `sr-only` (absolutos) ficam presos ao cartão, dentro da parte
+          // que rola. Sem ele, a partir do 2º dia eles passavam do fim da janela do diálogo e a
+          // deixavam rolável por baixo: rolar até um campo (foco, teclado do celular) subia o
+          // cabeçalho e deixava um vão embaixo do rodapé (SR-179).
           return (
-            <li key={day.key} className="rounded-xl border border-border bg-card p-3">
+            <li key={day.key} className="relative rounded-xl border border-border bg-card p-3">
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <p className="num min-w-20 text-sm font-semibold capitalize text-foreground">{dayHeading(value, day)}</p>
                 <label htmlFor={`prog-dia-${day.key}`} className="sr-only">{`Data do dia ${dayIndex + 1}`}</label>
@@ -146,9 +150,15 @@ export function CourseScheduleEditor({
                     return (
                       <li
                         key={row.key}
+                        // Conflito de sala: o "Ver o horário" do formulário acha a linha por aqui e põe o foco nela.
+                        data-conflito={conflict ? '' : undefined}
+                        tabIndex={conflict ? -1 : undefined}
                         className={cn(
                           'flex flex-col gap-1.5 rounded-lg',
-                          message && 'border border-destructive/40 bg-destructive-soft/40 p-2',
+                          // Abaixo de 640 px a caixa da linha marcada cresce para fora (5 px = a borda + o
+                          // recuo de 4): com o p-2 por dentro, a 360 px a hora ficava em 93 px e saía cortada.
+                          message && 'border border-destructive/40 bg-destructive-soft/40 p-2 max-sm:-mx-[5px] max-sm:px-1',
+                          conflict && 'outline-none focus-visible:ring-3 focus-visible:ring-ring/40',
                         )}
                       >
                         <div className="grid grid-cols-2 items-start gap-2 sm:grid-cols-[7rem_7rem_minmax(0,1fr)]">
