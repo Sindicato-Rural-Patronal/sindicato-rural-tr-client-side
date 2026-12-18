@@ -60,6 +60,16 @@ describe('AdminSideBar: seções sem item permitido', () => {
     expect(screen.getByText('Financeiro', { selector: '[data-slot="sidebar-group-label"]' })).toBeInTheDocument()
   })
 
+  it('"Documentos do site" (decisão 012) só com "Visualizar banners", e com o link da tela', () => {
+    me = { data: { permissions: ['READ_COURSE'] }, isLoading: false }
+    const { unmount } = renderMenu()
+    expect(screen.queryByText('Documentos do site')).not.toBeInTheDocument()
+    unmount()
+    me = { data: { permissions: ['READ_BANNER'] }, isLoading: false }
+    renderMenu()
+    expect(screen.getByText('Documentos do site').closest('a')).toHaveAttribute('href', '/admin/documentos')
+  })
+
   it('enquanto as permissões carregam, mostra tudo', () => {
     me = { data: undefined, isLoading: true }
     renderMenu()
