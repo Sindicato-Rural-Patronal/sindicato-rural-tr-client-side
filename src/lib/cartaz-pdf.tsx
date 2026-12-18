@@ -80,6 +80,42 @@ function tituloDaLinha(linha: string): string | null {
   return m ? `${m[1] ?? m[2] ?? ''}${m[3] ?? ''}` : null
 }
 
+const TERMINA_PONTUADO = /[:;.,!?…–—-]$/
+const ITEM_DE_LISTA = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/
+const LINHA_HORIZONTAL = /^\s*([-*_]\s*){3,}$/
+
+/**
+ * O texto de uma seção numa linha só, com os itens de lista separados por ponto e vírgula e
+ * dois pontos depois da frase que os apresenta ("O curso aborda: Comunicação; Planejamento").
+ * O que já termina em pontuação fica como está.
+ */
+function corpoEmLinha(linhas: string[]): string {
+  const blocos: { item: boolean; linhas: string[] }[] = []
+  let emBranco = false
+  for (const linha of linhas) {
+    if (!linha.trim() || LINHA_HORIZONTAL.test(linha)) {
+      emBranco = true
+      continue
+    }
+    const item = ITEM_DE_LISTA.exec(linha)
+    const atual = blocos[blocos.length - 1]
+    if (item) blocos.push({ item: true, linhas: [item[1]] })
+    // Depois de uma linha em branco, só o texto recuado continua o item.
+    else if (atual && (!atual.item || !emBranco || /^\s{2,}/.test(linha))) atual.linhas.push(linha)
+    else blocos.push({ item: false, linhas: [linha] })
+    emBranco = false
+  }
+  const partes = blocos
+    .map(b => ({ item: b.item, texto: markdownToPlainText(b.linhas.join('\n')) }))
+    .filter(p => p.texto)
+  return partes.map((p, i) => {
+    const proximo = partes[i + 1]
+    if (!proximo || TERMINA_PONTUADO.test(p.texto)) return p.texto
+    if (proximo.item) return `${p.texto}${p.item ? ';' : ':'}`
+    return p.item ? `${p.texto}.` : p.texto
+  }).join(' ')
+}
+
 /** O objetivo inteiro numa linha, como sai no cartaz. */
 export function textoDoObjetivo(trechos: TrechoDoObjetivo[]): string {
   return trechos.map(t => t.texto).join(' ')
@@ -89,12 +125,11 @@ export function textoDoObjetivo(trechos: TrechoDoObjetivo[]): string {
  * O objetivo em texto corrido (sem markdown), cortado no fim de uma palavra. O título de uma
  * seção da descrição fica na mesma linha, separado do texto por dois pontos e pelo negrito
  * ("O que você vai aprender: O curso ensina…"): numa linha só dele, uma descrição com muitas
- * seções não caberia na folha.
+ * seções não caberia na folha. Os itens de lista também ficam na mesma linha (`corpoEmLinha`).
  */
 export function objetivoDoCartaz(description: string | null | undefined): TrechoDoObjetivo[] {
   const trechos: TrechoDoObjetivo[] = []
-  const guardar = (titulo: boolean, markdown: string) => {
-    const texto = markdownToPlainText(markdown)
+  const guardar = (titulo: boolean, texto: string) => {
     if (texto) trechos.push({ titulo, texto })
   }
   let corpo: string[] = []
@@ -105,15 +140,15 @@ export function objetivoDoCartaz(description: string | null | undefined): Trecho
       corpo.push(linha)
       continue
     }
-    guardar(false, corpo.join('\n'))
+    guardar(false, corpoEmLinha(corpo))
     corpo = []
-    guardar(true, titulo)
+    guardar(true, markdownToPlainText(titulo))
   }
-  guardar(false, corpo.join('\n'))
+  guardar(false, corpoEmLinha(corpo))
 
   const pontuados = trechos.map((t, i) => {
     const proximo = trechos[i + 1]
-    if (!t.titulo || !proximo || /[:;.,!?…–—-]$/.test(t.texto)) return t
+    if (!proximo || TERMINA_PONTUADO.test(t.texto)) return t
     return { ...t, texto: `${t.texto}${proximo.titulo ? '.' : ':'}` }
   })
   return cortarObjetivo(pontuados)

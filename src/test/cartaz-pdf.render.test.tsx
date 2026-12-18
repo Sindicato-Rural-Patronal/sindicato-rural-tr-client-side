@@ -203,6 +203,21 @@ describe('cartaz pdf', { timeout: 30_000 }, () => {
     expect(pageCount(buf)).toBe(1)
   })
 
+  it('descrição só de itens curtos, com títulos: o pior caso continua numa folha (SR-204)', async () => {
+    const c: CartazCourse = {
+      ...base,
+      title: 'Programa de Gestão de Propriedades Rurais e Liderança para Jovens do Campo — Turma de Verão',
+      description: '## CONTEÚDO DO MÓDULO\n- MANUTENÇÃO\n- COMUNICAÇÃO\n- GESTÃO\n- MÁQUINAS\n\n'.repeat(30),
+      instructors: [{ name: 'JOÃO DA SILVA' }, { name: 'MARIA DE SOUZA' }, { name: 'PEDRO ALVES' }],
+      scheduleKind: 'BY_DAY', location: 'Vários locais', price: 1250.5, registrationDeadlineTime: '18:00',
+      schedule: Array.from({ length: 12 }, (_, i) => horario(`s${i}`, `2026-10-${String(i + 5).padStart(2, '0')}`, '08:00', '12:00', i % 2 ? 'Sítio São João' : 'AUDITORIO')),
+    }
+    const buf = await renderToBuffer(render(c, SINDICATO_EMBLEMA_PNG))
+    await save('cartaz-itens.pdf', render(c, SINDICATO_EMBLEMA_PNG))
+    expect(pageCount(buf)).toBe(1)
+    expect(corrido(await linhasDoPdf(buf))).toContain('CONTEÚDO DO MÓDULO: MANUTENÇÃO; COMUNICAÇÃO; GESTÃO; MÁQUINAS.')
+  })
+
   it('o objetivo em pedaços: títulos, texto e o corte', () => {
     const titulo = (texto: string) => ({ titulo: true, texto })
     const corpo = (texto: string) => ({ titulo: false, texto })
@@ -227,6 +242,28 @@ describe('cartaz pdf', { timeout: 30_000 }, () => {
     expect(comTitulo[0]).toEqual(titulo('Objetivo:'))
     expect(comTitulo[1].texto.endsWith('palavra…')).toBe(true)
     expect(textoDoObjetivo(comTitulo).length).toBeLessThanOrEqual(OBJETIVO_MAX + 1)
+  })
+
+  it('os itens de lista da descrição ficam separados por ponto e vírgula, sem dobrar a pontuação (SR-204)', () => {
+    const texto = (markdown: string) => textoDoObjetivo(objetivoDoCartaz(markdown))
+    expect(texto('- Comunicação\n- Planejamento\n- Gestão de pessoas')).toBe('Comunicação; Planejamento; Gestão de pessoas')
+    expect(texto('* Solo\n\n* Plantas\n\n1. Manejo\n2) Colheita')).toBe('Solo; Plantas; Manejo; Colheita')
+    // Item que já termina em pontuação fica como está.
+    expect(texto('- Solo.\n- Plantas,\n- Manejo;\n- Colheita!\n- Venda')).toBe('Solo. Plantas, Manejo; Colheita! Venda')
+    // A frase que apresenta a lista ganha dois pontos, e o último item, ponto antes do texto seguinte.
+    expect(texto('O curso aborda\n- Solo\n- Plantas\n\nTraga botas.')).toBe('O curso aborda: Solo; Plantas. Traga botas.')
+    expect(texto('O curso aborda:\n- Solo\n- Plantas')).toBe('O curso aborda: Solo; Plantas')
+    // Item em mais de uma linha, lista dentro de lista, negrito e linha horizontal.
+    expect(texto('- Regulagem do\npulverizador\n- Solo\n\n  com análise')).toBe('Regulagem do pulverizador; Solo com análise')
+    expect(texto('- **Solo**\n  - Análise\n  - Correção')).toBe('Solo; Análise; Correção')
+    expect(texto('Texto.\n\n* * *\n\nMais texto.')).toBe('Texto. Mais texto.')
+    // Entre seções: ponto no fim da lista, para não grudar no título seguinte.
+    expect(objetivoDoCartaz('## Conteúdo\n- Solo\n- Plantas\n## Público\nProdutores.')).toEqual([
+      { titulo: true, texto: 'Conteúdo:' }, { titulo: false, texto: 'Solo; Plantas.' },
+      { titulo: true, texto: 'Público:' }, { titulo: false, texto: 'Produtores.' },
+    ])
+    // Travessão, traço e número no meio da frase não são lista.
+    expect(texto('Aula das 8h - 12h\nTurma 2026')).toBe('Aula das 8h - 12h Turma 2026')
   })
 
   it('as partes do cartaz', () => {
