@@ -4,8 +4,8 @@ resumo: O histórico de tudo que foi criado, alterado e excluído no painel.
 grupo: gestao
 ordem: 2
 permissao: READ_AUDIT
-veja: administradores, seguranca, exportar-planilhas, montar-relatorio, como-usar-visoes
-busca: auditoria historico trilha log quem alterou ip navegador retencao guarda exportar exportou o que foi exportado exportou a planilha exportou o relatorio em pdf campos cpf modelo formato fechamento de caixa fechou reabriu mes lancamento numero n corrigiu numero financeiro planilha csv montar relatorio resumida detalhes da exportacao 20.000 linhas mais recentes local aparelho dados pessoais excel xlsx exportou a planilha do excel gerou o documento documento lista de presenca termo de uso de imagem ficha de inscricao recibo nota de empenho unimed agenda imprimir tipo area milhar ponto 0 registros nenhum registro modelo de relatorio modelos da equipe criou o modelo editou o modelo excluiu o modelo renomeou antes campos formato so confirmadas visao da lista visoes visao filtros
+veja: administradores, seguranca, exportar-planilhas, montar-relatorio, como-usar-visoes, diretoria
+busca: auditoria historico trilha log quem alterou ip navegador retencao guarda exportar exportou o que foi exportado exportou a planilha exportou o relatorio em pdf campos cpf modelo formato fechamento de caixa fechou reabriu mes lancamento numero n corrigiu numero financeiro planilha csv montar relatorio resumida detalhes da exportacao 20.000 linhas mais recentes local aparelho dados pessoais excel xlsx exportou a planilha do excel gerou o documento documento lista de presenca termo de uso de imagem ficha de inscricao recibo nota de empenho unimed agenda imprimir tipo area milhar ponto 0 registros nenhum registro modelo de relatorio modelos da equipe criou o modelo editou o modelo excluiu o modelo renomeou antes campos formato so confirmadas visao da lista visoes visao filtros diretoria gestao mandato membro reordenou
 ---
 
 **Gestão › Auditoria** é o histórico do painel: quem fez, o que fez e quando.
@@ -175,6 +175,19 @@ transferências entre caixas · Período: mês passado*. A linha **Criou** não 
 **O que mudou**, como toda criação no sistema. Numa exclusão, a coluna **Antes**
 guarda o que a visão tinha. As linhas gravadas antes das visões continuam com o tipo **Modelo de
 relatório**.
+
+### Diretoria
+
+As gestões e os membros da diretoria do site têm o tipo **Diretoria**, no
+filtro **Tipo**:
+
+- *Criou a gestão da diretoria "Gestão 2024–2027"*
+- *Adicionou "JOAO DA SILVA — Presidente (Gestão 2024–2027)" à diretoria*
+- *Reordenou a diretoria "Gestão 2024–2027"*
+
+Publicar e tirar do site aparecem como *Editou a gestão da diretoria*, com o
+campo **No site** em **O que mudou**. Numa exclusão, o campo **Membros** mostra
+quem estava na gestão. Veja [Diretoria no site](?topico=diretoria).
 
 ## Exportar a trilha
 

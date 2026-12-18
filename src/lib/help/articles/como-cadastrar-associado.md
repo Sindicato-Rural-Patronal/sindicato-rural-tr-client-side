@@ -4,8 +4,8 @@ resumo: O cadastro de uma pessoa no balcão, do CPF à foto.
 grupo: como-fazer
 ordem: 4
 permissao: READ_USER
-veja: usuarios, como-juntar-cadastros, como-cadastrar-empresa
-busca: cadastrar associado pessoa nova ficha balcao criar novo cin identidade nacional rg documento
+veja: usuarios, como-juntar-cadastros, como-cadastrar-empresa, diretoria
+busca: cadastrar associado pessoa nova ficha balcao criar novo cin identidade nacional rg documento membro da diretoria cargo na diretoria
 ---
 
 1. Abra **Gestão › Usuários** e clique em **Novo associado**.
@@ -35,6 +35,14 @@ Na ficha, o selo **Associado** aparece ao lado do nome quando a **Situação** �
 lista de pessoas ele fica embaixo do nome. Pessoa cadastrada sem **Situação** não
 ganha o selo — e dá para marcar depois, em **Editar**. Veja
 [Usuários e associados](?topico=usuarios).
+
+## A caixa "Membro da diretoria"
+
+No cartão **Associação** fica a caixa **Membro da diretoria**. Ela é só uma
+marcação do cadastro e **não põe a pessoa no site**. A dica embaixo dela diz:
+*Marcação interna do cadastro. Quem aparece no site é escolhido em Configurações
+› Diretoria.* Para mostrar a diretoria na página *Sobre*, veja
+[Diretoria no site](?topico=diretoria).
 
 ## A foto na ficha
 

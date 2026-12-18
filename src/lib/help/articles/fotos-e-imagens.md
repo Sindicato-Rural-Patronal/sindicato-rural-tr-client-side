@@ -3,8 +3,8 @@ titulo: Fotos e imagens
 resumo: Onde cada imagem aparece no site e como escolher uma que fique boa.
 grupo: site
 ordem: 6
-veja: banners, noticias, cursos, configuracoes
-busca: foto imagem capa banner logo galeria tamanho qualidade cortar recorte whatsapp
+veja: banners, noticias, cursos, configuracoes, diretoria
+busca: foto imagem capa banner logo galeria tamanho qualidade cortar recorte whatsapp diretoria autorizacao
 ---
 
 O site tem vários lugares que recebem imagem, cada um com um formato. Errar o
@@ -21,7 +21,7 @@ formato é o motivo mais comum de "ficou feio no site".
 | **Galerias** | Página *Sobre* | Qualquer uma |
 | **Logo do parceiro** | Página inicial | Deitada, fundo transparente se possível |
 | **Logo do convênio** | Página do convênio e a lista de *Convênios* do site | Deitada |
-| **Foto de pessoa** | Ficha (grande; um clique amplia) e *Nossa equipe* | Quadrada (o sistema recorta e reduz) |
+| **Foto de pessoa** | Ficha (grande; um clique amplia), *Nossa equipe* e a *Diretoria* da página *Sobre* (só com a autorização da pessoa; veja [Diretoria no site](?topico=diretoria)) | Quadrada (o sistema recorta e reduz) |
 
 ## Regras que valem para todas
 

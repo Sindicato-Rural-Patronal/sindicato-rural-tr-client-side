@@ -1,14 +1,14 @@
 ---
 titulo: Configurações do site
-resumo: Dados do sindicato, redes sociais, galerias, parceiros, contatos e salas.
+resumo: Dados do sindicato, redes sociais, galerias, parceiros, contatos, diretoria e salas.
 grupo: site
 ordem: 5
 permissao: READ_BANNER
-veja: banners, empresas, salas-e-agenda, fotos-e-imagens
-busca: configuracoes dados endereco telefone horario mapa sobre redes whatsapp facebook instagram galeria parceiros contatos equipe salas
+veja: banners, empresas, diretoria, salas-e-agenda, fotos-e-imagens
+busca: configuracoes dados endereco telefone horario mapa sobre redes whatsapp facebook instagram galeria parceiros contatos equipe diretoria gestao mandato salas
 ---
 
-**Configurações** junta o que é "cara do Sindicato" no site. São seis abas.
+**Configurações** junta o que é "cara do Sindicato" no site. São sete abas.
 
 ## Dados do sindicato
 
@@ -42,6 +42,14 @@ envia o logo, põe o link e define a ordem.
 A seção *Nossa equipe*, na página *Contato* do site. Qualquer pessoa do
 cadastro pode entrar, com cargo e ordem de exibição.
 
+## Diretoria
+
+A seção *Diretoria* da página *Sobre* do site. Você cria a **gestão** (o nome
+e o mandato), adiciona os membros de cada grupo, com cargo, e publica. O site
+mostra sozinho a gestão publicada mais recente que já começou: a da próxima
+eleição pode ficar pronta antes da posse. Veja
+[Diretoria no site](?topico=diretoria).
+
 ## Salas
 
 Nome, descrição e capacidade das seis salas. São poucas e quase nunca mudam,
@@ -57,7 +65,7 @@ Elas não são todas iguais:
 | Abas | Permissão |
 |---|---|
 | Dados, Redes sociais, Galerias | de **Banners** |
-| Parceiros, Contatos públicos | de **Usuários** |
+| Parceiros, Contatos públicos, Diretoria | de **Usuários** |
 | Salas | de **Cursos** |
 
 É por isso que dois administradores podem abrir *Configurações* e ver abas

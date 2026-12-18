@@ -4,8 +4,8 @@ resumo: Cadastrar pessoas, completar fichas e juntar cadastros repetidos.
 grupo: dia-a-dia
 ordem: 3
 permissao: READ_USER
-veja: como-cadastrar-associado, como-juntar-cadastros, empresas, unimed, cursos, exportar-planilhas, montar-relatorio
-busca: associado selo pessoa fisica juridica abas cadastro cpf ficha foto ampliar propriedade dependente duplicado juntar instrutor incompleto situacao validade associacao exportar planilha montar relatorio ficha completa propriedades dos selecionados csv excel xlsx planilha baixada
+veja: como-cadastrar-associado, como-juntar-cadastros, empresas, unimed, cursos, diretoria, exportar-planilhas, montar-relatorio
+busca: associado selo pessoa fisica juridica abas cadastro cpf ficha foto ampliar propriedade dependente duplicado juntar instrutor incompleto situacao validade associacao exportar planilha montar relatorio ficha completa propriedades dos selecionados csv excel xlsx planilha baixada membro da diretoria cargo na diretoria
 ---
 
 **Gestão › Usuários** é o cadastro de pessoas do Sindicato. A tela tem quatro
@@ -73,6 +73,12 @@ Botão **Novo associado**. O que você precisa saber:
   recusa qualquer outro valor.
 - No **endereço**, digite o CEP e clique em **Buscar**: o sistema preenche o
   resto.
+- **Membro da diretoria**, no cartão **Associação**, é uma marcação interna do
+  cadastro. Marcada, ela abre o campo **Cargo na diretoria**, que aparece como
+  etiqueta na lista de inscritos dos cursos. Ela **não decide quem aparece no
+  site**: a diretoria da página *Sobre* é montada em **Configurações ›
+  Diretoria**. A dica embaixo da caixa lembra disso. Veja
+  [Diretoria no site](?topico=diretoria).
 
 ## A ficha da pessoa
 

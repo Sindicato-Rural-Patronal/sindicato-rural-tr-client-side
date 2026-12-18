@@ -105,6 +105,10 @@ Excluir pergunta se é só aquela data ou "esta e as próximas".
 
 **Contato público** — pessoa que aparece em *Nossa Equipe*, com cargo.
 
+**Gestão** — o mandato de uma diretoria, com nome, início e fim. O site mostra,
+na página *Sobre*, a gestão publicada mais recente que já começou. Veja
+[Diretoria no site](?topico=diretoria).
+
 **Convênio** — parceria com página própria no site (tabela de valores,
 documentos). Só o convênio **ativo** aparece no menu.
 
