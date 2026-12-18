@@ -153,6 +153,26 @@ describe('BoardPanel: ações', () => {
     expect(toast.success).toHaveBeenCalledWith('"Gestão 2028–2031" entra no site em 01/01/2028.')
   })
 
+  it('"Tirar do site" da gestão atual diz que o site volta à publicada anterior', async () => {
+    updateTerm.mockResolvedValue({ ...ATUAL, isPublished: false, status: 'DRAFT' })
+    render(<BoardPanel canEdit canDelete />)
+    fireEvent.click(within(screen.getByRole('group', { name: 'Ações da gestão Gestão 2024–2027' })).getByRole('button', { name: 'Tirar do site' }))
+    await waitFor(() => expect(updateTerm).toHaveBeenCalledWith({ id: 't1', body: { isPublished: false } }))
+    expect(toast.success).toHaveBeenCalledWith(
+      '"Gestão 2024–2027" virou rascunho e saiu do site. O site volta a mostrar a gestão publicada anterior; sem nenhuma, a seção Diretoria some.')
+  })
+
+  it('"Excluir" da gestão confirma com a regra do site (a publicada anterior volta)', async () => {
+    render(<BoardPanel canEdit canDelete />)
+    fireEvent.click(within(screen.getByRole('group', { name: 'Ações da gestão Gestão 2024–2027' })).getByRole('button', { name: 'Excluir' }))
+    const dialogo = await screen.findByRole('alertdialog')
+    expect(within(dialogo).getByText(
+      'A gestão e os membros dela saem do painel. Se for a gestão atual, o site volta a mostrar a gestão publicada anterior; sem nenhuma, a seção Diretoria some.',
+    )).toBeInTheDocument()
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'Excluir gestão' }))
+    await waitFor(() => expect(deleteTerm).toHaveBeenCalledWith('t1'))
+  })
+
   it('"Tirar da gestão" confirma e diz que o cadastro continua', async () => {
     render(<BoardPanel canEdit canDelete />)
     fireEvent.click(within(screen.getByRole('group', { name: 'Ações do membro ANTONIO' })).getByRole('button', { name: 'Tirar da gestão' }))

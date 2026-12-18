@@ -93,6 +93,11 @@ export function BoardPanel({ canEdit, canDelete }: { canEdit: boolean; canDelete
     try {
       const saved = await updateTerm.mutateAsync({ id: term.id, body: { isPublished: !term.isPublished } })
       if (saved?.isPublished) toast.success(publishedMessage(saved))
+      // Tirar a atual do site: a API passa a mostrar a publicada mais recente que já
+      // começou; só sem nenhuma a seção some.
+      else if (term.status === 'CURRENT') {
+        toast.success(`"${term.name}" virou rascunho e saiu do site. O site volta a mostrar a gestão publicada anterior; sem nenhuma, a seção Diretoria some.`)
+      }
       else toast.success(`"${term.name}" virou rascunho e não aparece no site.`)
     } catch (e) {
       toast.error(apiErrorMessage(e, 'Erro ao salvar a gestão.'))
@@ -201,7 +206,7 @@ export function BoardPanel({ canEdit, canDelete }: { canEdit: boolean; canDelete
           icon={Landmark}
           title="Nenhuma gestão cadastrada"
           description="Crie a gestão (o mandato), adicione os membros e publique no site."
-          topico="configuracoes"
+          topico="diretoria"
           action={canEdit ? <Button onClick={() => openTerm(null)}><Plus className="size-4" aria-hidden /> Nova gestão</Button> : undefined}
         />
       )}
@@ -343,7 +348,8 @@ export function BoardPanel({ canEdit, canDelete }: { canEdit: boolean; canDelete
         open={!!deletingTerm}
         onOpenChange={o => { if (!o) setDeletingTerm(null) }}
         title={`Excluir a gestão "${deletingTerm?.name ?? ''}"`}
-        description="A gestão e os membros dela saem do painel. Se for a gestão atual, a diretoria some da página Sobre."
+        // Como no "Tirar do site": a API passa a mostrar a gestão publicada mais recente que já começou.
+        description="A gestão e os membros dela saem do painel. Se for a gestão atual, o site volta a mostrar a gestão publicada anterior; sem nenhuma, a seção Diretoria some."
         confirmLabel="Excluir gestão"
         onConfirm={() => void confirmDeleteTerm()}
         pending={deleteTerm.isPending}
