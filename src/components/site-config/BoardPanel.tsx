@@ -21,10 +21,11 @@ import {
 import { apiErrorMessage } from '@/lib/api-error-message'
 import {
   BOARD_SECTIONS, groupMembers, initialTermId, mandateEndedNotice, memberPositionLabel, membersCountLabel,
-  moveInBucket, publishedMessage, termPeriodLabel, termStatusLabel, termStatusTone,
+  moveInBucket, publishedMessage, termStatusLabel, termStatusTone,
   type BoardGroup, type BoardMember, type BoardMemberBody, type BoardMemberPatch, type BoardTerm, type BoardTermBody,
 } from '@/lib/board'
 import { cn } from '@/lib/utils'
+import { formatDateFromString } from '@/utils/format-data-from-string'
 
 // Configurações › Diretoria (decisão 009, 5.1): as gestões da diretoria e os
 // membros de cada uma. O site (página Sobre) mostra a gestão publicada mais
@@ -232,7 +233,7 @@ export function BoardPanel({ canEdit, canDelete }: { canEdit: boolean; canDelete
                       <Badge variant={termStatusTone(t.status)}>{termStatusLabel(t)}</Badge>
                     </span>
                     <span className="text-xs text-muted-foreground">
-                      <span className="num">{termPeriodLabel(t)}</span> · {membersCountLabel(t.members.length)}
+                      <TermPeriod term={t} /> · {membersCountLabel(t.members.length)}
                     </span>
                     {notice && (
                       <span className="flex items-start gap-1.5 text-xs text-warning">
@@ -271,7 +272,7 @@ export function BoardPanel({ canEdit, canDelete }: { canEdit: boolean; canDelete
                 Membros · {selected.name}
               </h3>
               <p className="text-sm text-muted-foreground">
-                Mandato de <span className="num">{termPeriodLabel(selected)}</span>
+                Mandato de <TermPeriod term={selected} />
               </p>
             </div>
             {canEdit && (
@@ -361,6 +362,17 @@ export function BoardPanel({ canEdit, canDelete }: { canEdit: boolean; canDelete
   )
 }
 
+/** "01/01/2024 a 31/12/2027": as datas em `num`, o "a" no texto normal. */
+function TermPeriod({ term }: { term: Pick<BoardTerm, 'startDate' | 'endDate'> }) {
+  return (
+    <>
+      <span className="num">{formatDateFromString(term.startDate)}</span>
+      {' a '}
+      <span className="num">{formatDateFromString(term.endDate)}</span>
+    </>
+  )
+}
+
 /** Um grupo da gestão escolhida: titulares e suplentes, cada um com subir/descer e as ações. */
 function BoardGroupCard({ group, canEdit, moving, onMove, onEdit, onRemove }: {
   group: BoardGroup
@@ -381,8 +393,11 @@ function BoardGroupCard({ group, canEdit, moving, onMove, onEdit, onRemove }: {
               <InitialsAvatar name={m.person.name} avatar={m.person.avatar} />
               <div className="flex min-w-0 flex-col gap-1">
                 <Link to="/admin/usuarios/$id" params={{ id: m.person.id }}
-                  className="line-clamp-2 font-medium wrap-break-word text-foreground hover:underline">
-                  {m.person.name}
+                  // No celular o toque vai a 44 px de altura (o ::after passa 12 px em cima e embaixo),
+                  // sem mudar o desenho da linha; o que fica em volta não é clicável. O line-clamp
+                  // fica no span de dentro: com overflow no link, o ::after seria cortado.
+                  className="relative font-medium text-foreground after:absolute after:inset-x-0 after:-inset-y-3 after:content-[''] hover:underline md:after:content-none">
+                  <span className="line-clamp-2 wrap-break-word">{m.person.name}</span>
                 </Link>
                 <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                   <span className={cn(m.position && 'font-medium text-foreground')}>{memberPositionLabel(m)}</span>
