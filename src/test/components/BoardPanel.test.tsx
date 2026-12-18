@@ -252,3 +252,24 @@ describe('BoardPanel: membro', () => {
     expect(await within(dialogo).findByText('Esta pessoa já está neste grupo da gestão.')).toBeInTheDocument()
   })
 })
+
+describe('BoardPanel: as janelas cabem na largura', () => {
+  // O jsdom não mede: o que segura a largura é o `min-w-0` no <form>, que é item do grid do
+  // diálogo. Sem ele, o nome comprido alarga a janela e corta "Trocar" e o rodapé (SR-202).
+  const form = (dialogo: HTMLElement) => dialogo.querySelector('form') as HTMLElement
+
+  it('membro: o formulário pode encolher e o nome encurta com "…"', async () => {
+    render(<BoardPanel canEdit canDelete />)
+    fireEvent.click(screen.getByRole('button', { name: /Adicionar membro/ }))
+    const dialogo = await screen.findByRole('dialog')
+    expect(form(dialogo)).toHaveClass('min-w-0')
+    fireEvent.click(within(dialogo).getByRole('button', { name: 'escolher nova' }))
+    expect(within(dialogo).getByText('NOVA PESSOA')).toHaveClass('min-w-0', 'truncate')
+  })
+
+  it('gestão: o formulário pode encolher', async () => {
+    render(<BoardPanel canEdit canDelete />)
+    fireEvent.click(screen.getAllByRole('button', { name: /Nova gestão/ })[0])
+    expect(form(await screen.findByRole('dialog'))).toHaveClass('min-w-0')
+  })
+})

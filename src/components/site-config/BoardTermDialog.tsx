@@ -45,7 +45,7 @@ export function BoardTermDialog({ term, pending, error, onClose, onSubmit }: {
   return (
     <Dialog open onOpenChange={o => { if (!o) onClose() }}>
       <DialogContent className="sm:max-w-md">
-        <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+        <form className="flex min-w-0 flex-col gap-4" onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{term ? 'Editar gestão' : 'Nova gestão'}</DialogTitle>
             <DialogDescription>

@@ -76,7 +76,8 @@ export function BoardMemberDialog({ termName, member, members, defaultSection, p
   return (
     <Dialog open onOpenChange={o => { if (!o) onClose() }}>
       <DialogContent className="sm:max-w-lg">
-        <form className="flex flex-col gap-4" onSubmit={submit} noValidate>
+        {/* `min-w-0`: sem ele, o nome comprido da pessoa alarga o formulário além da janela. */}
+        <form className="flex min-w-0 flex-col gap-4" onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{member ? 'Editar membro' : 'Adicionar membro'}</DialogTitle>
             <DialogDescription>{termName}</DialogDescription>
