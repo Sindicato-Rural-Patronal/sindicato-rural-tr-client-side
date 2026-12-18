@@ -5,6 +5,7 @@ import { render, screen, fireEvent } from '@testing-library/react'
 type Pessoa = {
   id: string; name: string; cpf: string | null
   memberStatus: 'ACTIVE' | 'INACTIVE' | null; membershipValidUntil: string | null
+  avatar?: string | null
 }
 let pessoas: Pessoa[] = []
 vi.mock('@/hooks/useAdmin', () => ({
@@ -56,9 +57,16 @@ describe('PersonPicker: selo Associado nas sugestões', () => {
     expect(screen.getByText('390.533.447-05')).toHaveClass('shrink-0')
   })
 
-  it('escolher a pessoa continua entregando só id, nome e CPF', () => {
+  it('escolher a pessoa entrega id, nome, CPF e a foto (null sem foto)', () => {
     const onPick = abrirBusca()
     fireEvent.click(screen.getByText('JOSE DA SILVA'))
-    expect(onPick).toHaveBeenCalledWith({ id: 'p1', name: 'JOSE DA SILVA', cpf: '39053344705' })
+    expect(onPick).toHaveBeenCalledWith({ id: 'p1', name: 'JOSE DA SILVA', cpf: '39053344705', avatar: null })
+  })
+
+  it('a foto do cadastro vai junto (a Diretoria usa para "Mostrar a foto no site")', () => {
+    pessoas[1] = { ...pessoas[1], avatar: 'https://exemplo.test/ana.jpg' }
+    const onPick = abrirBusca()
+    fireEvent.click(screen.getByText('ANA SILVA'))
+    expect(onPick).toHaveBeenCalledWith({ id: 'p2', name: 'ANA SILVA', cpf: null, avatar: 'https://exemplo.test/ana.jpg' })
   })
 })

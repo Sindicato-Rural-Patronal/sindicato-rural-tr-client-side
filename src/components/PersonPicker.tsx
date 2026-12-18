@@ -12,7 +12,9 @@ import { maskCPF } from '@/utils/masks'
 // feita pelo painel etc. Quando não acha, oferece cadastrar em outra aba — assim
 // o diálogo aberto não perde o que já foi preenchido.
 
-export type PickedPerson = { id: string; name: string; cpf: string | null }
+// `avatar` = a foto do cadastro (a busca já traz): a Diretoria usa para saber se dá
+// para mostrar a foto no site. Opcional para quem monta uma pessoa à mão.
+export type PickedPerson = { id: string; name: string; cpf: string | null; avatar?: string | null }
 
 export function PersonPicker({
   onPick,
@@ -90,7 +92,7 @@ export function PersonPicker({
                 type="button"
                 disabled={excluded}
                 onMouseDown={e => e.preventDefault()}
-                onClick={() => { onPick({ id: u.id, name: u.name, cpf: u.cpf }); setQ(''); setOpen(false) }}
+                onClick={() => { onPick({ id: u.id, name: u.name, cpf: u.cpf, avatar: u.avatar ?? null }); setQ(''); setOpen(false) }}
                 className="@container flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {/* O selo fica ao lado do nome quando a lista é larga; numa lista estreita (gaveta, celular)
