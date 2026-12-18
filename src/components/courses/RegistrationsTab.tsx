@@ -752,8 +752,10 @@ export function RegistrationsTab({
           </div>
         )}
 
+        {/* A faixa inteira com 44 px de toque no celular; com os botões em várias linhas a 8 px
+            uma da outra, áreas de toque maiores que o desenho se sobreporiam. */}
         {temInscricoes && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 max-md:[&_button]:h-11">
             <Button size="sm" variant="outline" disabled={copying === 'phones'} onClick={() => copyContacts('phones')}>
               {copying === 'phones' ? <Loader2 className="animate-spin" /> : <Phone />}
               Copiar telefones

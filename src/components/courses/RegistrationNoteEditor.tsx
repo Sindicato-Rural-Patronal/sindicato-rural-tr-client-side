@@ -58,10 +58,10 @@ export function RegistrationNoteEditor({ nome, inicial, salvando, erro, onSalvar
       </div>
       {erro && <p role="alert" className="text-xs text-destructive">{erro}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" className="h-9 lg:h-8" disabled={salvando} onClick={salvar}>
+        <Button size="sm" className="h-11 md:h-9 lg:h-8" disabled={salvando} onClick={salvar}>
           {salvando ? 'Salvando...' : 'Salvar observação'}
         </Button>
-        <Button size="sm" variant="ghost" className="h-9 lg:h-8" disabled={salvando} onClick={onCancelar}>
+        <Button size="sm" variant="ghost" className="h-11 md:h-9 lg:h-8" disabled={salvando} onClick={onCancelar}>
           Cancelar
         </Button>
       </div>

@@ -876,6 +876,22 @@ describe('observação da inscrição (SR-198)', () => {
     expect(screen.queryByRole('textbox', { name: 'Observação' })).not.toBeInTheDocument()
   })
 
+  it('no celular, 44 px de toque nos botões do campo e na faixa dos documentos (SR-202)', async () => {
+    const usuario = userEvent.setup()
+    comObservacao(ORDEM_DE_CHEGADA)
+    abrir()
+    await screen.findByText('Bruno Lima')
+    await usuario.click(within(acoesDe('Bruno Lima')).getByRole('button', { name: 'Adicionar observação' }))
+    for (const nome of ['Salvar observação', 'Cancelar']) {
+      expect(screen.getByRole('button', { name: nome })).toHaveClass('h-11', 'md:h-9', 'lg:h-8')
+    }
+    const faixa = screen.getByRole('button', { name: 'Crachás' }).parentElement as HTMLElement
+    expect(faixa).toHaveClass('max-md:[&_button]:h-11')
+    for (const nome of ['Verso da ficha', 'Lista de presença', 'Termo de uso de imagem', 'Etiquetas']) {
+      expect(faixa).toContainElement(screen.getByRole('button', { name: nome }))
+    }
+  })
+
   it('apagar o texto e salvar manda null ("Observação apagada.")', async () => {
     const usuario = userEvent.setup()
     comObservacao([inscricao('r1', 'Zilda Alves', '2026-10-29T14:05:00.000Z', { notes: 'Chega às 9h.' })])

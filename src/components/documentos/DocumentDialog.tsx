@@ -15,11 +15,13 @@ import {
   useCreatePublicDocument, useUpdatePublicDocument, useUploadPublicDocumentFile,
 } from '@/hooks/usePublicDocuments'
 import { apiErrorMessage } from '@/lib/api-error-message'
+import { DIALOG_CLOSE_TOUCH } from '@/lib/dialog-touch'
 import { DOCUMENT_CATEGORIES, documentCategory } from '@/lib/document-categories'
 import {
   DOCUMENT_LGPD_REMINDER, adminFileLabel, documentBody, documentForm, fileSizeLabel, validateDocumentForm,
   validatePdfFile, type AdminPublicDocument, type DocumentForm,
 } from '@/lib/public-documents'
+import { cn } from '@/lib/utils'
 
 // Novo documento ou editar (decisão 012, A5): categoria, título, descrição, as
 // datas e o registro que a categoria pede, o PDF e "Mostrar no site". Salvar
@@ -148,7 +150,7 @@ export function DocumentDialog({ doc, defaultCategory, canPublish = true, onClos
 
   return (
     <Dialog open onOpenChange={o => { if (!o && !busy) onClose() }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className={cn('max-h-[90vh] overflow-y-auto sm:max-w-lg', DIALOG_CLOSE_TOUCH)}>
         <form className="flex min-w-0 flex-col gap-4" onSubmit={e => void submit(e)} noValidate>
           <DialogHeader>
             <DialogTitle>{doc ? 'Editar documento' : 'Novo documento'}</DialogTitle>
@@ -273,8 +275,8 @@ export function DocumentDialog({ doc, defaultCategory, canPublish = true, onClos
           <ErrorAlert message={shownError} />
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} disabled={busy}>Cancelar</Button>
-            <Button type="submit" disabled={busy}>
+            <Button type="button" variant="outline" className="h-11 md:h-9" onClick={onClose} disabled={busy}>Cancelar</Button>
+            <Button type="submit" className="h-11 md:h-9" disabled={busy}>
               {busy && <Loader2 className="size-4 animate-spin" aria-hidden />}
               {busy ? STEP_LABEL[step as Exclude<Step, 'idle'>] : saved ? 'Salvar' : 'Criar documento'}
             </Button>

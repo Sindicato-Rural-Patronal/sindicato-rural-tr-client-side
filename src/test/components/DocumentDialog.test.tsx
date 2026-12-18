@@ -101,6 +101,14 @@ describe('DocumentDialog: o formulário', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.getByText(/Arquivo escolhido: cct-2026\.pdf/)).toBeInTheDocument()
   })
+
+  it('no celular, os botões e o "x" têm 44 px de toque; no computador, 36 px (SR-202)', () => {
+    render(<DocumentDialog doc={null} defaultCategory="CONVENCOES" onClose={onClose} />)
+    for (const nome of ['Escolher o PDF', 'Cancelar', 'Criar documento']) {
+      expect(screen.getByRole('button', { name: nome })).toHaveClass('h-11', 'md:h-9')
+    }
+    expect(screen.getByRole('dialog')).toHaveClass('max-md:[&>[data-slot=dialog-close]]:after:-inset-[7px]')
+  })
 })
 
 describe('DocumentDialog: salvar', () => {

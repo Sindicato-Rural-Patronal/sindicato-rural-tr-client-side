@@ -47,6 +47,11 @@ describe('CartazButton', () => {
     expect(screen.getByRole('button', { name: 'Cartaz' })).toBeDisabled()
   })
 
+  it('no celular, 44 px de toque pelo ::after, sem mudar a altura do botão (SR-202)', () => {
+    render(<CartazButton course={curso} />)
+    expect(screen.getByRole('button', { name: 'Cartaz' })).toHaveClass('relative', 'h-9', 'max-md:after:absolute', 'max-md:after:-inset-y-[5px]')
+  })
+
   it('se o PDF falhar, a mensagem aparece', async () => {
     downloadCartazPdf.mockRejectedValue(new Error('falhou'))
     render(<CartazButton course={curso} />)

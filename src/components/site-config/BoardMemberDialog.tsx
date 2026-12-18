@@ -14,6 +14,8 @@ import {
   BOARD_POSITION_SUGGESTIONS, BOARD_SECTIONS, boardSectionLabel, normalizePosition,
   type BoardMember, type BoardMemberBody,
 } from '@/lib/board'
+import { DIALOG_CLOSE_TOUCH, DIALOG_SCROLL_MOBILE } from '@/lib/dialog-touch'
+import { cn } from '@/lib/utils'
 
 // Pôr ou editar um membro numa gestão da diretoria (decisão 009, 5.1): a pessoa
 // do cadastro, o grupo, o cargo (texto livre com sugestões), suplente e a foto no
@@ -75,7 +77,7 @@ export function BoardMemberDialog({ termName, member, members, defaultSection, p
 
   return (
     <Dialog open onOpenChange={o => { if (!o) onClose() }}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className={cn('sm:max-w-lg', DIALOG_CLOSE_TOUCH, DIALOG_SCROLL_MOBILE)}>
         {/* `min-w-0`: sem ele, o nome comprido da pessoa alarga o formulário além da janela. */}
         <form className="flex min-w-0 flex-col gap-4" onSubmit={submit} noValidate>
           <DialogHeader>
@@ -98,8 +100,11 @@ export function BoardMemberDialog({ termName, member, members, defaultSection, p
                 )}
               </div>
             ) : (
-              <PersonPicker id="board-member-person" autoFocus excludeIds={inSection} excludedLabel="já está neste grupo"
-                onPick={p => { setPerson(p); setShowPhoto(false) }} />
+              // As pessoas achadas, com 44 px no celular (a busca é de várias telas: só esta muda).
+              <div className="max-md:[&_button]:min-h-11">
+                <PersonPicker id="board-member-person" autoFocus excludeIds={inSection} excludedLabel="já está neste grupo"
+                  onPick={p => { setPerson(p); setShowPhoto(false) }} />
+              </div>
             )}
             {member && <p className="text-xs text-muted-foreground">Para trocar a pessoa, tire este membro e adicione outro.</p>}
           </div>
@@ -146,8 +151,8 @@ export function BoardMemberDialog({ termName, member, members, defaultSection, p
           <ErrorAlert message={localError ?? error} />
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="submit" disabled={pending || duplicate}>
+            <Button type="button" variant="outline" className="h-11 md:h-9" onClick={onClose}>Cancelar</Button>
+            <Button type="submit" className="h-11 md:h-9" disabled={pending || duplicate}>
               {pending && <Loader2 className="size-4 animate-spin" />} {member ? 'Salvar' : 'Adicionar'}
             </Button>
           </DialogFooter>

@@ -28,7 +28,15 @@ export function CartazButton({ course }: { course: Course | null | undefined }) 
   }
 
   return (
-    <Button variant="outline" disabled={!course || gerando} onClick={gerar} title="Cartaz do curso em PDF para imprimir e pendurar no mural">
+    <Button
+      variant="outline"
+      // 44 px de toque no celular sem mudar o desenho: o rodapé da janela tem os botões de 36 px
+      // a 8 px um do outro, e o `::after` passa só 4 px em cima e embaixo, então não encosta neles.
+      className="relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-[5px]"
+      disabled={!course || gerando}
+      onClick={gerar}
+      title="Cartaz do curso em PDF para imprimir e pendurar no mural"
+    >
       {gerando ? <Loader2 className="size-4 animate-spin" /> : <Presentation className="size-4" />} Cartaz
     </Button>
   )

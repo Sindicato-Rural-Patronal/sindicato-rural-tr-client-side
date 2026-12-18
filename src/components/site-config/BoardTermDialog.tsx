@@ -9,6 +9,8 @@ import {
 } from '@/components/ui/dialog'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { normalizeTermName, validateTermForm, type BoardTerm, type BoardTermBody } from '@/lib/board'
+import { DIALOG_CLOSE_TOUCH, DIALOG_SCROLL_MOBILE } from '@/lib/dialog-touch'
+import { cn } from '@/lib/utils'
 
 // Criar ou editar uma gestão da diretoria (decisão 009, 5.1): nome, início e fim
 // do mandato e "Mostrar no site". As regras são as da API (lib/board.ts), para
@@ -44,7 +46,7 @@ export function BoardTermDialog({ term, pending, error, onClose, onSubmit }: {
 
   return (
     <Dialog open onOpenChange={o => { if (!o) onClose() }}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className={cn('sm:max-w-md', DIALOG_CLOSE_TOUCH, DIALOG_SCROLL_MOBILE)}>
         <form className="flex min-w-0 flex-col gap-4" onSubmit={submit} noValidate>
           <DialogHeader>
             <DialogTitle>{term ? 'Editar gestão' : 'Nova gestão'}</DialogTitle>
@@ -88,8 +90,8 @@ export function BoardTermDialog({ term, pending, error, onClose, onSubmit }: {
           <ErrorAlert message={shownError} />
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Cancelar</Button>
-            <Button type="submit" disabled={pending}>
+            <Button type="button" variant="outline" className="h-11 md:h-9" onClick={onClose}>Cancelar</Button>
+            <Button type="submit" className="h-11 md:h-9" disabled={pending}>
               {pending && <Loader2 className="size-4 animate-spin" />} {term ? 'Salvar' : 'Criar gestão'}
             </Button>
           </DialogFooter>

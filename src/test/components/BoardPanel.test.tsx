@@ -272,4 +272,20 @@ describe('BoardPanel: as janelas cabem na largura', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Nova gestão/ })[0])
     expect(form(await screen.findByRole('dialog'))).toHaveClass('min-w-0')
   })
+
+  // 44 px de toque abaixo de 768 px (medido no navegador); no computador, 36 px como antes.
+  it('nas duas, o rodapé e o "x" têm 44 px de toque no celular, e a janela rola se não couber', async () => {
+    render(<BoardPanel canEdit canDelete />)
+    for (const [abrir, salvar] of [[/Adicionar membro/, 'Adicionar'], [/Nova gestão/, 'Criar gestão']] as const) {
+      fireEvent.click(screen.getAllByRole('button', { name: abrir })[0])
+      const dialogo = await screen.findByRole('dialog')
+      for (const nome of [salvar, 'Cancelar']) {
+        expect(within(dialogo).getByRole('button', { name: nome })).toHaveClass('h-11', 'md:h-9')
+      }
+      expect(dialogo).toHaveClass('max-md:[&>[data-slot=dialog-close]]:after:-inset-[7px]', 'max-md:overflow-y-auto')
+      expect(within(dialogo).getByRole('button', { name: 'Fechar' })).toHaveAttribute('data-slot', 'dialog-close')
+      fireEvent.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    }
+  })
 })
