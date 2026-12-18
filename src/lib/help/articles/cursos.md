@@ -581,8 +581,9 @@ mandar no WhatsApp.
 - O nome do curso, em verde, e *INSTRUTOR:* (ou *INSTRUTORES:*) com os nomes.
 - *OBJETIVO*, com a descrição do curso em texto corrido. O título de cada seção
   da descrição sai em negrito, com dois pontos, na mesma linha do texto: **O que
-  você vai aprender:** O curso ensina… Descrição muito longa é cortada no fim de
-  uma palavra, com "…".
+  você vai aprender:** O curso ensina… Os itens de lista também ficam na mesma
+  linha, separados por ponto e vírgula. Descrição muito longa é cortada no fim
+  de uma palavra, com "…".
 - As datas: *INÍCIO DO CURSO*, *TÉRMINO DO CURSO* e *HORÁRIO*, como *08:00 às
   17:00*. No curso com a programação dia a dia, *DIAS E HORÁRIOS*, com uma
   linha por dia (*seg, 05/10 · 08:00–12:00 e 13:00–17:00*). Com mais de 6
