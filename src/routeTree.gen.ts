@@ -16,6 +16,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as PublicIndexRouteImport } from './routes/_public/index'
 import { Route as PublicContatoRouteImport } from './routes/_public/contato'
 import { Route as PublicCotacoesRouteImport } from './routes/_public/cotacoes'
+import { Route as PublicDocumentosRouteImport } from './routes/_public/documentos'
 import { Route as PublicEventosRouteImport } from './routes/_public/eventos'
 import { Route as PublicSobreRouteImport } from './routes/_public/sobre'
 import { Route as ConviteTokenRouteImport } from './routes/convite/$token'
@@ -25,6 +26,7 @@ import { Route as AdminAdminBannersRouteImport } from './routes/_admin/admin/ban
 import { Route as AdminAdminConfiguracoesRouteImport } from './routes/_admin/admin/configuracoes'
 import { Route as AdminAdminCursosRouteImport } from './routes/_admin/admin/cursos'
 import { Route as AdminAdminDashboardRouteImport } from './routes/_admin/admin/dashboard'
+import { Route as AdminAdminDocumentosRouteImport } from './routes/_admin/admin/documentos'
 import { Route as AdminAdminMensagensRouteImport } from './routes/_admin/admin/mensagens'
 import { Route as AdminAdminMinhaContaRouteImport } from './routes/_admin/admin/minha-conta'
 import { Route as AdminAdminNoticiasRouteImport } from './routes/_admin/admin/noticias'
@@ -87,6 +89,11 @@ const PublicCotacoesRoute = PublicCotacoesRouteImport.update({
   path: '/cotacoes',
   getParentRoute: () => PublicRoute,
 } as any)
+const PublicDocumentosRoute = PublicDocumentosRouteImport.update({
+  id: '/documentos',
+  path: '/documentos',
+  getParentRoute: () => PublicRoute,
+} as any)
 const PublicEventosRoute = PublicEventosRouteImport.update({
   id: '/eventos',
   path: '/eventos',
@@ -131,6 +138,11 @@ const AdminAdminCursosRoute = AdminAdminCursosRouteImport.update({
 const AdminAdminDashboardRoute = AdminAdminDashboardRouteImport.update({
   id: '/admin/dashboard',
   path: '/admin/dashboard',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAdminDocumentosRoute = AdminAdminDocumentosRouteImport.update({
+  id: '/admin/documentos',
+  path: '/admin/documentos',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminAdminMensagensRoute = AdminAdminMensagensRouteImport.update({
@@ -284,6 +296,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/contato': typeof PublicContatoRoute
   '/cotacoes': typeof PublicCotacoesRoute
+  '/documentos': typeof PublicDocumentosRoute
   '/eventos': typeof PublicEventosRoute
   '/sobre': typeof PublicSobreRoute
   '/convite/$token': typeof ConviteTokenRoute
@@ -292,6 +305,7 @@ export interface FileRoutesByFullPath {
   '/admin/configuracoes': typeof AdminAdminConfiguracoesRoute
   '/admin/cursos': typeof AdminAdminCursosRouteWithChildren
   '/admin/dashboard': typeof AdminAdminDashboardRoute
+  '/admin/documentos': typeof AdminAdminDocumentosRoute
   '/admin/mensagens': typeof AdminAdminMensagensRoute
   '/admin/minha-conta': typeof AdminAdminMinhaContaRoute
   '/admin/noticias': typeof AdminAdminNoticiasRouteWithChildren
@@ -328,12 +342,14 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/contato': typeof PublicContatoRoute
   '/cotacoes': typeof PublicCotacoesRoute
+  '/documentos': typeof PublicDocumentosRoute
   '/eventos': typeof PublicEventosRoute
   '/sobre': typeof PublicSobreRoute
   '/convite/$token': typeof ConviteTokenRoute
   '/admin/banners': typeof AdminAdminBannersRoute
   '/admin/configuracoes': typeof AdminAdminConfiguracoesRoute
   '/admin/dashboard': typeof AdminAdminDashboardRoute
+  '/admin/documentos': typeof AdminAdminDocumentosRoute
   '/admin/mensagens': typeof AdminAdminMensagensRoute
   '/admin/minha-conta': typeof AdminAdminMinhaContaRoute
   '/admin/unimed': typeof AdminAdminUnimedRoute
@@ -370,6 +386,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_public/contato': typeof PublicContatoRoute
   '/_public/cotacoes': typeof PublicCotacoesRoute
+  '/_public/documentos': typeof PublicDocumentosRoute
   '/_public/eventos': typeof PublicEventosRoute
   '/_public/sobre': typeof PublicSobreRoute
   '/convite/$token': typeof ConviteTokenRoute
@@ -379,6 +396,7 @@ export interface FileRoutesById {
   '/_admin/admin/configuracoes': typeof AdminAdminConfiguracoesRoute
   '/_admin/admin/cursos': typeof AdminAdminCursosRouteWithChildren
   '/_admin/admin/dashboard': typeof AdminAdminDashboardRoute
+  '/_admin/admin/documentos': typeof AdminAdminDocumentosRoute
   '/_admin/admin/mensagens': typeof AdminAdminMensagensRoute
   '/_admin/admin/minha-conta': typeof AdminAdminMinhaContaRoute
   '/_admin/admin/noticias': typeof AdminAdminNoticiasRouteWithChildren
@@ -417,6 +435,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/contato'
     | '/cotacoes'
+    | '/documentos'
     | '/eventos'
     | '/sobre'
     | '/convite/$token'
@@ -425,6 +444,7 @@ export interface FileRouteTypes {
     | '/admin/configuracoes'
     | '/admin/cursos'
     | '/admin/dashboard'
+    | '/admin/documentos'
     | '/admin/mensagens'
     | '/admin/minha-conta'
     | '/admin/noticias'
@@ -461,12 +481,14 @@ export interface FileRouteTypes {
     | '/login'
     | '/contato'
     | '/cotacoes'
+    | '/documentos'
     | '/eventos'
     | '/sobre'
     | '/convite/$token'
     | '/admin/banners'
     | '/admin/configuracoes'
     | '/admin/dashboard'
+    | '/admin/documentos'
     | '/admin/mensagens'
     | '/admin/minha-conta'
     | '/admin/unimed'
@@ -502,6 +524,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_public/contato'
     | '/_public/cotacoes'
+    | '/_public/documentos'
     | '/_public/eventos'
     | '/_public/sobre'
     | '/convite/$token'
@@ -511,6 +534,7 @@ export interface FileRouteTypes {
     | '/_admin/admin/configuracoes'
     | '/_admin/admin/cursos'
     | '/_admin/admin/dashboard'
+    | '/_admin/admin/documentos'
     | '/_admin/admin/mensagens'
     | '/_admin/admin/minha-conta'
     | '/_admin/admin/noticias'
@@ -601,6 +625,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicCotacoesRouteImport
       parentRoute: typeof PublicRoute
     }
+    '/_public/documentos': {
+      id: '/_public/documentos'
+      path: '/documentos'
+      fullPath: '/documentos'
+      preLoaderRoute: typeof PublicDocumentosRouteImport
+      parentRoute: typeof PublicRoute
+    }
     '/_public/eventos': {
       id: '/_public/eventos'
       path: '/eventos'
@@ -662,6 +693,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/dashboard'
       fullPath: '/admin/dashboard'
       preLoaderRoute: typeof AdminAdminDashboardRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/admin/documentos': {
+      id: '/_admin/admin/documentos'
+      path: '/admin/documentos'
+      fullPath: '/admin/documentos'
+      preLoaderRoute: typeof AdminAdminDocumentosRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/admin/mensagens': {
@@ -920,6 +958,7 @@ interface AdminRouteChildren {
   AdminAdminConfiguracoesRoute: typeof AdminAdminConfiguracoesRoute
   AdminAdminCursosRoute: typeof AdminAdminCursosRouteWithChildren
   AdminAdminDashboardRoute: typeof AdminAdminDashboardRoute
+  AdminAdminDocumentosRoute: typeof AdminAdminDocumentosRoute
   AdminAdminMensagensRoute: typeof AdminAdminMensagensRoute
   AdminAdminMinhaContaRoute: typeof AdminAdminMinhaContaRoute
   AdminAdminNoticiasRoute: typeof AdminAdminNoticiasRouteWithChildren
@@ -945,6 +984,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminConfiguracoesRoute: AdminAdminConfiguracoesRoute,
   AdminAdminCursosRoute: AdminAdminCursosRouteWithChildren,
   AdminAdminDashboardRoute: AdminAdminDashboardRoute,
+  AdminAdminDocumentosRoute: AdminAdminDocumentosRoute,
   AdminAdminMensagensRoute: AdminAdminMensagensRoute,
   AdminAdminMinhaContaRoute: AdminAdminMinhaContaRoute,
   AdminAdminNoticiasRoute: AdminAdminNoticiasRouteWithChildren,
@@ -969,6 +1009,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 interface PublicRouteChildren {
   PublicContatoRoute: typeof PublicContatoRoute
   PublicCotacoesRoute: typeof PublicCotacoesRoute
+  PublicDocumentosRoute: typeof PublicDocumentosRoute
   PublicEventosRoute: typeof PublicEventosRoute
   PublicSobreRoute: typeof PublicSobreRoute
   PublicIndexRoute: typeof PublicIndexRoute
@@ -983,6 +1024,7 @@ interface PublicRouteChildren {
 const PublicRouteChildren: PublicRouteChildren = {
   PublicContatoRoute: PublicContatoRoute,
   PublicCotacoesRoute: PublicCotacoesRoute,
+  PublicDocumentosRoute: PublicDocumentosRoute,
   PublicEventosRoute: PublicEventosRoute,
   PublicSobreRoute: PublicSobreRoute,
   PublicIndexRoute: PublicIndexRoute,

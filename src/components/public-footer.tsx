@@ -28,6 +28,7 @@ export function PublicFooter() {
     { to: '/cursos', label: t('nav.courses') },
     { to: '/noticias', label: t('nav.news') },
     { to: '/convenios', label: t('nav.convenios') },
+    { to: '/documentos', label: t('nav.documents') },
     { to: '/cotacoes', label: t('nav.quotes') },
     { to: '/sobre', label: t('nav.about') },
     { to: '/contato', label: t('nav.contact') },

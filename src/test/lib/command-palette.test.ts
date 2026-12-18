@@ -34,6 +34,12 @@ describe('filterNavItems', () => {
     expect(labels('auditorio')).toEqual(['Configurações · Salas'])
   })
 
+  it('"convencao" e "estatuto" levam aos Documentos do site (decisão 012)', () => {
+    expect(labels('convencao')).toEqual(['Documentos do site'])
+    expect(labels('estatuto')).toEqual(['Documentos do site'])
+    expect(labels('convencao', perm => perm !== 'READ_BANNER')).toEqual([])
+  })
+
   it('busca vazia lista tudo que a pessoa pode ver', () => {
     expect(labels('   ')).toHaveLength(NAV_ITEMS.length)
   })

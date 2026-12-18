@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import * as React from 'react'
-import { BookOpen, HeartHandshake, HeartPulse, HelpCircle, Images, LayoutDashboard, Mail, Newspaper, ScrollText, Search, Settings, TrendingUp, Users, Wallet } from 'lucide-react'
+import { BookOpen, FileText, HeartHandshake, HeartPulse, HelpCircle, Images, LayoutDashboard, Mail, Newspaper, ScrollText, Search, Settings, TrendingUp, Users, Wallet } from 'lucide-react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { NavUser } from '@/components/nav-user'
@@ -67,6 +67,8 @@ export function AdminSideBar({ ...props }: React.ComponentProps<typeof Sidebar>)
         { title: t('admin.sidebar.banners'), url: '/admin/banners', icon: Images, perm: 'READ_BANNER' },
         { title: t('admin.sidebar.quotes'), url: '/admin/cotacoes', icon: TrendingUp, perm: 'READ_MARKET_QUOTE' },
         { title: t('admin.sidebar.convenios'), url: '/admin/convenios', icon: HeartHandshake, perm: 'READ_CONVENIO' },
+        // Os PDFs da página /documentos (decisão 012): as permissões de banner.
+        { title: t('admin.sidebar.documents'), url: '/admin/documentos', icon: FileText, perm: 'READ_BANNER' },
         { title: t('admin.sidebar.messages'), url: '/admin/mensagens', icon: Mail, perm: 'READ_CONTACT' },
         { title: t('admin.sidebar.audit'), url: '/admin/auditoria', icon: ScrollText, perm: 'READ_AUDIT' },
       ],

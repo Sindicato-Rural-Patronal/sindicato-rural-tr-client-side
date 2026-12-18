@@ -35,6 +35,9 @@ export function PublicHeader() {
     { href: '/eventos', label: t('nav.events') },
     { href: '/noticias', label: t('nav.news') },
     { href: '/convenios', label: t('nav.convenios') },
+    // Convenções, estatuto e os outros PDFs (decisão 012). O menu continua fixo: sem
+    // consulta à API em toda página; a página nasce com as convenções do site antigo.
+    { href: '/documentos', label: t('nav.documents') },
     { href: '/sobre', label: t('nav.about') },
     { href: '/contato', label: t('nav.contact') },
   ]

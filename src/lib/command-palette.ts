@@ -21,6 +21,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: 'Banners', to: '/admin/banners', perm: 'READ_BANNER' },
   { label: 'Cotações', to: '/admin/cotacoes', perm: 'READ_MARKET_QUOTE', hint: 'precos soja milho trigo mandioca dolar' },
   { label: 'Convênios', to: '/admin/convenios', perm: 'READ_CONVENIO', hint: 'tabela de valores documentos adesao' },
+  { label: 'Documentos do site', to: '/admin/documentos', perm: 'READ_BANNER', hint: 'convencoes convencao coletiva trabalhista estatuto demarcacao terras folder institucional pdf baixar' },
   { label: 'Mensagens', to: '/admin/mensagens', perm: 'READ_CONTACT', hint: 'contato' },
   { label: 'Auditoria', to: '/admin/auditoria', perm: 'READ_AUDIT', hint: 'historico alteracoes' },
   { label: 'Financeiro', to: '/admin/financeiro', perm: 'READ_FINANCE', hint: 'caixa lançamentos' },
