@@ -144,7 +144,7 @@ export function DocumentDialog({ doc, defaultCategory, canPublish = true, onClos
     }
 
     setStep('idle')
-    toast.success(savedMessage(doc, current))
+    toast.success(savedMessage(doc, current, canPublish))
     onClose()
   }
 
@@ -287,12 +287,18 @@ export function DocumentDialog({ doc, defaultCategory, canPublish = true, onClos
   )
 }
 
-/** O aviso depois de salvar, pelo que aconteceu. */
-function savedMessage(before: AdminPublicDocument | null, after: AdminPublicDocument): string {
+/** O aviso depois de salvar, pelo que aconteceu. Quem não publica lê quem faz isso, não "publique". */
+function savedMessage(before: AdminPublicDocument | null, after: AdminPublicDocument, canPublish: boolean): string {
   const name = `"${after.title}"`
   if (after.isPublished && !before?.isPublished) return `${name} está no site.`
   if (!after.isPublished && before?.isPublished) return `${name} virou rascunho e saiu do site.`
   if (before) return `Documento ${name} salvo.`
-  if (after.status === 'NO_FILE') return `Documento ${name} criado sem PDF. Envie o PDF para poder publicar.`
-  return `Documento ${name} criado como rascunho. Confira o PDF e publique no site.`
+  if (after.status === 'NO_FILE') {
+    return `Documento ${name} criado sem PDF. ${canPublish
+      ? 'Envie o PDF para poder publicar.'
+      : 'Depois de enviar o PDF, quem tem a permissão de editar banners confere e publica.'}`
+  }
+  return `Documento ${name} criado como rascunho. ${canPublish
+    ? 'Confira o PDF e publique no site.'
+    : 'Quem tem a permissão de editar banners confere o PDF e publica.'}`
 }

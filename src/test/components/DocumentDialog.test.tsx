@@ -148,6 +148,36 @@ describe('DocumentDialog: salvar', () => {
       'Documento "Convenção coletiva 2026/2027" criado como rascunho. Confira o PDF e publique no site.')
   })
 
+  it('novo sem PDF: diz para enviar o PDF', async () => {
+    createDoc.mockResolvedValue(doc())
+    render(<DocumentDialog doc={null} defaultCategory="CONVENCOES" onClose={onClose} />)
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Convenção coletiva 2026/2027' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Criar documento' }))
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(toast.success).toHaveBeenCalledWith(
+      'Documento "Convenção coletiva 2026/2027" criado sem PDF. Envie o PDF para poder publicar.')
+  })
+
+  it('quem não publica (só CREATE_BANNER) lê quem confere e publica, com PDF e sem (SR-202)', async () => {
+    createDoc.mockResolvedValue(doc())
+    uploadDoc.mockResolvedValue(doc({ status: 'DRAFT', file: COM_PDF }))
+    const criar = async (comPdf: boolean) => {
+      const { unmount } = render(<DocumentDialog doc={null} defaultCategory="CONVENCOES" canPublish={false} onClose={onClose} />)
+      fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Convenção coletiva 2026/2027' } })
+      if (comPdf) escolherArquivo(pdf())
+      fireEvent.click(screen.getByRole('button', { name: 'Criar documento' }))
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(comPdf ? 1 : 2))
+      unmount()
+    }
+    await criar(true)
+    await criar(false)
+    expect(toast.success.mock.calls.map(([texto]) => texto as string)).toEqual([
+      'Documento "Convenção coletiva 2026/2027" criado como rascunho. Quem tem a permissão de editar banners confere o PDF e publica.',
+      'Documento "Convenção coletiva 2026/2027" criado sem PDF. Depois de enviar o PDF, quem tem a permissão de editar banners confere e publica.',
+    ])
+    expect(updateDoc).not.toHaveBeenCalled()
+  })
+
   it('o PDF falhou: diz que ficou "Sem PDF", não fecha, e salvar de novo manda só o PDF', async () => {
     createDoc.mockResolvedValue(doc())
     uploadDoc.mockRejectedValueOnce(new ApiError(400, 'O arquivo não é um PDF. Envie o documento em PDF.'))
