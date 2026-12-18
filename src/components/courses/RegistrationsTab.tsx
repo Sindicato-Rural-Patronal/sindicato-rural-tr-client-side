@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { usePermissions } from '@/hooks/usePermissions'
 import { useOrgInfo } from '@/hooks/useSiteSettings'
 import { useAdminCourse, adminCourseQuery, fetchAllCourseRegistrations, useAllCourseRegistrations, useAdminRegisterPerson, useConfirmAllRegistrations, useSetRegistrationAttendance, useMarkUnmarkedAttendance } from '@/hooks/useCourse'
-import { useCourseRegistrations, useCancelRegistration, useConfirmRegistration, useStartCourse, useUploadRegistrationFicha, useDeleteRegistrationFicha, openRegistrationFicha } from '@/hooks/useAdmin'
+import { useCourseRegistrations, useCancelRegistration, useConfirmRegistration, useUpdateRegistrationNotes, useStartCourse, useUploadRegistrationFicha, useDeleteRegistrationFicha, openRegistrationFicha } from '@/hooks/useAdmin'
 import type { UserDataDetail, Registration } from '@/hooks/useAdmin'
 import { apiErrorMessage } from '@/lib/api-error-message'
 import { ApiError, apiFetch } from '@/lib/api'
@@ -24,7 +24,7 @@ import { ExportMenu } from '@/components/export/ExportMenu'
 import { PermissionButton } from '@/components/PermissionButton'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import type { SegmentedOption } from '@/components/SegmentedControl'
-import { Camera, CheckCheck, CircleCheckBig, Circle, CircleOff, ClipboardList, Eye, FileDown, FileSignature, FileText, IdCard, Loader2, Tags, Mail, Paperclip, Phone, PlayCircle, UserCheck, UserPlus, UserRoundCheck, UserRoundX, UserX, X } from 'lucide-react'
+import { Camera, CheckCheck, CircleCheckBig, Circle, CircleOff, ClipboardList, Eye, FileDown, FileSignature, FileText, IdCard, Loader2, Tags, Mail, Paperclip, Phone, PlayCircle, StickyNote, UserCheck, UserPlus, UserRoundCheck, UserRoundX, UserX, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
@@ -41,6 +41,7 @@ import { InitialsAvatar } from '@/components/InitialsAvatar'
 import { RowActions } from '@/components/RowActions'
 import { PersonPicker } from '@/components/PersonPicker'
 import type { PickedPerson } from '@/components/PersonPicker'
+import { RegistrationNoteEditor } from '@/components/courses/RegistrationNoteEditor'
 
 // Inscrições de um curso (aba "Inscrições" da janela do curso), fora do arquivo da
 // rota para poder ser testada. A API entrega da mais antiga para a mais nova
@@ -69,11 +70,10 @@ function erroDaFicha(e: unknown, fallback: string): string {
 }
 
 /**
- * O apelido da pessoa, para os crachás e as etiquetas. A lista de inscrições da API ainda não traz o
- * `nickname` (pedido à API na SR-189): até lá vem null, e o crachá usa o primeiro nome.
- * Quando a API mandar, ele entra sozinho.
+ * O apelido da pessoa, para os crachás e as etiquetas: o `userData.nickname` da lista de
+ * inscrições (SR-190). Sem apelido (ou na API de antes da SR-190), null, e sai o primeiro nome.
  */
-function apelidoDaInscricao(userData: { name: string; nickname?: string | null }): string | null {
+function apelidoDaInscricao(userData: Pick<Registration['userData'], 'name' | 'nickname'>): string | null {
   return userData.nickname ?? null
 }
 
@@ -225,6 +225,10 @@ export function RegistrationsTab({
   const allRegs = useAllCourseRegistrations(courseId)
   const cancelReg = useCancelRegistration(courseId)
   const confirmReg = useConfirmRegistration(courseId)
+  const salvarNota = useUpdateRegistrationNotes(courseId)
+  // A inscrição com o campo da observação aberto (um de cada vez) e o erro dele.
+  const [notaAberta, setNotaAberta] = useState<string | null>(null)
+  const [erroDaNota, setErroDaNota] = useState<string | null>(null)
   const confirmAll = useConfirmAllRegistrations(courseId)
   const startCourse = useStartCourse()
   const uploadFicha = useUploadRegistrationFicha(courseId)
@@ -505,6 +509,27 @@ export function RegistrationsTab({
     } finally {
       setExportingVerso(false)
     }
+  }
+
+  function abrirObservacao(regId: string) {
+    setErroDaNota(null)
+    setNotaAberta(regId)
+  }
+
+  /** Salva a observação (null apaga); sem mudança, só fecha o campo. O erro fica no campo. */
+  function salvarObservacao(reg: Registration, notes: string | null) {
+    if (notes === (reg.notes ?? null)) { setNotaAberta(null); return }
+    setErroDaNota(null)
+    salvarNota.mutate(
+      { id: reg.id, notes },
+      {
+        onSuccess: () => {
+          setNotaAberta(null)
+          toast.success(notes ? 'Observação salva.' : 'Observação apagada.')
+        },
+        onError: e => setErroDaNota(apiErrorMessage(e, 'Erro ao salvar a observação.')),
+      },
+    )
   }
 
   function toggleConfirmed(reg: Registration) {
@@ -892,8 +917,28 @@ export function RegistrationsTab({
                   Inscrito em{' '}
                   <time dateTime={reg.createdAt} className="num">{formatDateTimeBrasilia(reg.createdAt)}</time>
                 </p>
+                {/* A observação da equipe (SR-198): só no painel, como foi digitada. */}
+                {reg.notes && notaAberta !== reg.id && (
+                  <p className="mt-1.5 flex gap-1.5 rounded-md bg-muted px-2 py-1 text-xs text-foreground">
+                    <StickyNote className="mt-px size-3.5 shrink-0 text-muted-foreground" aria-hidden />
+                    <span className="min-w-0 whitespace-pre-line wrap-break-word">
+                      <span className="sr-only">Observação: </span>{reg.notes}
+                    </span>
+                  </p>
+                )}
               </div>
             </div>
+
+            {notaAberta === reg.id && (
+              <RegistrationNoteEditor
+                nome={reg.userData.name}
+                inicial={reg.notes}
+                salvando={salvarNota.isPending}
+                erro={erroDaNota}
+                onSalvar={notes => salvarObservacao(reg, notes)}
+                onCancelar={() => setNotaAberta(null)}
+              />
+            )}
 
             <div className="flex flex-wrap items-center gap-2 border-t border-border pt-2">
               {/* Presença só nas confirmadas; clicar de novo no botão marcado desmarca. */}
@@ -939,9 +984,16 @@ export function RegistrationsTab({
               <RowActions
                 className="ml-auto"
                 label={`Ações da inscrição de ${reg.userData.name}`}
+                // A observação fica à vista (a terceira): o campo abre na linha e, saindo de
+                // um item do menu "Mais", o foco voltaria ao botão do menu e sairia do campo.
+                visible={canManage ? 3 : 2}
                 actions={[
                   { label: 'Conversar no WhatsApp', icon: WhatsAppIcon, hidden: !whatsapp, onClick: () => { if (whatsapp) window.open(whatsapp, '_blank', 'noopener,noreferrer') } },
                   { label: 'Ligar', icon: Phone, hidden: !tel, onClick: () => { if (tel) window.location.href = tel } },
+                  {
+                    label: reg.notes ? 'Editar observação' : 'Adicionar observação', key: 'observacao', icon: StickyNote,
+                    hidden: !canManage, onClick: () => abrirObservacao(reg.id),
+                  },
                   {
                     label: 'Baixar ficha de inscrição', icon: FileDown, busy: fichaId === reg.userDataId,
                     disabled: !!fichaSemPermissao, reason: fichaSemPermissao ?? undefined,

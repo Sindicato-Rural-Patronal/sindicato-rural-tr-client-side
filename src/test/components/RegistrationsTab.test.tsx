@@ -818,3 +818,133 @@ describe('filtro Todas / Confirmadas / A confirmar (SR-158)', () => {
     for (const p of comFiltro) expect(p).toContain('limit=20')
   })
 })
+
+describe('observação da inscrição (SR-198)', () => {
+  /**
+   * A simulação de sempre, mais o PATCH /admin/registrations/:id da observação. `resposta`
+   * recebe o corpo enviado e devolve o que a API responde (por padrão, o texto gravado).
+   */
+  function comObservacao(
+    regs: Registration[],
+    resposta: (corpo: { notes: string | null }, id: string) => Promise<unknown> =
+      (corpo, id) => Promise.resolve({ json: () => Promise.resolve({ id, notes: corpo.notes }) }),
+    permissions?: string[],
+  ) {
+    simular(regs, undefined, undefined, permissions)
+    const base = apiFetch.getMockImplementation()!
+    apiFetch.mockImplementation((path: string, init?: { method?: string; body?: string }) => {
+      const m = /^\/admin\/registrations\/([^/]+)$/.exec(path)
+      if (m && init?.method === 'PATCH') return resposta(JSON.parse(init.body ?? '{}'), m[1])
+      return base(path, init)
+    })
+  }
+  const patchesDaObservacao = () => apiFetch.mock.calls.filter(
+    ([path, init]) => /^\/admin\/registrations\/[^/]+$/.test(path as string) && (init as { method?: string } | undefined)?.method === 'PATCH',
+  )
+  const acoesDe = (nome: string) => screen.getByRole('group', { name: `Ações da inscrição de ${nome}` })
+
+  it('mostra a observação na linha, como foi digitada, e o botão vira "Editar observação"', async () => {
+    comObservacao([
+      inscricao('r1', 'Zilda Alves', '2026-10-29T14:05:00.000Z', { notes: 'Chega às 9h.\nPrecisa de rampa.' }),
+      inscricao('r2', 'Bruno Lima', '2026-10-30T02:35:00.000Z'),
+    ])
+    abrir()
+    const nota = await screen.findByText(/Chega às 9h\./)
+    expect(nota).toHaveTextContent('Observação: Chega às 9h. Precisa de rampa.')
+    expect(nota.textContent).toContain('Chega às 9h.\nPrecisa de rampa.')
+    expect(within(acoesDe('Zilda Alves')).getByRole('button', { name: 'Editar observação' })).toBeInTheDocument()
+    expect(within(acoesDe('Bruno Lima')).getByRole('button', { name: 'Adicionar observação' })).toBeInTheDocument()
+  })
+
+  it('adiciona: o campo abre com o foco, manda o texto sem os espaços das pontas e fecha', async () => {
+    const usuario = userEvent.setup()
+    comObservacao(ORDEM_DE_CHEGADA)
+    abrir()
+    await screen.findByText('Bruno Lima')
+    await usuario.click(within(acoesDe('Bruno Lima')).getByRole('button', { name: 'Adicionar observação' }))
+    const campo = screen.getByRole('textbox', { name: 'Observação' })
+    expect(campo).toHaveFocus()
+    expect(campo).toHaveAttribute('maxLength', '500')
+    expect(screen.getByText('Só a equipe vê: não sai no site nem nos documentos.')).toBeInTheDocument()
+    await usuario.type(campo, '  Precisa de rampa  ')
+    expect(screen.getByText('20/500')).toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Salvar observação' }))
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Observação salva.'))
+    expect(patchesDaObservacao()).toEqual([
+      ['/admin/registrations/r2', { method: 'PATCH', body: JSON.stringify({ notes: 'Precisa de rampa' }) }],
+    ])
+    expect(screen.queryByRole('textbox', { name: 'Observação' })).not.toBeInTheDocument()
+  })
+
+  it('apagar o texto e salvar manda null ("Observação apagada.")', async () => {
+    const usuario = userEvent.setup()
+    comObservacao([inscricao('r1', 'Zilda Alves', '2026-10-29T14:05:00.000Z', { notes: 'Chega às 9h.' })])
+    abrir()
+    await screen.findByText(/Chega às 9h\./)
+    await usuario.click(within(acoesDe('Zilda Alves')).getByRole('button', { name: 'Editar observação' }))
+    const campo = screen.getByRole('textbox', { name: 'Observação' })
+    expect(campo).toHaveValue('Chega às 9h.')
+    await usuario.clear(campo)
+    await usuario.type(campo, '   ')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar observação' }))
+    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('Observação apagada.'))
+    expect(patchesDaObservacao()).toEqual([
+      ['/admin/registrations/r1', { method: 'PATCH', body: JSON.stringify({ notes: null }) }],
+    ])
+  })
+
+  it('sem mudança, Salvar só fecha o campo; Esc cancela sem salvar', async () => {
+    const usuario = userEvent.setup()
+    comObservacao([inscricao('r1', 'Zilda Alves', '2026-10-29T14:05:00.000Z', { notes: 'Chega às 9h.' })])
+    abrir()
+    await screen.findByText(/Chega às 9h\./)
+    await usuario.click(within(acoesDe('Zilda Alves')).getByRole('button', { name: 'Editar observação' }))
+    await usuario.type(screen.getByRole('textbox', { name: 'Observação' }), ' ')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar observação' }))
+    expect(screen.queryByRole('textbox', { name: 'Observação' })).not.toBeInTheDocument()
+
+    await usuario.click(within(acoesDe('Zilda Alves')).getByRole('button', { name: 'Editar observação' }))
+    await usuario.type(screen.getByRole('textbox', { name: 'Observação' }), ' e sai às 11h')
+    await usuario.keyboard('{Escape}')
+    expect(screen.queryByRole('textbox', { name: 'Observação' })).not.toBeInTheDocument()
+    expect(screen.getByText(/Chega às 9h\./)).toBeInTheDocument()
+    expect(patchesDaObservacao()).toEqual([])
+    expect(toast.success).not.toHaveBeenCalled()
+  })
+
+  it('erro da API aparece no campo, como veio, e o campo fica aberto com o texto', async () => {
+    const usuario = userEvent.setup()
+    comObservacao(ORDEM_DE_CHEGADA, () => Promise.reject(new ApiError(400, 'A observação pode ter até 500 letras.')))
+    abrir()
+    await screen.findByText('Ana Souza')
+    await usuario.click(within(acoesDe('Ana Souza')).getByRole('button', { name: 'Adicionar observação' }))
+    await usuario.type(screen.getByRole('textbox', { name: 'Observação' }), 'Vem de carona')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar observação' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('A observação pode ter até 500 letras.')
+    expect(screen.getByRole('textbox', { name: 'Observação' })).toHaveValue('Vem de carona')
+    expect(toast.success).not.toHaveBeenCalled()
+  })
+
+  it('inscrição que sumiu (404): "Inscrição não encontrada."', async () => {
+    const usuario = userEvent.setup()
+    comObservacao(ORDEM_DE_CHEGADA, () => Promise.reject(new ApiError(404, 'Registration not found')))
+    abrir()
+    await screen.findByText('Ana Souza')
+    await usuario.click(within(acoesDe('Ana Souza')).getByRole('button', { name: 'Adicionar observação' }))
+    await usuario.type(screen.getByRole('textbox', { name: 'Observação' }), 'x')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar observação' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Inscrição não encontrada.')
+  })
+
+  it('sem "Alterar cursos" a observação aparece, mas não há botão para mudar', async () => {
+    comObservacao(
+      [inscricao('r1', 'Zilda Alves', '2026-10-29T14:05:00.000Z', { notes: 'Chega às 9h.' })],
+      undefined,
+      ['READ_COURSE', 'READ_USER'],
+    )
+    abrir()
+    await screen.findByText(/Chega às 9h\./)
+    await waitFor(() => expect(within(acoesDe('Zilda Alves')).queryByRole('button', { name: 'Editar observação' })).not.toBeInTheDocument())
+    expect(within(acoesDe('Zilda Alves')).getByRole('button', { name: 'Mais ações' })).toBeInTheDocument()
+  })
+})
