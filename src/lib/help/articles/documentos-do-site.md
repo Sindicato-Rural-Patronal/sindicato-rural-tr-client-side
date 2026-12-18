@@ -273,11 +273,15 @@ permissão própria.
 |---|---|
 | Ver a tela, a lista e o **Ver PDF** | Visualizar banners |
 | **Novo documento** e **Nova convenção** | Criar banners |
-| **Editar**, **Enviar PDF**, **Trocar PDF**, **Publicar no site** e **Tirar do site** | Editar banners |
+| **Enviar PDF**, no documento ainda sem PDF | Criar banners ou Editar banners |
+| **Trocar PDF**, no documento que já tem PDF | Editar banners |
+| **Editar**, **Publicar no site** e **Tirar do site** | Editar banners |
 | **Excluir** | Excluir banners |
 
 Para cadastrar um documento inteiro, com o PDF e publicado, a sua regra precisa
-de **Criar** e **Editar** em Banners. Sem a permissão, o botão não aparece. Veja
+de **Criar** e **Editar** em Banners. Só com **Criar**, você cadastra o documento
+e envia o primeiro PDF, mas ele fica como rascunho: quem tem **Editar** confere e
+publica. Sem a permissão, o botão não aparece. Veja
 [Administradores e permissões](?topico=administradores).
 
 ## Na Auditoria
@@ -324,6 +328,7 @@ O **Ver PDF** do painel e os downloads do site não ficam na trilha. Veja
 | *O espaço dos documentos do site acabou (200 MB). Exclua um documento antigo ou reduza o PDF.* | Reduza o PDF ou exclua um documento que não precisa mais estar no site |
 | *O site aceita até 200 documentos.* | Exclua os documentos que não precisam mais estar no site |
 | *Documento não encontrado.* | Outra pessoa excluiu o documento enquanto você trabalhava. Atualize a página (F5) |
+| *Trocar o PDF exige a permissão de editar banners.* | O documento já tem PDF, e a sua regra só deixa enviar o primeiro. Peça a quem tem **Editar** em Banners para trocar o arquivo |
 | *Você não tem permissão para esta ação.* | A sua regra não libera essa ação. Fale com quem cuida das regras de permissão |
 | *Não foi possível carregar os documentos.* | Clique em **Tentar de novo**. Se continuar, confira a internet |
 | *Erro ao salvar o documento.*, *Erro ao enviar o PDF.* ou *Erro ao excluir o documento.* | Confira a internet e tente de novo |

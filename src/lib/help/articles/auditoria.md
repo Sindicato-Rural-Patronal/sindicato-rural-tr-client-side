@@ -4,8 +4,8 @@ resumo: O histórico de tudo que foi criado, alterado e excluído no painel.
 grupo: gestao
 ordem: 2
 permissao: READ_AUDIT
-veja: administradores, seguranca, exportar-planilhas, montar-relatorio, como-usar-visoes, diretoria
-busca: auditoria historico trilha log quem alterou ip navegador retencao guarda exportar exportou o que foi exportado exportou a planilha exportou o relatorio em pdf campos cpf modelo formato fechamento de caixa fechou reabriu mes lancamento numero n corrigiu numero financeiro planilha csv montar relatorio resumida detalhes da exportacao 20.000 linhas mais recentes local aparelho dados pessoais excel xlsx exportou a planilha do excel gerou o documento documento lista de presenca termo de uso de imagem ficha de inscricao recibo nota de empenho unimed agenda imprimir tipo area milhar ponto 0 registros nenhum registro modelo de relatorio modelos da equipe criou o modelo editou o modelo excluiu o modelo renomeou antes campos formato so confirmadas visao da lista visoes visao filtros diretoria gestao mandato membro reordenou crachas cracha etiquetas etiqueta apelido verso da ficha cartaz observacao da inscricao editou a observacao inscricao cancelou a inscricao
+veja: administradores, seguranca, exportar-planilhas, montar-relatorio, como-usar-visoes, diretoria, documentos-do-site
+busca: auditoria historico trilha log quem alterou ip navegador retencao guarda exportar exportou o que foi exportado exportou a planilha exportou o relatorio em pdf campos cpf modelo formato fechamento de caixa fechou reabriu mes lancamento numero n corrigiu numero financeiro planilha csv montar relatorio resumida detalhes da exportacao 20.000 linhas mais recentes local aparelho dados pessoais excel xlsx exportou a planilha do excel gerou o documento documento lista de presenca termo de uso de imagem ficha de inscricao recibo nota de empenho unimed agenda imprimir tipo area milhar ponto 0 registros nenhum registro modelo de relatorio modelos da equipe criou o modelo editou o modelo excluiu o modelo renomeou antes campos formato so confirmadas visao da lista visoes visao filtros diretoria gestao mandato membro reordenou crachas cracha etiquetas etiqueta apelido verso da ficha cartaz observacao da inscricao editou a observacao inscricao cancelou a inscricao documento do site documentos do site convencao pdf enviou o pdf trocou o pdf
 ---
 
 **Gestão › Auditoria** é o histórico do painel: quem fez, o que fez e quando.
@@ -215,6 +215,21 @@ filtro **Tipo**:
 Publicar e tirar do site aparecem como *Editou a gestão da diretoria*, com o
 campo **No site** em **O que mudou**. Numa exclusão, o campo **Membros** mostra
 quem estava na gestão. Veja [Diretoria no site](?topico=diretoria).
+
+### Documentos do site
+
+Os PDFs da página *Documentos* do site têm o tipo **Documento do site**, no
+filtro **Tipo**:
+
+- *Criou o documento do site "Convenção 2026/2027"*
+- *Enviou o PDF do documento do site "Convenção 2026/2027"*
+- *Trocou o PDF do documento do site "Convenção 2026/2027"*
+
+Publicar e tirar do site aparecem como *Editou o documento do site*, com o
+campo **No site** em **O que mudou**. O **Arquivo** mostra o nome do arquivo
+enviado, o tamanho e um código, como *cct.pdf · 1,2 MB · 3f2a9c1b*. O **Ver
+PDF** e os downloads do site não ficam na trilha. Veja
+[Documentos do site](?topico=documentos-do-site).
 
 ## Exportar a trilha
 

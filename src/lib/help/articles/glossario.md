@@ -4,7 +4,7 @@ resumo: O que cada palavra do sistema quer dizer, em português claro.
 grupo: primeiros-passos
 ordem: 7
 veja: primeiros-passos, problemas-comuns
-busca: glossario dicionario termo palavra significado o que e duvida vocabulario cin rg identidade documento associado selo armazenados proximos fechamento mes fechado reabrir tema cinza verde numero n anterior recibo nota de empenho lancamento sequencia programacao horario inicio termino local externo sitio fazenda escola como chegar vagas capacidade sala principal apelido cracha crachas etiqueta etiquetas primeiro nome observacao da inscricao recado da equipe verso da ficha senar
+busca: glossario dicionario termo palavra significado o que e duvida vocabulario cin rg identidade documento associado selo armazenados proximos fechamento mes fechado reabrir tema cinza verde numero n anterior recibo nota de empenho lancamento sequencia programacao horario inicio termino local externo sitio fazenda escola como chegar vagas capacidade sala principal apelido cracha crachas etiqueta etiquetas primeiro nome observacao da inscricao recado da equipe verso da ficha senar documento do site convencao vigente vigencia
 ---
 
 Palavras que aparecem no painel e nem sempre querem dizer o que parecem.
@@ -125,6 +125,14 @@ na página *Sobre*, a gestão publicada mais recente que já começou. Veja
 
 **Convênio** — parceria com página própria no site (tabela de valores,
 documentos). Só o convênio **ativo** aparece no menu.
+
+**Documento do site** — PDF que qualquer pessoa baixa na página *Documentos* do
+site: convenção trabalhista, estatuto, demarcação de terras ou institucional.
+Nasce rascunho e só aparece no site depois de publicado. Veja
+[Documentos do site](?topico=documentos-do-site).
+
+**Convenção vigente** — a convenção trabalhista que tem início e fim da
+vigência, com hoje entre os dois. É a que o site põe em destaque.
 
 **Agendar** — marcar data e hora para algo entrar no ar sozinho (notícias).
 
