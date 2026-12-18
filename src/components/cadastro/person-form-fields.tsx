@@ -171,20 +171,36 @@ function telefone(campo: 'phone' | 'phone2' | 'phone3', ctx: PersonFieldsCtx, p:
   )
 }
 
+/**
+ * Dica embaixo de "Membro da diretoria" (decisão 009): a caixa é só do cadastro;
+ * quem aparece na página Sobre do site é escolhido na aba Diretoria de Configurações.
+ */
+const BOARD_MEMBER_HINT = 'Marcação interna do cadastro. Quem aparece no site é escolhido em Configurações › Diretoria.'
+
 function caixa(campo: 'specialNeeds' | 'boardMember', ctx: PersonFieldsCtx, p: CampoProps) {
-  return (
-    <div className="flex items-center gap-2 pt-5">
+  const dica = campo === 'boardMember' ? BOARD_MEMBER_HINT : null
+  const dicaId = `${p.id}-dica`
+  const linha = (
+    <div className={cn('flex items-center gap-2', !dica && 'pt-5')}>
       <input
         type="checkbox"
         id={p.id}
         disabled={ctx.disabled}
         checked={ctx.values[campo]}
         onChange={e => ctx.set(campo, e.target.checked)}
+        aria-describedby={dica ? dicaId : undefined}
         className="size-4 accent-primary disabled:cursor-default"
       />
       <Label htmlFor={p.id} className={cn('text-sm', !ctx.disabled && 'cursor-pointer')}>
         {PERSON_LABELS[campo]}
       </Label>
+    </div>
+  )
+  if (!dica) return linha
+  return (
+    <div className="flex flex-col gap-1 pt-5">
+      {linha}
+      <p id={dicaId} className="text-xs text-muted-foreground">{dica}</p>
     </div>
   )
 }

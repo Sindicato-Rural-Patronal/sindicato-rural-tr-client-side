@@ -144,6 +144,20 @@ describe('caixas de marcar', () => {
     fireEvent.click(screen.getByLabelText(PERSON_LABELS[campo]))
     expect(set).toHaveBeenCalledWith(campo, true)
   })
+
+  // Decisão 009: a caixa é só do cadastro; o site mostra quem está em Configurações › Diretoria.
+  it('"Membro da diretoria" explica que o site é escolhido em Configurações', () => {
+    render(<PersonField campo="boardMember" ctx={ctx()} />)
+    const caixa = screen.getByLabelText(PERSON_LABELS.boardMember)
+    expect(caixa).toHaveAccessibleDescription(
+      'Marcação interna do cadastro. Quem aparece no site é escolhido em Configurações › Diretoria.')
+  })
+
+  it('"Necessidades especiais" não ganha dica', () => {
+    render(<PersonField campo="specialNeeds" ctx={ctx()} />)
+    expect(screen.getByLabelText(PERSON_LABELS.specialNeeds)).not.toHaveAttribute('aria-describedby')
+    expect(screen.queryByText(/Configurações › Diretoria/)).toBeNull()
+  })
 })
 
 describe('modos da tela', () => {
