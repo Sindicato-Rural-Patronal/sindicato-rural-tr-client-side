@@ -24,7 +24,7 @@ import { ExportMenu } from '@/components/export/ExportMenu'
 import { PermissionButton } from '@/components/PermissionButton'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import type { SegmentedOption } from '@/components/SegmentedControl'
-import { Camera, CheckCheck, CircleCheckBig, Circle, CircleOff, ClipboardList, Eye, FileDown, FileSignature, Loader2, Mail, Paperclip, Phone, PlayCircle, UserCheck, UserPlus, UserRoundCheck, UserRoundX, UserX, X } from 'lucide-react'
+import { Camera, CheckCheck, CircleCheckBig, Circle, CircleOff, ClipboardList, Eye, FileDown, FileSignature, IdCard, Loader2, Mail, Paperclip, Phone, PlayCircle, UserCheck, UserPlus, UserRoundCheck, UserRoundX, UserX, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
@@ -66,6 +66,15 @@ const FICHA_PEDE_LER_USUARIOS = 'Pede a permissão Visualizar usuários'
 function erroDaFicha(e: unknown, fallback: string): string {
   if (e instanceof ApiError && e.status === 403) return TEXTOS_DO_REGISTRO.semPermissao
   return erroDoDocumento(e, fallback)
+}
+
+/**
+ * O apelido da pessoa, para os crachás. A lista de inscrições da API ainda não traz o
+ * `nickname` (pedido à API na SR-189): até lá vem null, e o crachá usa o primeiro nome.
+ * Quando a API mandar, ele entra sozinho.
+ */
+function apelidoDaInscricao(userData: { name: string; nickname?: string | null }): string | null {
+  return userData.nickname ?? null
 }
 
 // Mapeia com concorrência limitada para não inundar a API (preserva a ordem).
@@ -236,6 +245,7 @@ export function RegistrationsTab({
   const [markAllOpen, setMarkAllOpen] = useState(false)
   const [exportingLista, setExportingLista] = useState(false)
   const [exportingTermo, setExportingTermo] = useState(false)
+  const [exportingCrachas, setExportingCrachas] = useState(false)
   // Dados do Sindicato (Configurações) para o cabeçalho do termo de uso de imagem.
   const org = useOrgInfo()
   const { data: courseDetail } = useAdminCourse(courseId)
@@ -412,6 +422,35 @@ export function RegistrationsTab({
       toast.error(erroDoDocumento(e, 'Erro ao gerar o termo de uso de imagem.'))
     } finally {
       setExportingTermo(false)
+    }
+  }
+
+  // Crachás (SR-189): as mesmas inscrições da lista de presença (confirmadas, em ordem
+  // alfabética), 4 por folha. Só o nome e o apelido vão para o PDF: nada de CPF nem telefone.
+  async function downloadCrachas() {
+    setExportingCrachas(true)
+    try {
+      const { downloadCrachasPdf } = await import('@/lib/crachas-pdf')
+      const regs = await fetchAllCourseRegistrations(courseId)
+      const confirmed = regs.filter(r => r.confirmed)
+      if (confirmed.length === 0) {
+        toast.error('Nenhuma inscrição confirmada para os crachás.')
+        return
+      }
+      // Na auditoria antes de gerar; se não registrar, os crachás não saem.
+      await registrarDocumento('crachas', {
+        linhas: confirmed.length,
+        alvo: courseTitle,
+        ids: confirmed.map(r => r.id),
+      })
+      await downloadCrachasPdf(
+        { title: courseTitle },
+        confirmed.map(r => ({ name: r.userData.name, nickname: apelidoDaInscricao(r.userData) })),
+      )
+    } catch (e) {
+      toast.error(erroDoDocumento(e, 'Erro ao gerar os crachás.'))
+    } finally {
+      setExportingCrachas(false)
     }
   }
 
@@ -674,6 +713,10 @@ export function RegistrationsTab({
             <Button size="sm" variant="outline" disabled={exportingTermo} onClick={downloadTermoUsoImagem} title="Termo de autorização de uso de imagem e voz para imprimir e assinar (inscrições confirmadas)">
               {exportingTermo ? <Loader2 className="animate-spin" /> : <Camera />}
               Termo de uso de imagem
+            </Button>
+            <Button size="sm" variant="outline" disabled={exportingCrachas} onClick={downloadCrachas} title="Crachás para imprimir e recortar, 4 por folha (inscrições confirmadas)">
+              {exportingCrachas ? <Loader2 className="animate-spin" /> : <IdCard />}
+              Crachás
             </Button>
           </div>
         )}

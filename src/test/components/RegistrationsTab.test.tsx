@@ -30,6 +30,10 @@ const downloadTermoUsoImagemPdf = vi.fn()
 vi.mock('@/lib/termo-uso-imagem-pdf', () => ({
   downloadTermoUsoImagemPdf: (...args: unknown[]) => downloadTermoUsoImagemPdf(...args),
 }))
+const downloadCrachasPdf = vi.fn()
+vi.mock('@/lib/crachas-pdf', () => ({
+  downloadCrachasPdf: (...args: unknown[]) => downloadCrachasPdf(...args),
+}))
 // Os dados do Sindicato (Configurações) que vão no cabeçalho do termo de uso de imagem.
 const ORG = {
   phone: '(44) 3000-0000', email: '', street: 'Rua das Palmeiras, 100', district: 'Centro',
@@ -367,6 +371,75 @@ describe('documentos do curso na auditoria antes de gerar (SR-106)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Termo de uso de imagem' }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Você não tem permissão para gerar este documento.'))
     expect(downloadTermoUsoImagemPdf).not.toHaveBeenCalled()
+  })
+
+  it('crachás (SR-189): uma linha com o curso e as confirmadas, antes do PDF', async () => {
+    const ordem: string[] = []
+    comDocumentos(() => { ordem.push('auditoria'); return Promise.resolve({ status: 204 }) }, [
+      ORDEM_DE_CHEGADA[0],
+      { ...ORDEM_DE_CHEGADA[1], confirmed: false },
+      ORDEM_DE_CHEGADA[2],
+    ])
+    downloadCrachasPdf.mockImplementation(() => { ordem.push('pdf'); return Promise.resolve() })
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Crachás' }))
+    await waitFor(() => expect(downloadCrachasPdf).toHaveBeenCalled())
+    expect(ordem).toEqual(['auditoria', 'pdf'])
+    // Só as confirmadas, como na lista de presença e no termo (a ordem alfabética é do PDF).
+    expect(registros('crachas')).toEqual([{ linhas: 2, alvo: 'Curso de Soja', ids: ['r1', 'r3'] }])
+    expect(registros('lista-presenca')).toEqual([])
+    expect(registros('termo-uso-imagem')).toEqual([])
+    const [curso, participantes] = downloadCrachasPdf.mock.calls[0]
+    expect(curso).toEqual({ title: 'Curso de Soja' })
+    // Só o nome e o apelido: nem CPF nem telefone chegam ao PDF. A API ainda não manda o
+    // apelido na lista de inscrições, e ele vai null (o crachá usa o primeiro nome).
+    expect(participantes).toEqual([
+      { name: 'Zilda Alves', nickname: null },
+      { name: 'Ana Souza', nickname: null },
+    ])
+  })
+
+  it('crachás: quando a API mandar o apelido na inscrição, ele vai para o crachá', async () => {
+    const comApelido = {
+      ...ORDEM_DE_CHEGADA[0],
+      userData: { ...ORDEM_DE_CHEGADA[0].userData, nickname: 'ZILDINHA' } as Registration['userData'],
+    }
+    comDocumentos(undefined, [comApelido])
+    downloadCrachasPdf.mockResolvedValue(undefined)
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Crachás' }))
+    await waitFor(() => expect(downloadCrachasPdf).toHaveBeenCalled())
+    expect(downloadCrachasPdf.mock.calls[0][1]).toEqual([{ name: 'Zilda Alves', nickname: 'ZILDINHA' }])
+  })
+
+  it('crachás sem nenhuma inscrição confirmada: avisa e não registra nem gera', async () => {
+    comDocumentos(undefined, ORDEM_DE_CHEGADA.map(r => ({ ...r, confirmed: false })))
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Crachás' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Nenhuma inscrição confirmada para os crachás.'))
+    expect(registros('crachas')).toEqual([])
+    expect(downloadCrachasPdf).not.toHaveBeenCalled()
+  })
+
+  it('crachás: com o 403 do registro, não sai PDF e a mensagem aparece', async () => {
+    comDocumentos(() => Promise.reject(new ApiError(403, 'Forbidden')))
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Crachás' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Você não tem permissão para gerar este documento.'))
+    expect(downloadCrachasPdf).not.toHaveBeenCalled()
+  })
+
+  it('crachás: API sem o tipo ainda (antes da SR-190) responde 400, e não sai PDF', async () => {
+    comDocumentos(() => Promise.reject(new ApiError(400, 'Valor não aceito em "kind".')))
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Crachás' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Valor não aceito em "kind".'))
+    expect(downloadCrachasPdf).not.toHaveBeenCalled()
   })
 
   it('"Exportar todas": uma chamada só, com todas as inscrições', async () => {
