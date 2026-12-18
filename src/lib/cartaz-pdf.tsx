@@ -71,13 +71,70 @@ export function juntarComE(itens: string[]): string {
   return `${itens.slice(0, -1).join(', ')} e ${itens[itens.length - 1]}`
 }
 
-/** O objetivo em texto corrido (sem markdown), cortado no fim de uma palavra. */
-export function objetivoDoCartaz(description: string | null | undefined): string {
-  const texto = markdownToPlainText(description).replace(/\s+/g, ' ').trim()
-  if (texto.length <= OBJETIVO_MAX) return texto
-  const corte = texto.slice(0, OBJETIVO_MAX)
-  const fim = corte.lastIndexOf(' ')
-  return `${(fim > OBJETIVO_MAX * 0.8 ? corte.slice(0, fim) : corte).replace(/[\s,.;:–—-]+$/, '')}…`
+/** Um pedaço do objetivo: o título de uma seção da descrição (sai em negrito) ou o texto dela. */
+export type TrechoDoObjetivo = { titulo: boolean; texto: string }
+
+/** O título da seção em "## Título" ou numa linha só de negrito; null quando a linha é texto. */
+function tituloDaLinha(linha: string): string | null {
+  const m = /^\s{0,3}#{1,6}(.*?)#*\s*$/.exec(linha) ?? /^\s{0,3}(?:\*\*([^*]+)\*\*|__([^_]+)__)\s*(:?)\s*$/.exec(linha)
+  return m ? `${m[1] ?? m[2] ?? ''}${m[3] ?? ''}` : null
+}
+
+/** O objetivo inteiro numa linha, como sai no cartaz. */
+export function textoDoObjetivo(trechos: TrechoDoObjetivo[]): string {
+  return trechos.map(t => t.texto).join(' ')
+}
+
+/**
+ * O objetivo em texto corrido (sem markdown), cortado no fim de uma palavra. O título de uma
+ * seção da descrição fica na mesma linha, separado do texto por dois pontos e pelo negrito
+ * ("O que você vai aprender: O curso ensina…"): numa linha só dele, uma descrição com muitas
+ * seções não caberia na folha.
+ */
+export function objetivoDoCartaz(description: string | null | undefined): TrechoDoObjetivo[] {
+  const trechos: TrechoDoObjetivo[] = []
+  const guardar = (titulo: boolean, markdown: string) => {
+    const texto = markdownToPlainText(markdown)
+    if (texto) trechos.push({ titulo, texto })
+  }
+  let corpo: string[] = []
+  // Bloco de código fora antes de separar as linhas: um "# comentário" dele não é título.
+  for (const linha of (description ?? '').replace(/```[\s\S]*?```/g, ' ').split(/\r?\n/)) {
+    const titulo = tituloDaLinha(linha)
+    if (titulo === null) {
+      corpo.push(linha)
+      continue
+    }
+    guardar(false, corpo.join('\n'))
+    corpo = []
+    guardar(true, titulo)
+  }
+  guardar(false, corpo.join('\n'))
+
+  const pontuados = trechos.map((t, i) => {
+    const proximo = trechos[i + 1]
+    if (!t.titulo || !proximo || /[:;.,!?…–—-]$/.test(t.texto)) return t
+    return { ...t, texto: `${t.texto}${proximo.titulo ? '.' : ':'}` }
+  })
+  return cortarObjetivo(pontuados)
+}
+
+function cortarObjetivo(trechos: TrechoDoObjetivo[]): TrechoDoObjetivo[] {
+  const texto = textoDoObjetivo(trechos)
+  if (texto.length <= OBJETIVO_MAX) return trechos
+  const espaco = texto.slice(0, OBJETIVO_MAX).lastIndexOf(' ')
+  let resta = espaco > OBJETIVO_MAX * 0.8 ? espaco : OBJETIVO_MAX
+  const cabem: TrechoDoObjetivo[] = []
+  for (const t of trechos) {
+    if (resta <= 0) break
+    cabem.push({ ...t, texto: t.texto.slice(0, resta) })
+    resta -= t.texto.length + 1
+  }
+  // O corte caiu logo depois de um título: sem o texto dele, o título não diz nada.
+  if (cabem.length > 1 && cabem[cabem.length - 1].titulo) cabem.pop()
+  const ultimo = cabem[cabem.length - 1]
+  ultimo.texto = `${ultimo.texto.replace(/[\s,.;:–—-]+$/, '')}…`
+  return cabem
 }
 
 /** A letra do objetivo: maior quanto mais curto. */
@@ -219,10 +276,14 @@ export function CartazDocument({ course, org, site, capa }: {
           </Text>
         ) : null}
 
-        {objetivo ? (
+        {objetivo.length > 0 ? (
           <View style={styles.bloco}>
             <Text style={styles.rotulo}>{CARTAZ_TEXTOS.objetivo}</Text>
-            <Text style={[styles.objetivo, { fontSize: tamanhoDoObjetivo(objetivo) }]} hyphenationCallback={semHifen}>{objetivo}</Text>
+            <Text style={[styles.objetivo, { fontSize: tamanhoDoObjetivo(textoDoObjetivo(objetivo)) }]} hyphenationCallback={semHifen}>
+              {objetivo.map((t, i) => (
+                <Text key={i} style={t.titulo ? styles.bold : undefined}>{`${i > 0 ? ' ' : ''}${t.texto}`}</Text>
+              ))}
+            </Text>
           </View>
         ) : null}
 

@@ -4,7 +4,7 @@ import { renderToBuffer, renderToFile } from '@react-pdf/renderer'
 import type { CourseSession } from '@/@types/course'
 import {
   CartazDocument, instrutoresDoCartaz, juntarComE, nomeDoArquivoCartaz, objetivoDoCartaz, prazoDoCartaz,
-  precoDoCartaz, quandoDoCartaz, DIAS_MAX, OBJETIVO_MAX, type CartazCourse, type CartazOrg,
+  precoDoCartaz, quandoDoCartaz, textoDoObjetivo, DIAS_MAX, OBJETIVO_MAX, type CartazCourse, type CartazOrg,
 } from '@/lib/cartaz-pdf'
 import { SINDICATO_EMBLEMA_PNG } from '@/lib/unimed-pdf-assets'
 
@@ -176,16 +176,68 @@ describe('cartaz pdf', { timeout: 30_000 }, () => {
     expect(texto).toContain('SINDICATO RURAL DE TERRA ROXA')
   })
 
+  it('o título de uma seção da descrição fica separado do texto: em negrito e com dois pontos (SR-202)', async () => {
+    const c: CartazCourse = {
+      ...base,
+      description: '## O que você vai aprender\n\nO curso ensina a regular o pulverizador.\n\n## Público\n\nProdutores e funcionários.',
+    }
+    const buf = await renderToBuffer(render(c))
+    await save('cartaz-com-secoes.pdf', render(c, SINDICATO_EMBLEMA_PNG))
+    expect(pageCount(buf)).toBe(1)
+    const texto = corrido(await linhasDoPdf(buf))
+    expect(texto).toContain('O que você vai aprender: O curso ensina a regular o pulverizador.')
+    expect(texto).toContain('Público: Produtores e funcionários.')
+  })
+
+  it('descrição só de títulos e textos curtos, tudo em maiúsculas: continua numa folha', async () => {
+    const c: CartazCourse = {
+      ...base,
+      title: 'Programa de Gestão de Propriedades Rurais e Liderança para Jovens do Campo — Turma de Verão',
+      description: '## CONTEÚDO PROGRAMÁTICO DO MÓDULO\n\nMANUTENÇÃO E REGULAGEM DE MÁQUINAS.\n\n'.repeat(30),
+      instructors: [{ name: 'JOÃO DA SILVA' }, { name: 'MARIA DE SOUZA' }, { name: 'PEDRO ALVES' }],
+      scheduleKind: 'BY_DAY', location: 'Vários locais', price: 1250.5, registrationDeadlineTime: '18:00',
+      schedule: Array.from({ length: 12 }, (_, i) => horario(`s${i}`, `2026-10-${String(i + 5).padStart(2, '0')}`, '08:00', '12:00', i % 2 ? 'Sítio São João' : 'AUDITORIO')),
+    }
+    const buf = await renderToBuffer(render(c, SINDICATO_EMBLEMA_PNG))
+    await save('cartaz-maiusculas.pdf', render(c, SINDICATO_EMBLEMA_PNG))
+    expect(pageCount(buf)).toBe(1)
+  })
+
+  it('o objetivo em pedaços: títulos, texto e o corte', () => {
+    const titulo = (texto: string) => ({ titulo: true, texto })
+    const corpo = (texto: string) => ({ titulo: false, texto })
+    expect(objetivoDoCartaz('# Título\n\nTexto **forte**.')).toEqual([titulo('Título:'), corpo('Texto forte.')])
+    // Sem título, o texto corrido de sempre.
+    expect(objetivoDoCartaz('Texto.\nOutra linha.')).toEqual([corpo('Texto. Outra linha.')])
+    expect(objetivoDoCartaz(null)).toEqual([])
+    expect(objetivoDoCartaz('  \n\n')).toEqual([])
+    // A linha só de negrito também é título; o negrito no meio do texto, não.
+    expect(objetivoDoCartaz('**Conteúdo**\nRegulagem')).toEqual([titulo('Conteúdo:'), corpo('Regulagem')])
+    expect(objetivoDoCartaz('**Conteúdo**:\nRegulagem')).toEqual([titulo('Conteúdo:'), corpo('Regulagem')])
+    expect(objetivoDoCartaz('**Vagas** limitadas e **gratuitas**')).toEqual([corpo('Vagas limitadas e gratuitas')])
+    // Título que já termina em pontuação fica como está; título seguido de título, ponto.
+    expect(objetivoDoCartaz('## Para quem é?\nProdutores.')).toEqual([titulo('Para quem é?'), corpo('Produtores.')])
+    expect(objetivoDoCartaz('# Curso\n## Conteúdo ##\nSolo.')).toEqual([titulo('Curso.'), titulo('Conteúdo:'), corpo('Solo.')])
+    // Título no fim, sem texto depois: sem dois pontos.
+    expect(objetivoDoCartaz('Texto.\n## Vagas limitadas')).toEqual([corpo('Texto.'), titulo('Vagas limitadas')])
+    // O corte conta os títulos e não deixa um título sozinho no fim.
+    const quase = 'palavra '.repeat(111).trim() // 887 letras
+    expect(objetivoDoCartaz(`${quase}\n## Conteúdo\nRegulagem do pulverizador`)).toEqual([corpo(`${quase}…`)])
+    const comTitulo = objetivoDoCartaz(`## Objetivo\n${'palavra '.repeat(200)}`)
+    expect(comTitulo[0]).toEqual(titulo('Objetivo:'))
+    expect(comTitulo[1].texto.endsWith('palavra…')).toBe(true)
+    expect(textoDoObjetivo(comTitulo).length).toBeLessThanOrEqual(OBJETIVO_MAX + 1)
+  })
+
   it('as partes do cartaz', () => {
     expect(instrutoresDoCartaz({ instructors: [], instructorName: ' Ana  Lima ' })).toEqual(['Ana Lima'])
     expect(instrutoresDoCartaz({ instructors: [{ name: 'A' }, { name: 'B' }], instructorName: 'X' })).toEqual(['A', 'B'])
     expect(juntarComE(['A', 'B', 'C'])).toBe('A, B e C')
     expect(juntarComE([])).toBe('')
     const longo = 'palavra '.repeat(200)
-    const cortado = objetivoDoCartaz(longo)
+    const cortado = textoDoObjetivo(objetivoDoCartaz(longo))
     expect(cortado.length).toBeLessThanOrEqual(OBJETIVO_MAX + 1)
     expect(cortado.endsWith('palavra…')).toBe(true)
-    expect(objetivoDoCartaz('# Título\n\nTexto **forte**.')).toBe('Título Texto forte.')
     expect(prazoDoCartaz({ registrationDeadline: null })).toBeNull()
     expect(prazoDoCartaz({ registrationDeadline: '2026-10-01', registrationDeadlineTime: '18:00' })).toBe('01/10/2026 às 18:00')
     expect(precoDoCartaz(0)).toBeNull()
