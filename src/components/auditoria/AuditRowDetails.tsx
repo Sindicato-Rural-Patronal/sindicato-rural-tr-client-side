@@ -125,7 +125,7 @@ export function AuditRowDetails({
                 {changes.map((c, i) => (
                   <tr key={`${c.field}-${i}`} className="border-t border-border align-top">
                     <td className="whitespace-nowrap px-3 py-2 font-medium text-foreground" title={c.field}>
-                      {auditFieldLabel(c.field)}
+                      {auditFieldLabel(c.field, row.entity)}
                     </td>
                     <td className="max-w-[280px] break-words px-3 py-2 text-muted-foreground">
                       {formatAuditValue(c.field, c.before)}

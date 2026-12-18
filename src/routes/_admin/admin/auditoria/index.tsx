@@ -74,7 +74,10 @@ export const Route = createFileRoute('/_admin/admin/auditoria/')({
 // Tipos gravados pelo backend (lib/audit-entity.ts), para o filtro "Tipo".
 const ENTITIES = [
   'Administrador', 'Auditoria', 'Banner', 'Beneficiário Unimed', 'Caixa', 'Categoria financeira', 'Comprovante',
-  'Configurações do site', 'Contato público', 'Convênio', 'Convite', 'Cotação', 'Curso', 'Empresa',
+  'Configurações do site', 'Contato público', 'Convênio', 'Convite', 'Cotação', 'Curso',
+  // As gestões e os membros da diretoria do site (decisão 009, SR-176).
+  'Diretoria',
+  'Empresa',
   'Endereço', 'Exportação', 'Fechamento de caixa', 'Galeria', 'Inscrição', 'Instrutor', 'Lançamento', 'Login', 'Mensagem',
   'Modelo de relatório', 'Notícia',
   'Propriedade', 'Regra', 'Relação', 'Reserva de sala', 'Sala', 'Transferência', 'Usuário',

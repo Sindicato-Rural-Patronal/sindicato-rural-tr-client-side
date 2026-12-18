@@ -146,9 +146,37 @@ export const AUDIT_FIELD_LABELS: Record<string, string> = {
   // Visão da lista (decisão 007, SR-149): os filtros que a visão liga, já em palavras
   // ("Tipo: Entrada · Sem transferências entre caixas · Período: mês passado").
   filters: 'Filtros',
+  // Diretoria (decisão 009): a gestão (`name`, `startDate`, `endDate` têm o rótulo
+  // próprio em AUDIT_FIELD_LABELS_BY_ENTITY) e o membro. `members` vem pronto
+  // ("Diretoria executiva: Presidente JOAO DA SILVA, …"), `section` já é o rótulo do
+  // grupo, e `person`/`term` são os nomes da pessoa e da gestão.
+  isPublished: 'No site',
+  members: 'Membros',
+  section: 'Grupo',
+  position: 'Cargo',
+  isSubstitute: 'Suplente',
+  showPhoto: 'Foto no site',
+  term: 'Gestão',
 }
 
-export function auditFieldLabel(field: string): string {
+/**
+ * Rótulos que dependem do tipo do registro (a `entity` da linha): o mesmo campo
+ * com outro sentido. `startDate`/`endDate` são "Início"/"Término" no curso e no
+ * banner, mas o mandato na gestão da diretoria.
+ */
+export const AUDIT_FIELD_LABELS_BY_ENTITY: Record<string, Record<string, string>> = {
+  Diretoria: {
+    name: 'Nome da gestão',
+    startDate: 'Início do mandato',
+    endDate: 'Fim do mandato',
+  },
+}
+
+export function auditFieldLabel(field: string, entity?: string | null): string {
+  const daEntidade = entity && Object.hasOwn(AUDIT_FIELD_LABELS_BY_ENTITY, entity)
+    ? AUDIT_FIELD_LABELS_BY_ENTITY[entity]
+    : null
+  if (daEntidade && Object.hasOwn(daEntidade, field)) return daEntidade[field]
   return Object.hasOwn(AUDIT_FIELD_LABELS, field) ? AUDIT_FIELD_LABELS[field] : field
 }
 
@@ -188,6 +216,9 @@ export function formatAuditValue(field: string, value: AuditValue | undefined): 
   // Mês do Financeiro ("2026-10", fechamento e recorrência) → "10/2026".
   const ym = /^(\d{4})-(\d{2})$/.exec(value)
   if (ym && (field === 'month' || field.endsWith('Month'))) return `${ym[2]}/${ym[1]}`
+  // Data pura "AAAA-MM-DD" (o mandato da diretoria, decisão 004) → "01/01/2024".
+  const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value)
+  if (ymd && field.endsWith('Date')) return `${ymd[3]}/${ymd[2]}/${ymd[1]}`
   const iso = value.match(ISO_RE)
   if (iso) {
     const [, y, m, d, hh, mm] = iso

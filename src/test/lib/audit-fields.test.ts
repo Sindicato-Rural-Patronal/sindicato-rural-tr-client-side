@@ -19,6 +19,35 @@ describe('auditoria: nome dos campos', () => {
   })
 })
 
+describe('auditoria: diretoria do site (decisão 009)', () => {
+  it('os campos da gestão e do membro têm nome', () => {
+    expect(auditFieldLabel('isPublished')).toBe('No site')
+    expect(auditFieldLabel('members')).toBe('Membros')
+    expect(auditFieldLabel('section')).toBe('Grupo')
+    expect(auditFieldLabel('position')).toBe('Cargo')
+    expect(auditFieldLabel('isSubstitute')).toBe('Suplente')
+    expect(auditFieldLabel('showPhoto')).toBe('Foto no site')
+    expect(auditFieldLabel('term')).toBe('Gestão')
+  })
+
+  it('na Diretoria, início e fim são do mandato; nos outros tipos, como antes', () => {
+    expect(auditFieldLabel('startDate', 'Diretoria')).toBe('Início do mandato')
+    expect(auditFieldLabel('endDate', 'Diretoria')).toBe('Fim do mandato')
+    expect(auditFieldLabel('name', 'Diretoria')).toBe('Nome da gestão')
+    expect(auditFieldLabel('position', 'Diretoria')).toBe('Cargo')
+    expect(auditFieldLabel('startDate', 'Banner')).toBe(auditFieldLabel('startDate'))
+    expect(auditFieldLabel('startDate', null)).toBe(auditFieldLabel('startDate'))
+    expect(auditFieldLabel('name', 'Curso')).toBe('Nome')
+  })
+
+  it('a data pura do mandato sai em dd/mm/aaaa', () => {
+    expect(formatAuditValue('startDate', '2024-01-01')).toBe('01/01/2024')
+    expect(formatAuditValue('endDate', '2027-12-31')).toBe('31/12/2027')
+    // Outro campo com o mesmo formato não muda.
+    expect(formatAuditValue('name', '2024-01-01')).toBe('2024-01-01')
+  })
+})
+
 describe('auditoria: valores de antes/depois', () => {
   it('vazio, sim/não e presença', () => {
     expect(formatAuditValue('email', null)).toBe('—')
