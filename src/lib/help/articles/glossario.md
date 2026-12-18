@@ -4,7 +4,7 @@ resumo: O que cada palavra do sistema quer dizer, em português claro.
 grupo: primeiros-passos
 ordem: 7
 veja: primeiros-passos, problemas-comuns
-busca: glossario dicionario termo palavra significado o que e duvida vocabulario cin rg identidade documento associado selo armazenados proximos fechamento mes fechado reabrir tema cinza verde numero n anterior recibo nota de empenho lancamento sequencia
+busca: glossario dicionario termo palavra significado o que e duvida vocabulario cin rg identidade documento associado selo armazenados proximos fechamento mes fechado reabrir tema cinza verde numero n anterior recibo nota de empenho lancamento sequencia programacao horario inicio termino local externo sitio fazenda escola como chegar vagas capacidade sala principal
 ---
 
 Palavras que aparecem no painel e nem sempre querem dizer o que parecem.
@@ -57,6 +57,27 @@ abre primeiro.
 **Armazenados** — a aba dos cursos que já chegaram ao dia do início. O curso
 muda para cá sozinho, nesse dia (pelo horário de Brasília), seja qual for a
 situação dele. Inscritos, presença e **Concluir curso** continuam funcionando.
+
+**Programação** — os dias e os horários do curso. Cada horário tem **Início**,
+**Término** e **Local**. Fica na aba **Informações** do formulário do curso, no
+lugar dos antigos campos de sala e de datas. O dia do início do curso é o do
+primeiro horário. Veja [Como criar um curso](?topico=como-criar-curso).
+
+**Local externo** — o lugar fora do Sindicato onde acontece um horário do
+curso: um sítio, uma fazenda, uma escola. Escolhe-se em **Local externo…**, no
+**Local** do horário, e tem **Nome do local** e **Descrição**. A descrição é
+pública: aparece no site, em **Como chegar**, e muda em todos os cursos que
+usam o lugar. Local externo não ocupa sala na agenda.
+
+**Sala principal** — a sala do Sindicato do primeiro horário do curso que é
+numa sala. É ela que dá as vagas quando o campo **Vagas** está vazio, e é a
+coluna *Sala* da planilha dos cursos. O curso todo em local externo não tem
+sala principal.
+
+**Vagas** — quantas pessoas o curso aceita. Com o campo **Vagas** vazio, vale a
+capacidade da sala principal. Digite um número quando o curso tem outras vagas.
+No curso sem nenhuma sala do Sindicato, o campo é obrigatório. O sistema não
+deixa o curso com menos vagas do que inscritos.
 
 **Inscrição confirmada** — a que conta como vaga garantida. Inscrição não
 confirmada não impede o curso de começar.
