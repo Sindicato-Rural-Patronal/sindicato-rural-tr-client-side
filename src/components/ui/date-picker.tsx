@@ -114,12 +114,16 @@ export function DatePicker({
             className={cn("h-9 pr-10", className)}
           />
           <PopoverTrigger asChild>
+            {/* O botão tem 32 px de desenho (cabe no campo de 36). Abaixo de 768 px o toque
+                pega 44 × 44: o `::after` passa 7 px de cada lado da caixa de dentro do botão
+                (30 px, por causa da borda de 1 px), sem mudar o tamanho do campo nem o que
+                está em volta (SR-179). */}
             <Button
               type="button"
               variant="ghost"
               size="icon-sm"
               disabled={disabled}
-              className="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground"
+              className="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground max-md:after:absolute max-md:after:-inset-[7px]"
               aria-label="Abrir calendário"
               title="Abrir calendário"
             >
