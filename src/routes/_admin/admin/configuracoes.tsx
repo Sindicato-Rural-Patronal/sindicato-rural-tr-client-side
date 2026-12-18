@@ -59,7 +59,10 @@ function ConfiguracoesPage() {
       <PageHeader
         title={t('admin.settings.title')}
         description={t('admin.settings.subtitle')}
-        help={<AjudaLink topico="configuracoes" titulo="Configurações do site" />}
+        // A Diretoria tem artigo próprio; as outras abas estão no artigo geral.
+        help={current === 'diretoria'
+          ? <AjudaLink topico="diretoria" titulo="Diretoria" />
+          : <AjudaLink topico="configuracoes" titulo="Configurações do site" />}
       />
 
       <Tabs value={current} onValueChange={v => navigate({ search: { tab: v as Tab }, replace: true })}>
