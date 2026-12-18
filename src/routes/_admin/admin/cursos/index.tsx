@@ -32,6 +32,7 @@ import { PageContainer, PageHeader } from '@/components/PageHeader'
 import { RowActions } from '@/components/RowActions'
 import { useRowSelection } from '@/hooks/useRowSelection'
 import { ExportOneButton } from '@/components/export/ExportMenu'
+import { CartazButton } from '@/components/courses/CartazButton'
 import { AddInstructorForm } from '@/components/courses/AddInstructorForm'
 import { CourseFormDialog } from '@/components/courses/CourseFormDialog'
 import { CoursesList } from '@/components/courses/CoursesList'
@@ -459,6 +460,7 @@ function ViewDialog({
               <CopyPlus className="size-4" /> Duplicar
             </PermissionButton>
             <ExportOneButton dataset="courses" id={course.id} label="Exportar curso" />
+            <CartazButton course={liveCourse} />
             {status === 'IN_PROGRESS' && (
               <PermissionButton
                 allowed={can('UPDATE_COURSE')}
