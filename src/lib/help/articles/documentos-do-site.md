@@ -70,8 +70,8 @@ formulário mostra o aviso amarelo: *Este PDF fica aberto para qualquer pessoa
 baixar. Confira se ele não tem CPF, RG, endereço, telefone ou documento pessoal
 de alguém.*
 
-- **Todo documento nasce rascunho.** Nada vai ao site sem alguém clicar em
-  **Publicar no site**.
+- **O documento nasce rascunho.** A caixa **Mostrar no site** do formulário vem
+  desmarcada. Ligue, ou use **Publicar no site**, só depois de conferir o PDF.
 - **Antes de publicar**, abra o PDF com **Ver PDF** e confira página por página.
   Não pode ter CPF, RG, endereço, telefone, lista de empregados nem cópia de
   documento pessoal.
@@ -244,7 +244,7 @@ Cuidados:
   documento do site.
 - **Prefira Tirar do site a Excluir.** O rascunho fica no painel, e dá para
   publicar de novo. A exclusão não tem botão de desfazer.
-- **Ao trocar a categoria de uma convenção** para outra, o **Fim da vigência**,
+- **Ao trocar a categoria de uma convenção** para outra categoria, o **Fim da vigência**,
   o **Nº de registro** e a **Data de protocolo** ficam vazios ao salvar. O
   **Início da vigência** vira a **Data do documento**.
 
@@ -293,11 +293,13 @@ filtro **Tipo**. As frases dizem o título do documento:
 
 Cadastrar um documento com o PDF e publicar gera três linhas: *Criou*, *Enviou
 o PDF* e *Editou*. Publicar e tirar do site aparecem como *Editou o documento
-do site*. Abra a
-linha para ver **O que mudou**: **Categoria**, **Título**, **Descrição**,
-**Início da vigência**, **Fim da vigência**, **Nº de registro**, **Data de
-protocolo**, **No site** e **Arquivo**. O **Arquivo** mostra o nome do arquivo
-enviado, o tamanho e um código do arquivo, como *cct.pdf · 1,2 MB · 3f2a9c1b*.
+do site*.
+
+Abra a linha para ver **O que mudou**: **Categoria**, **Título**,
+**Descrição**, **Início da vigência**, **Fim da vigência**, **Nº de registro**,
+**Data de protocolo**, **No site** e **Arquivo**. O **Arquivo** mostra o nome do
+arquivo enviado, o tamanho e um código do arquivo, como *cct.pdf · 1,2 MB ·
+3f2a9c1b*.
 
 O **Ver PDF** do painel e os downloads do site não ficam na trilha. Veja
 [Auditoria](?topico=auditoria).
