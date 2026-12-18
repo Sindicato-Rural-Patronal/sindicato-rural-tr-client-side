@@ -4,7 +4,7 @@ resumo: Tirar as listas do painel em planilha (CSV ou Excel) ou PDF, e o que fic
 grupo: dia-a-dia
 ordem: 7
 veja: montar-relatorio, como-usar-visoes, como-gerar-relatorio-de-receitas, busca-e-filtros, auditoria, usuarios, cursos, financeiro
-busca: exportar csv excel xlsx planilha do excel aba sobre baixar relatorio pdf lista selecionados download montar colunas campos telefone formatado 4,5e+10 padrao como hoje auditoria registrado exportou a planilha exportou a planilha do excel exportou o relatorio em pdf gerou o documento documento lista de presenca termo de uso de imagem ficha de inscricao nota de empenho recibo unimed imprimir agenda numero n anterior ordem lancamentos financeiro resumo resumido resumida folha em pe deitada 2.000 linhas 20.000 linhas o pdf aceita ate nao foi possivel montar o pdf aba ano proximos armazenados relatorio de cadastros copiar telefones copiar e-mails muitos documentos seguidos ficha da pessoa ficha da empresa ficha completa dados da empresa planilha baixada modelos da equipe salvar como modelo modelo de fabrica receita receitas contabilidade contador total totais visao visoes exportar o que esta na tela barra da visao colunas
+busca: exportar csv excel xlsx planilha do excel aba sobre baixar relatorio pdf lista selecionados download montar colunas campos telefone formatado 4,5e+10 padrao como hoje auditoria registrado exportou a planilha exportou a planilha do excel exportou o relatorio em pdf gerou o documento documento lista de presenca termo de uso de imagem ficha de inscricao nota de empenho recibo unimed imprimir agenda numero n anterior ordem lancamentos financeiro resumo resumido resumida folha em pe deitada 2.000 linhas 20.000 linhas o pdf aceita ate nao foi possivel montar o pdf aba ano proximos armazenados relatorio de cadastros copiar telefones copiar e-mails muitos documentos seguidos ficha da pessoa ficha da empresa ficha completa dados da empresa planilha baixada modelos da equipe salvar como modelo modelo de fabrica receita receitas contabilidade contador total totais visao visoes exportar o que esta na tela barra da visao colunas crachas cracha etiquetas etiqueta verso da ficha senar cartaz exportar curso relatorio de receitas relatorio de despesas baixar pdf visao geral fica na auditoria
 ---
 
 Toda lista do painel exporta em planilha. O botão **Exportar** fica no topo da
@@ -256,7 +256,8 @@ Toda exportação fica registrada na [Auditoria](?topico=auditoria), com o nome
 de quem baixou e quando: a do menu (CSV, Excel ou PDF), a do **Montar
 relatório…**, a do ícone da linha, a das fichas, o **Exportar** dos
 **Lançamentos** e o **Relatório de cadastros**. Os documentos em PDF que o painel monta também
-ficam (veja [Documentos em PDF](#documentos-em-pdf)). Isso não é para pegar
+ficam, menos o **Verso da ficha** e o **Cartaz**, que não levam dado de ninguém
+(veja [Documentos em PDF](#documentos-em-pdf)). Isso não é para pegar
 ninguém — é porque a planilha leva dados pessoais para fora do sistema, e o
 Sindicato precisa saber por onde eles andaram.
 
@@ -287,30 +288,41 @@ sem baixar arquivo.
 
 ## Documentos em PDF
 
-Alguns PDFs o painel monta sozinho, no seu navegador. Eles também ficam na
-Auditoria:
+Alguns PDFs o painel monta sozinho, no seu navegador. Os que levam dados de
+pessoas ou do Financeiro ficam na Auditoria. O **Verso da ficha** e o
+**Cartaz** não levam dado de ninguém e não ficam:
 
-| Documento | Onde fica o botão |
-|---|---|
-| **Lista de presença** | Aba **Inscrições** do curso |
-| **Termo de uso de imagem** | Aba **Inscrições** do curso |
-| Ficha de inscrição: uma (**Baixar ficha de inscrição**, na linha) ou todas (**Exportar todas**) | Aba **Inscrições** do curso |
-| Agenda (**Imprimir**) | Agenda das salas, no **Painel Geral** |
-| Relatório do Financeiro (**Baixar PDF**) e **Relatório de despesas** | **Financeiro**, aba **Visão geral** |
-| Nota de Empenho (**Gerar Nota de Empenho**) | **Financeiro**: a linha do lançamento e o formulário |
-| Recibo (**Gerar recibo em PDF**) | **Financeiro**, aba **Lançamentos**, nas entradas |
-| Ficha, Termo de adesão e Contrato da Unimed | **Gestão › Unimed**, menu **Ações**, e a aba **Unimed** da ficha da pessoa |
+| Documento | Onde fica o botão | Fica na Auditoria |
+|---|---|---|
+| **Lista de presença** | Aba **Inscrições** do curso | Sim |
+| **Termo de uso de imagem** | Aba **Inscrições** do curso | Sim |
+| **Crachás** e **Etiquetas** | Aba **Inscrições** do curso | Sim |
+| Ficha de inscrição: uma (**Baixar ficha de inscrição**, na linha) ou todas (**Exportar todas**) | Aba **Inscrições** do curso | Sim |
+| **Verso da ficha** (o verso da ficha do SENAR) | Aba **Inscrições** do curso, ao lado de **Exportar todas** | Não |
+| **Cartaz** do curso | Rodapé da janela do curso, depois de **Exportar curso** | Não |
+| Agenda (**Imprimir**) | Agenda das salas, no **Painel Geral** | Sim |
+| Relatório do Financeiro (**Baixar PDF**), **Relatório de despesas** e **Relatório de receitas** | **Financeiro**, aba **Visão geral** | Sim |
+| Nota de Empenho (**Gerar Nota de Empenho**) | **Financeiro**: a linha do lançamento e o formulário | Sim |
+| Recibo (**Gerar recibo em PDF**) | **Financeiro**, aba **Lançamentos**, nas entradas | Sim |
+| Ficha, Termo de adesão e Contrato da Unimed | **Gestão › Unimed**, menu **Ações**, e a aba **Unimed** da ficha da pessoa | Sim |
+
+Os documentos do curso estão explicados em
+[Cursos e inscrições](?topico=cursos), na seção *Documentos para imprimir*. O
+**Relatório de receitas** está em
+[Como gerar o relatório de receitas para a contabilidade](?topico=como-gerar-relatorio-de-receitas).
 
 **Antes de gerar o documento, o painel registra na Auditoria.** A linha diz,
 por exemplo:
 
 - *Gerou o documento "Lista de presença: HORTA · 12 registros · com CPF"*
 - *Gerou o documento "Termo de uso de imagem: HORTA · 12 registros · com CPF"*
+- *Gerou o documento "Crachás: HORTA · 12 registros"*
 
 O texto entre aspas diz qual é o documento, o que ele cobre (o curso, a pessoa,
 o período ou o lançamento), quantos registros tem e os dados pessoais que leva.
-Essas linhas entram no filtro **Exportações**, junto com as planilhas. Veja
-[Auditoria](?topico=auditoria).
+Os **Crachás** e as **Etiquetas** levam só o apelido, o nome e o curso, por
+isso a frase deles não cita dado pessoal. Essas linhas entram no filtro
+**Exportações**, junto com as planilhas. Veja [Auditoria](?topico=auditoria).
 
 **Se o registro falhar, o documento não sai.** Nenhum documento é gerado sem
 ficar na Auditoria. Nesse caso, aparece uma destas mensagens:
