@@ -24,7 +24,7 @@ import { ExportMenu } from '@/components/export/ExportMenu'
 import { PermissionButton } from '@/components/PermissionButton'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import type { SegmentedOption } from '@/components/SegmentedControl'
-import { Camera, CheckCheck, CircleCheckBig, Circle, CircleOff, ClipboardList, Eye, FileDown, FileSignature, IdCard, Loader2, Tags, Mail, Paperclip, Phone, PlayCircle, UserCheck, UserPlus, UserRoundCheck, UserRoundX, UserX, X } from 'lucide-react'
+import { Camera, CheckCheck, CircleCheckBig, Circle, CircleOff, ClipboardList, Eye, FileDown, FileSignature, FileText, IdCard, Loader2, Tags, Mail, Paperclip, Phone, PlayCircle, UserCheck, UserPlus, UserRoundCheck, UserRoundX, UserX, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
@@ -247,6 +247,7 @@ export function RegistrationsTab({
   const [exportingTermo, setExportingTermo] = useState(false)
   const [exportingCrachas, setExportingCrachas] = useState(false)
   const [exportingEtiquetas, setExportingEtiquetas] = useState(false)
+  const [exportingVerso, setExportingVerso] = useState(false)
   // Dados do Sindicato (Configurações) para o cabeçalho do termo de uso de imagem.
   const org = useOrgInfo()
   const { data: courseDetail } = useAdminCourse(courseId)
@@ -481,6 +482,28 @@ export function RegistrationsTab({
       toast.error(erroDoDocumento(e, 'Erro ao gerar as etiquetas.'))
     } finally {
       setExportingEtiquetas(false)
+    }
+  }
+
+  // Verso da ficha de inscrição do SENAR (SR-195): uma folha por curso para imprimir no
+  // verso de cada ficha, com os dias do curso na coluna DATA. Não tem dado de pessoa, por
+  // isso não passa pela auditoria.
+  async function downloadVersoFicha() {
+    setExportingVerso(true)
+    try {
+      const { downloadFichaVersoPdf } = await import('@/lib/ficha-verso-pdf')
+      const detail: Course = courseDetail ?? await queryClient.fetchQuery<Course>(adminCourseQuery(courseId))
+      await downloadFichaVersoPdf({
+        title: courseTitle,
+        eventNumber,
+        startDate: detail.startDate,
+        endDate: detail.endDate,
+        schedule: detail.schedule,
+      })
+    } catch (e) {
+      toast.error(apiErrorMessage(e, 'Erro ao gerar o verso da ficha.'))
+    } finally {
+      setExportingVerso(false)
     }
   }
 
@@ -725,6 +748,10 @@ export function RegistrationsTab({
               {exportingAll ? <Loader2 className="animate-spin" /> : <FileDown />}
               {t('admin.courses.exportAllFichas')}
             </PermissionButton>
+            <Button size="sm" variant="outline" disabled={exportingVerso} onClick={downloadVersoFicha} title="Verso da ficha de inscrição, com os dias do curso, para imprimir atrás de cada ficha">
+              {exportingVerso ? <Loader2 className="animate-spin" /> : <FileText />}
+              Verso da ficha
+            </Button>
             {/* Planilha (CSV, Excel ou PDF) das inscrições, gerada no servidor; com o
                 catálogo, também "Montar relatório…" (decisão 006). */}
             <ExportMenu

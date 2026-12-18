@@ -38,6 +38,10 @@ const downloadEtiquetasPdf = vi.fn()
 vi.mock('@/lib/etiquetas-pdf', () => ({
   downloadEtiquetasPdf: (...args: unknown[]) => downloadEtiquetasPdf(...args),
 }))
+const downloadFichaVersoPdf = vi.fn()
+vi.mock('@/lib/ficha-verso-pdf', () => ({
+  downloadFichaVersoPdf: (...args: unknown[]) => downloadFichaVersoPdf(...args),
+}))
 // Os dados do Sindicato (Configurações) que vão no cabeçalho do termo de uso de imagem.
 const ORG = {
   phone: '(44) 3000-0000', email: '', street: 'Rua das Palmeiras, 100', district: 'Centro',
@@ -501,6 +505,37 @@ describe('documentos do curso na auditoria antes de gerar (SR-106)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Etiquetas' }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Você não tem permissão para gerar este documento.'))
     expect(downloadEtiquetasPdf).not.toHaveBeenCalled()
+  })
+
+  it('verso da ficha (SR-195): o curso com o período e a programação, sem passar pela auditoria', async () => {
+    const programacao = [{
+      id: 's1', startTime: '2026-12-01T08:00:00.000Z', endTime: '2026-12-01T12:00:00.000Z',
+      place: { kind: 'ROOM', id: 'r1', name: 'AUDITORIO', description: null },
+    }]
+    const curso = { startDate: '2026-12-01', endDate: '2026-12-03', schedule: programacao }
+    simular(ORDEM_DE_CHEGADA, curso)
+    downloadFichaVersoPdf.mockResolvedValue(undefined)
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Verso da ficha' }))
+    await waitFor(() => expect(downloadFichaVersoPdf).toHaveBeenCalled())
+    expect(downloadFichaVersoPdf.mock.calls[0][0]).toEqual({
+      title: 'Curso de Soja', eventNumber: null, startDate: '2026-12-01', endDate: '2026-12-03', schedule: programacao,
+    })
+    // Folha sem dado de pessoa: nenhuma linha na auditoria.
+    expect(apiFetch.mock.calls.filter(c => String(c[0]).startsWith('/admin/export/documents/'))).toEqual([])
+  })
+
+  it('verso da ficha: se o curso não carregar, a mensagem da API aparece e nada é gerado', async () => {
+    simular(ORDEM_DE_CHEGADA)
+    const base = apiFetch.getMockImplementation()!
+    apiFetch.mockImplementation((path: string, init?: RequestInit) =>
+      path === '/admin/courses/c1' ? Promise.reject(new ApiError(404, 'Course not found')) : base(path, init))
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Verso da ficha' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Curso não encontrado.'))
+    expect(downloadFichaVersoPdf).not.toHaveBeenCalled()
   })
 
   it('"Exportar todas": uma chamada só, com todas as inscrições', async () => {
