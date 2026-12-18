@@ -67,6 +67,15 @@ describe('DocumentDialog: o formulário', () => {
     expect(screen.getByLabelText('Categoria')).toHaveValue('DEMARCACAO')
   })
 
+  it('sem a permissão de editar, "Mostrar no site" fica desligada, com o motivo', () => {
+    render(<DocumentDialog doc={null} defaultCategory="CONVENCOES" canPublish={false} onClose={onClose} />)
+    const caixa = screen.getByLabelText('Mostrar no site')
+    expect(caixa).toBeDisabled()
+    expect(caixa).not.toBeChecked()
+    expect(caixa).toHaveAccessibleDescription(
+      'O documento fica como rascunho: quem tem a permissão de editar banners confere o PDF e publica.')
+  })
+
   it('as regras da API antes de enviar, com o texto dela', async () => {
     render(<DocumentDialog doc={null} defaultCategory="CONVENCOES" onClose={onClose} />)
     fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'CC' } })
@@ -131,7 +140,7 @@ describe('DocumentDialog: salvar', () => {
       'Documento "Convenção coletiva 2026/2027" criado como rascunho. Confira o PDF e publique no site.')
   })
 
-  it('o PDF falhou: diz que ficou "Sem PDF", não fecha, e salvar de novo edita em vez de criar outro', async () => {
+  it('o PDF falhou: diz que ficou "Sem PDF", não fecha, e salvar de novo manda só o PDF', async () => {
     createDoc.mockResolvedValue(doc())
     uploadDoc.mockRejectedValueOnce(new ApiError(400, 'O arquivo não é um PDF. Envie o documento em PDF.'))
     render(<DocumentDialog doc={null} defaultCategory="CONVENCOES" onClose={onClose} />)
@@ -143,13 +152,50 @@ describe('DocumentDialog: salvar', () => {
     )).toBeInTheDocument()
     expect(onClose).not.toHaveBeenCalled()
 
+    uploadDoc.mockResolvedValue(doc({ status: 'DRAFT', file: COM_PDF }))
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(createDoc).toHaveBeenCalledTimes(1)
+    // Sem PATCH: quem só tem CREATE_BANNER não edita, mas envia o primeiro PDF.
+    expect(updateDoc).not.toHaveBeenCalled()
+    expect(uploadDoc).toHaveBeenCalledTimes(2)
+  })
+
+  it('o PDF falhou e os campos mudaram: salvar de novo edita o documento criado, sem criar outro', async () => {
+    createDoc.mockResolvedValue(doc())
+    uploadDoc.mockRejectedValueOnce(new ApiError(400, 'Arquivo vazio.'))
+    render(<DocumentDialog doc={null} defaultCategory="CONVENCOES" onClose={onClose} />)
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Convenção 2026' } })
+    escolherArquivo(pdf())
+    fireEvent.click(screen.getByRole('button', { name: 'Criar documento' }))
+    expect(await screen.findByText(/o PDF não foi enviado: Arquivo vazio\./)).toBeInTheDocument()
+
     updateDoc.mockResolvedValue(doc())
     uploadDoc.mockResolvedValue(doc({ status: 'DRAFT', file: COM_PDF }))
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Convenção coletiva 2026/2027' } })
     fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
     await waitFor(() => expect(onClose).toHaveBeenCalled())
     expect(createDoc).toHaveBeenCalledTimes(1)
     expect(updateDoc).toHaveBeenCalledWith({ id: 'd1', body: expect.objectContaining({ title: 'Convenção coletiva 2026/2027' }) })
     expect(uploadDoc).toHaveBeenCalledTimes(2)
+  })
+
+  it('o PDF falhou, os campos mudaram e falta a permissão de editar: mostra o erro da API e não fecha', async () => {
+    createDoc.mockResolvedValue(doc())
+    uploadDoc.mockRejectedValueOnce(new ApiError(400, 'Arquivo vazio.'))
+    render(<DocumentDialog doc={null} defaultCategory="CONVENCOES" canPublish={false} onClose={onClose} />)
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Convenção 2026' } })
+    escolherArquivo(pdf())
+    fireEvent.click(screen.getByRole('button', { name: 'Criar documento' }))
+    expect(await screen.findByText(/o PDF não foi enviado: Arquivo vazio\./)).toBeInTheDocument()
+
+    updateDoc.mockRejectedValue(new ApiError(403, 'Forbidden'))
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Convenção coletiva 2026/2027' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('Você não tem permissão para esta ação.')).toBeInTheDocument()
+    expect(createDoc).toHaveBeenCalledTimes(1)
+    expect(uploadDoc).toHaveBeenCalledTimes(1)
+    expect(onClose).not.toHaveBeenCalled()
   })
 
   it('o erro da API ao criar aparece como veio', async () => {

@@ -261,7 +261,7 @@ describe('o "?" das telas (AjudaLink)', () => {
     const cobertos = new Set(usos.map(u => u.topico))
     for (const topico of [
       'painel-geral', 'cursos', 'noticias', 'usuarios', 'unimed', 'banners',
-      'cotacoes', 'convenios', 'mensagens', 'auditoria', 'financeiro', 'configuracoes',
+      'cotacoes', 'convenios', 'documentos-do-site', 'mensagens', 'auditoria', 'financeiro', 'configuracoes',
     ]) {
       expect(cobertos, topico).toContain(topico)
     }

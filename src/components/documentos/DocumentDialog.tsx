@@ -26,9 +26,14 @@ import {
 // faz as chamadas em sequência, como o contrato pede: cria (ou edita) o
 // documento, envia o PDF e, se "Mostrar no site" estiver ligada, publica. Se o
 // envio do PDF falhar, o documento fica "Sem PDF" e o diálogo continua aberto,
-// já editando o documento criado (tentar de novo não cria outro).
+// já editando o documento criado (tentar de novo não cria outro). Se o formulário
+// não mudou, a nova tentativa manda só o PDF: quem só tem CREATE_BANNER envia o
+// primeiro PDF, mas não edita.
 
 const THIS_YEAR = new Date().getFullYear()
+
+const CANNOT_PUBLISH_HINT =
+  'O documento fica como rascunho: quem tem a permissão de editar banners confere o PDF e publica.'
 
 type Step = 'idle' | 'saving' | 'uploading' | 'publishing'
 
@@ -38,11 +43,13 @@ const STEP_LABEL: Record<Exclude<Step, 'idle'>, string> = {
   publishing: 'Publicando…',
 }
 
-export function DocumentDialog({ doc, defaultCategory, onClose }: {
+export function DocumentDialog({ doc, defaultCategory, canPublish = true, onClose }: {
   /** `null` = documento novo. */
   doc: AdminPublicDocument | null
   /** A categoria do documento novo (a do filtro da tela, ou a primeira). */
   defaultCategory: string
+  /** Sem UPDATE_BANNER, "Mostrar no site" fica desligada, com o motivo. */
+  canPublish?: boolean
   onClose: () => void
 }) {
   const create = useCreatePublicDocument()
@@ -52,6 +59,8 @@ export function DocumentDialog({ doc, defaultCategory, onClose }: {
   // O documento sendo editado: o que veio ou o criado aqui (se o PDF falhar, salvar de novo edita).
   const [saved, setSaved] = useState<AdminPublicDocument | null>(doc)
   const [form, setForm] = useState<DocumentForm>(() => documentForm(doc, defaultCategory))
+  // O formulário como foi na última gravação (cada mudança cria outro objeto).
+  const [savedForm, setSavedForm] = useState<DocumentForm | null>(null)
   const [file, setFile] = useState<File | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -87,17 +96,20 @@ export function DocumentDialog({ doc, defaultCategory, onClose }: {
     // Publicar (ou tirar do site) vai junto da edição quando não depende do PDF
     // que ainda vai ser enviado; senão, só depois dele.
     const publishWithFields = !!current && (!form.isPublished || (!!current.file && !file))
-    try {
-      setStep('saving')
-      const body = documentBody(form, !!current)
-      current = current
-        ? await update.mutateAsync({ id: current.id, body: publishWithFields ? { ...body, isPublished: form.isPublished } : body })
-        : await create.mutateAsync(body)
-      setSaved(current)
-    } catch (err) {
-      setError(apiErrorMessage(err, 'Erro ao salvar o documento.'))
-      setStep('idle')
-      return
+    if (!current || form !== savedForm) {
+      try {
+        setStep('saving')
+        const body = documentBody(form, !!current)
+        current = current
+          ? await update.mutateAsync({ id: current.id, body: publishWithFields ? { ...body, isPublished: form.isPublished } : body })
+          : await create.mutateAsync(body)
+        setSaved(current)
+        setSavedForm(form)
+      } catch (err) {
+        setError(apiErrorMessage(err, 'Erro ao salvar o documento.'))
+        setStep('idle')
+        return
+      }
     }
 
     if (file) {
@@ -243,14 +255,17 @@ export function DocumentDialog({ doc, defaultCategory, onClose }: {
 
           <div className="flex flex-col gap-1">
             <div className="flex min-h-11 items-center gap-2 md:min-h-0">
-              <input id="doc-published" type="checkbox" className="size-4 accent-primary"
-                checked={form.isPublished} onChange={e => set('isPublished', e.target.checked)}
+              <input id="doc-published" type="checkbox" className="size-4 accent-primary disabled:cursor-not-allowed"
+                disabled={!canPublish} checked={form.isPublished} onChange={e => set('isPublished', e.target.checked)}
                 aria-describedby="doc-published-hint" />
-              <Label htmlFor="doc-published" className="flex-1 cursor-pointer self-stretch text-sm">Mostrar no site</Label>
+              <Label htmlFor="doc-published"
+                className={canPublish ? 'flex-1 cursor-pointer self-stretch text-sm' : 'flex-1 self-stretch text-sm text-muted-foreground'}>
+                Mostrar no site
+              </Label>
             </div>
             <p id="doc-published-hint" className="text-xs text-muted-foreground">
-              {doc?.isPublished
-                ? 'Desligada, o documento vira rascunho e sai do site.'
+              {!canPublish ? CANNOT_PUBLISH_HINT
+                : doc?.isPublished ? 'Desligada, o documento vira rascunho e sai do site.'
                 : 'Ligue depois de conferir o PDF.'}
             </p>
           </div>

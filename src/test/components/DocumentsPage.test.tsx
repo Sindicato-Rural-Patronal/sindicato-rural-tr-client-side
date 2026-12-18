@@ -50,6 +50,7 @@ class ResizeObserverFalso {
 vi.stubGlobal('ResizeObserver', ResizeObserverFalso)
 
 const { DocumentsPage } = await import('@/components/documentos/DocumentsPage')
+const { ApiError } = await import('@/lib/api')
 
 const TODAS = ['READ_BANNER', 'CREATE_BANNER', 'UPDATE_BANNER', 'DELETE_BANNER']
 
@@ -235,6 +236,41 @@ describe('DocumentsPage: as ações', () => {
     expect(within(vigente).getByRole('button', { name: 'Ver PDF' })).toBeInTheDocument()
     expect(within(vigente).queryByRole('button', { name: 'Editar' })).not.toBeInTheDocument()
     expect(within(vigente).queryByRole('button', { name: /Mais ações/ })).not.toBeInTheDocument()
+  })
+
+  it('só com "criar": envia o primeiro PDF, mas não troca, não edita nem publica', () => {
+    perms = ['READ_BANNER', 'CREATE_BANNER']
+    render(<DocumentsPage />)
+    const nomes = (titulo: string) =>
+      within(linha(titulo)).getAllByRole('button').map(b => b.getAttribute('aria-label') ?? b.textContent)
+    expect(nomes('Folder institucional')).toEqual(['Enviar PDF'])
+    // Com PDF, publicado ou rascunho, sobra só o "Ver PDF" (sem o menu "Mais").
+    expect(nomes('Convenção coletiva 2026/2027')).toEqual(['Ver PDF'])
+    expect(nomes('Estatuto social')).toEqual(['Ver PDF'])
+    // No documento novo, "Mostrar no site" fica desligada: publicar é de quem edita.
+    fireEvent.click(screen.getAllByRole('button', { name: /Novo documento/ })[0])
+    expect(screen.getByLabelText('Mostrar no site')).toBeDisabled()
+  })
+
+  it('só com "editar": "Enviar PDF" no documento sem arquivo e "Trocar PDF" no que já tem', async () => {
+    perms = ['READ_BANNER', 'UPDATE_BANNER']
+    render(<DocumentsPage />)
+    expect(within(linha('Folder institucional')).getByRole('button', { name: 'Enviar PDF' })).toBeInTheDocument()
+    await abrirMais('Estatuto social')
+    expect(await screen.findByRole('menuitem', { name: /Trocar PDF/ })).toBeInTheDocument()
+  })
+
+  it('a API recusou a troca do PDF: aparece a mensagem dela', async () => {
+    // O documento ganhou PDF por outra pessoa enquanto a tela ainda mostrava "Enviar PDF".
+    perms = ['READ_BANNER', 'CREATE_BANNER']
+    uploadDoc.mockRejectedValue(new ApiError(403, 'Trocar o PDF exige a permissão de editar banners.'))
+    render(<DocumentsPage />)
+    const input = document.querySelector('input[type="file"]') as HTMLInputElement
+    vi.spyOn(input, 'click').mockImplementation(() => {})
+    fireEvent.click(within(linha('Folder institucional')).getByRole('button', { name: 'Enviar PDF' }))
+    fireEvent.change(input, { target: { files: [new File(['%PDF-1.4 %%EOF'], 'folder.pdf', { type: 'application/pdf' })] } })
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Trocar o PDF exige a permissão de editar banners.'))
+    expect(toast.success).not.toHaveBeenCalled()
   })
 
   it('"Editar" abre o diálogo com o documento', () => {

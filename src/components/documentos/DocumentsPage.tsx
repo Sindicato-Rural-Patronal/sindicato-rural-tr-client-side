@@ -30,7 +30,8 @@ import {
 // Documentos do site (decisão 012, A5): os PDFs da página /documentos
 // (convenções trabalhistas, estatuto, demarcação de terras, institucional).
 // Ver com READ_BANNER (a guarda da rota), criar com CREATE_BANNER, mudar,
-// trocar o PDF e publicar com UPDATE_BANNER, excluir com DELETE_BANNER.
+// trocar o PDF e publicar com UPDATE_BANNER, excluir com DELETE_BANNER. O
+// primeiro PDF do documento vai com CREATE_BANNER ou UPDATE_BANNER.
 
 type DialogState = { doc: AdminPublicDocument | null; category: string }
 
@@ -132,7 +133,7 @@ export function DocumentsPage() {
       <PageHeader
         title="Documentos do site"
         description="PDFs que qualquer pessoa pode baixar na página Documentos do site."
-        help={<AjudaLink topico="configuracoes" titulo="Documentos do site" />}
+        help={<AjudaLink topico="documentos-do-site" titulo="Documentos do site" />}
         actions={
           <>
             <Button variant="outline" className="h-11 md:h-9" asChild>
@@ -198,7 +199,7 @@ export function DocumentsPage() {
           icon={FileText}
           title="Nenhum documento cadastrado"
           description="Cadastre as convenções trabalhistas, o estatuto e os outros PDFs que o site oferece para baixar."
-          topico="configuracoes"
+          topico="documentos-do-site"
           action={canCreate ? <Button onClick={() => openNew()}><Plus className="size-4" aria-hidden /> Novo documento</Button> : undefined}
         />
       )}
@@ -233,7 +234,7 @@ export function DocumentsPage() {
                     label: d.file ? 'Trocar PDF' : 'Enviar PDF',
                     icon: FileUp,
                     onClick: () => pickFileFor(d),
-                    hidden: !canUpdate,
+                    hidden: d.file ? !canUpdate : !canCreate && !canUpdate,
                     busy: uploadingId === d.id,
                     key: 'pdf',
                   },
@@ -263,6 +264,7 @@ export function DocumentsPage() {
           key={dialog.doc?.id ?? 'novo'}
           doc={dialog.doc}
           defaultCategory={dialog.category}
+          canPublish={canUpdate}
           onClose={() => setDialog(null)}
         />
       )}
