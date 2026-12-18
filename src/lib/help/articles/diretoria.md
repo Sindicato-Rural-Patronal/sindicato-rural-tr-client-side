@@ -49,9 +49,9 @@ Cada gestão da lista tem um selo:
 | **Rascunho: não aparece no site** | Ainda não foi publicada |
 
 A lista abre com a gestão do site escolhida (sem ela, a mais recente). Para ver
-os membros de outra,
-clique no nome dela. A escolhida fica com uma linha verde à esquerda, e os
-membros dela aparecem embaixo, em **Membros ·** e o nome da gestão.
+os membros de outra, clique no nome dela. A escolhida fica com uma linha verde
+à esquerda, e os membros dela aparecem embaixo, em **Membros ·** e o nome da
+gestão.
 
 ## O mandato vencido
 
