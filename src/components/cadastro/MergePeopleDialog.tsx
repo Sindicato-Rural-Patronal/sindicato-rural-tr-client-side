@@ -154,7 +154,9 @@ export function MergePeopleDialog({
 
   return (
     <Dialog open={open} onOpenChange={o => { if (!merge.isPending) onOpenChange(o) }}>
-      <DialogContent className="sm:max-w-2xl">
+      {/* Só rola com o outro cadastro escolhido, quando a janela cresce: na busca ela é baixa,
+          e a lista de nomes, que sai por baixo dela, ficaria cortada. */}
+      <DialogContent className={cn('sm:max-w-2xl', other && 'max-h-[90vh] overflow-y-auto')}>
         <DialogHeader>
           <DialogTitle>Juntar com outro cadastro</DialogTitle>
           <DialogDescription>

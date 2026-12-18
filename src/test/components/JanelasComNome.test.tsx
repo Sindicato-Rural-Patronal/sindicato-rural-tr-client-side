@@ -65,4 +65,17 @@ describe('janelas com nome de pessoa', () => {
     const coluna = Array.from(screen.getByRole('dialog').children).find(e => e.contains(cartao))
     expect(coluna).toHaveClass('min-w-0')
   })
+
+  it('Juntar com outro cadastro: rola só depois de escolhido o outro cadastro', async () => {
+    const usuario = userEvent.setup()
+    render(<MergePeopleDialog open onOpenChange={vi.fn()} person={{ id: 'p0', name: 'JUNTA TESTE' }} />)
+    await usuario.type(screen.getByLabelText('Outro cadastro da mesma pessoa'), 'ANTONIO')
+    const nome = await screen.findByText(NOME)
+    // Na busca a janela é baixa e a lista de nomes sai por baixo dela: rolando, ficaria cortada.
+    expect(screen.getByRole('dialog')).not.toHaveClass('overflow-y-auto')
+    await usuario.click(nome)
+    // Com os dois cadastros ela passa da altura do celular, e o "Juntar cadastros" ficava fora do alcance.
+    expect(screen.getByText('Qual cadastro fica?')).toBeInTheDocument()
+    expect(screen.getByRole('dialog')).toHaveClass('max-h-[90vh]', 'overflow-y-auto')
+  })
 })
