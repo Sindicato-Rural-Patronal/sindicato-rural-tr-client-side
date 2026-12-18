@@ -5,7 +5,7 @@ grupo: site
 ordem: 4
 permissao: READ_BANNER
 veja: convenios, banners, configuracoes, auditoria, administradores
-busca: documentos documento pdf baixar download convencao convencoes coletiva cct trabalhista trabalhistas aditivo estatuto demarcacao terras transcricao escritura certidao imovel folder institucional vigencia vigente vencida venceu destaque anteriores registro mediador mte ministerio do trabalho protocolo rascunho sem pdf no site publicar tirar do site trocar pdf enviar pdf ver pdf lgpd cpf dado pessoal ocultar tarja 10 mb reduzir site antigo
+busca: documentos documento pdf baixar download convencao convencoes coletiva cct trabalhista trabalhistas aditivo estatuto demarcacao terras transcricao escritura certidao imovel folder institucional vigencia vigente vencida venceu destaque anteriores registro mediador mte ministerio do trabalho protocolo rascunho sem pdf no site publicar tirar do site trocar pdf enviar pdf ver pdf lgpd cpf dado pessoal ocultar tarja 10 mb reduzir site antigo mostrar no site cinza so criar quem publica criado como rascunho criado sem pdf
 ---
 
 **Gestão › Documentos do site** cadastra os PDFs da página **Documentos** do
@@ -129,7 +129,10 @@ Para cobrir o CPF:
    de até 10 MB. O nome e o tamanho aparecem em *Arquivo escolhido*.
 8. Deixe **Mostrar no site** desmarcada e clique em **Criar documento**. O botão
    mostra *Salvando…* e depois *Enviando o PDF…*. Aparece *Documento "Convenção
-   2026/2027" criado como rascunho. Confira o PDF e publique no site.*
+   2026/2027" criado como rascunho. Confira o PDF e publique no site.* Se você
+   só tem a permissão de criar, o aviso termina em *Quem tem a permissão de
+   editar banners confere o PDF e publica.* Nesse caso, os próximos passos ficam
+   com essa pessoa. Veja [Quem pode fazer o quê](#quem-pode-fazer-o-que).
 9. Na linha do documento, clique no olho, **Ver PDF**. O PDF abre numa aba nova.
    Confira página por página.
 10. Volte ao painel. Clique nos três pontinhos da linha, **Mais**, e em
@@ -279,10 +282,22 @@ permissão própria.
 | **Excluir** | Excluir banners |
 
 Para cadastrar um documento inteiro, com o PDF e publicado, a sua regra precisa
-de **Criar** e **Editar** em Banners. Só com **Criar**, você cadastra o documento
-e envia o primeiro PDF, mas ele fica como rascunho: quem tem **Editar** confere e
-publica. Sem a permissão, o botão não aparece. Veja
+de **Criar** e **Editar** em Banners. Sem a permissão, o botão não aparece. Veja
 [Administradores e permissões](?topico=administradores).
+
+**Só com Criar**, você cadastra o documento e envia o primeiro PDF, mas ele fica
+como rascunho. Quem tem **Editar** confere o PDF e publica. Para você:
+
+- a caixa **Mostrar no site** fica cinza, com o motivo embaixo: *O documento fica
+  como rascunho: quem tem a permissão de editar banners confere o PDF e publica.*
+- ao criar com o PDF, aparece *Documento "Convenção 2026/2027" criado como
+  rascunho. Quem tem a permissão de editar banners confere o PDF e publica.*
+- ao criar sem o PDF, aparece *Documento "Convenção 2026/2027" criado sem PDF.
+  Depois de enviar o PDF, quem tem a permissão de editar banners confere e
+  publica.*
+
+Depois de enviar o PDF, avise essa pessoa que o documento está esperando a
+conferência.
 
 ## Na Auditoria
 
@@ -334,6 +349,7 @@ O **Ver PDF** do painel e os downloads do site não ficam na trilha. Veja
 | *Erro ao salvar o documento.*, *Erro ao enviar o PDF.* ou *Erro ao excluir o documento.* | Confira a internet e tente de novo |
 | *Não foi possível abrir o PDF.* | Tente de novo. Se continuar, atualize a página (F5) |
 | Clicou em **Ver PDF** e o arquivo foi baixado, em vez de abrir | O navegador bloqueou a aba nova. Abra o arquivo baixado, ou libere as janelas deste site no navegador |
+| A caixa **Mostrar no site** está cinza | A sua regra deixa criar documentos, mas não publicar. Crie o documento com o PDF e avise quem tem **Editar** em Banners. Veja [Quem pode fazer o quê](#quem-pode-fazer-o-que) |
 | **Publicar no site** está cinza | O documento ainda não tem PDF. Use **Enviar PDF** |
 | O documento não aparece no site | Confira o selo. **Rascunho**: use **Publicar no site**. **Sem PDF**: envie o PDF e publique |
 | O site mostra em destaque a convenção errada | Confira o **Início da vigência** e o **Fim da vigência** das convenções. Se for um aditivo, veja [Aditivo de convenção](#aditivo-de-convencao) |

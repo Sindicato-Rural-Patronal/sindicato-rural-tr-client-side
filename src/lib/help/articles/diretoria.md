@@ -10,7 +10,8 @@ busca: diretoria gestao mandato posse eleicao troca de gestao presidente vice te
 
 **Configurações › Diretoria** monta a seção **Diretoria** da página *Sobre* do
 site: o nome da gestão, o mandato e quem faz parte dela, com o cargo. O botão
-**Ver no site** abre a página em outra aba, já na diretoria.
+**Ver no site** abre a página em outra aba, já na diretoria. Nessa aba das
+Configurações, o **?** ao lado do título abre este artigo.
 
 ## O que aparece no site
 
