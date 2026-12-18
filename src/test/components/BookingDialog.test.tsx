@@ -134,7 +134,9 @@ describe('BookingDialog', () => {
     expect(byId('booking-title').value).toBe('DIA DE CAMPO')
     expect(byId('booking-date').value).toBe('07/10/2026')
     expect(byId('booking-start').value).toBe('13:30')
-    expect(screen.getByText('MARIA SILVA')).toBeInTheDocument()
+    // O nome comprido corta em vez de empurrar os campos para fora da janela (medido no navegador, SR-204).
+    expect(screen.getByText('MARIA SILVA')).toHaveClass('truncate')
+    expect(screen.getByText('MARIA SILVA').closest('fieldset')).toHaveClass('min-w-0')
     expect(screen.getByText(/faz parte de uma repetição/)).toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Repetir' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Excluir/ })).toBeInTheDocument()

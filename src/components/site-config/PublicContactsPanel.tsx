@@ -43,7 +43,7 @@ function AddContactDialog({ existingIds, pending, onClose, onSubmit }: {
   return (
     <Dialog open onOpenChange={o => { if (!o) onClose() }}>
       <DialogContent className="sm:max-w-lg">
-        <form className="flex flex-col gap-4" onSubmit={e => { e.preventDefault(); if (picked) onSubmit(picked, title.trim()) }}>
+        <form className="flex min-w-0 flex-col gap-4" onSubmit={e => { e.preventDefault(); if (picked) onSubmit(picked, title.trim()) }}>
           <DialogHeader>
             <DialogTitle>Adicionar contato público</DialogTitle>
             <DialogDescription>

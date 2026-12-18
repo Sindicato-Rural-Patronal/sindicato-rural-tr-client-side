@@ -51,7 +51,7 @@ function CandidateCard({
       onClick={onSelect}
       aria-pressed={selected}
       className={cn(
-        'flex flex-col gap-2 rounded-xl border p-3 text-left transition-colors',
+        'flex min-w-0 flex-col gap-2 rounded-xl border p-3 text-left transition-colors',
         selected
           ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
           : 'border-border bg-card hover:bg-muted/50',
@@ -163,7 +163,7 @@ export function MergePeopleDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           {!other && (
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="merge-person">Outro cadastro da mesma pessoa</Label>

@@ -191,9 +191,11 @@ function BookingDialogSession({ open, booking, defaults, canUpdate = true, canDe
           <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
             {/* A rolagem fica numa div, não no <fieldset>: o navegador desenha os
                 filhos do fieldset numa caixa interna e não recorta o que passa
-                dele, então os campos de baixo vazavam por trás do rodapé. */}
+                dele, então os campos de baixo vazavam por trás do rodapé. E o
+                <fieldset> não encolhe sozinho: sem `min-w-0`, o nome comprido do
+                responsável empurra os campos para fora da janela. */}
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-              <fieldset disabled={readOnly || pending} className="flex flex-col gap-4 px-5 py-4">
+              <fieldset disabled={readOnly || pending} className="flex min-w-0 flex-col gap-4 px-5 py-4">
                 {booking?.seriesId && (
                   <p className="flex items-start gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
                     <Repeat className="mt-0.5 size-4 shrink-0" aria-hidden />

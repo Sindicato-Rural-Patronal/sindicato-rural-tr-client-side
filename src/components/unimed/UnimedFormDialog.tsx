@@ -41,8 +41,11 @@ function LinkedUser({ user, onClear, fallback = 'Usuário vinculado' }: {
     <div className="flex items-center justify-between rounded-lg border border-border bg-muted px-3 py-2 text-sm">
       <span className="inline-flex items-center gap-2 text-muted-foreground min-w-0">
         <User className="size-4 shrink-0" />
-        <strong className="text-foreground truncate">{user.name || fallback}</strong>
-        {user.cpf && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{maskCPF(user.cpf)}</span>}
+        {/* No celular o CPF desce para baixo do nome: ao lado, sobravam uns 50 px para o nome. */}
+        <span className="flex min-w-0 flex-col sm:flex-row sm:items-center sm:gap-2">
+          <strong className="text-foreground truncate">{user.name || fallback}</strong>
+          {user.cpf && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{maskCPF(user.cpf)}</span>}
+        </span>
       </span>
       {onClear && (
         <Button type="button" size="xs" variant="ghost" className="shrink-0" onClick={onClear}>
@@ -249,7 +252,7 @@ export function UnimedFormDialog({ open, editId, onClose }: {
               <Skeleton className="h-24 w-full" />
             </div>
           ) : (
-            <div className="flex flex-col gap-5">
+            <div className="flex min-w-0 flex-col gap-5">
               {/* Beneficiário (usuário vinculado) */}
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="unimed-beneficiary">Beneficiário {isEdit ? '' : '*'}</Label>

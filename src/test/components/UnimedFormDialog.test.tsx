@@ -111,6 +111,18 @@ describe('UnimedFormDialog: editar só com o cadastro carregado', () => {
     expect(updateUnimed).not.toHaveBeenCalled()
   })
 
+  it('o nome comprido corta dentro da janela, com o CPF embaixo no celular (SR-204)', () => {
+    detalhes = { b1: carregado(beneficiario('b1')) }
+    render(<UnimedFormDialog open editId="b1" onClose={() => {}} />)
+    const nome = screen.getByText('PESSOA b1')
+    expect(nome).toHaveClass('truncate')
+    expect(nome.parentElement).toHaveClass('min-w-0', 'flex-col', 'sm:flex-row')
+    expect(nome.parentElement).toContainElement(screen.getByText('111.444.777-35'))
+    // A coluna do formulário é filha direta do DialogContent (uma grade): sem min-w-0, ela cresce com o nome.
+    const coluna = Array.from(screen.getByRole('dialog').children).find(e => e.contains(nome))
+    expect(coluna).toHaveClass('min-w-0')
+  })
+
   it('o formulário é zerado ao fechar: "novo" depois de uma edição abre vazio', () => {
     detalhes = { b1: carregado(beneficiario('b1')) }
     const { rerender } = render(<UnimedFormDialog open editId="b1" onClose={() => {}} />)

@@ -662,9 +662,10 @@ function VincularCadastro({ current, onPickUser, onPickCompany, onClear }: {
   if (current?.id) {
     const Icone = current.tipo === 'empresa' ? Building2 : User
     return (
-      <div className="flex items-center justify-between rounded-lg border border-border bg-muted px-3 py-2 text-sm">
-        <span className="inline-flex items-center gap-2 text-muted-foreground">
-          <Icone className="size-4" /> Vinculado a{' '}
+      // No celular, o "Desvincular" desce quando o nome não deixa lugar para ele.
+      <div className="flex items-center justify-between rounded-lg border border-border bg-muted px-3 py-2 text-sm max-sm:flex-wrap">
+        <span className="inline-flex min-w-0 items-center gap-2 text-muted-foreground">
+          <Icone className="size-4 shrink-0" /> Vinculado a{' '}
           <strong className="text-foreground">
             {current.nome ?? (current.tipo === 'empresa' ? 'empresa cadastrada' : 'pessoa cadastrada')}
           </strong>
