@@ -34,6 +34,10 @@ const downloadCrachasPdf = vi.fn()
 vi.mock('@/lib/crachas-pdf', () => ({
   downloadCrachasPdf: (...args: unknown[]) => downloadCrachasPdf(...args),
 }))
+const downloadEtiquetasPdf = vi.fn()
+vi.mock('@/lib/etiquetas-pdf', () => ({
+  downloadEtiquetasPdf: (...args: unknown[]) => downloadEtiquetasPdf(...args),
+}))
 // Os dados do Sindicato (Configurações) que vão no cabeçalho do termo de uso de imagem.
 const ORG = {
   phone: '(44) 3000-0000', email: '', street: 'Rua das Palmeiras, 100', district: 'Centro',
@@ -440,6 +444,63 @@ describe('documentos do curso na auditoria antes de gerar (SR-106)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Crachás' }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Valor não aceito em "kind".'))
     expect(downloadCrachasPdf).not.toHaveBeenCalled()
+  })
+
+  it('etiquetas (SR-194): uma linha com o curso e as confirmadas, antes do PDF', async () => {
+    const ordem: string[] = []
+    comDocumentos(() => { ordem.push('auditoria'); return Promise.resolve({ status: 204 }) }, [
+      ORDEM_DE_CHEGADA[0],
+      { ...ORDEM_DE_CHEGADA[1], confirmed: false },
+      ORDEM_DE_CHEGADA[2],
+    ])
+    downloadEtiquetasPdf.mockImplementation(() => { ordem.push('pdf'); return Promise.resolve() })
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Etiquetas' }))
+    await waitFor(() => expect(downloadEtiquetasPdf).toHaveBeenCalled())
+    expect(ordem).toEqual(['auditoria', 'pdf'])
+    expect(registros('etiquetas')).toEqual([{ linhas: 2, alvo: 'Curso de Soja', ids: ['r1', 'r3'] }])
+    expect(registros('crachas')).toEqual([])
+    const [curso, participantes] = downloadEtiquetasPdf.mock.calls[0]
+    expect(curso).toEqual({ title: 'Curso de Soja' })
+    // Só o nome e o apelido: nem CPF nem telefone chegam ao PDF.
+    expect(participantes).toEqual([
+      { name: 'Zilda Alves', nickname: null },
+      { name: 'Ana Souza', nickname: null },
+    ])
+  })
+
+  it('etiquetas: quando a API mandar o apelido na inscrição, ele vai para a etiqueta', async () => {
+    const comApelido = {
+      ...ORDEM_DE_CHEGADA[0],
+      userData: { ...ORDEM_DE_CHEGADA[0].userData, nickname: 'ZILDINHA' } as Registration['userData'],
+    }
+    comDocumentos(undefined, [comApelido])
+    downloadEtiquetasPdf.mockResolvedValue(undefined)
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Etiquetas' }))
+    await waitFor(() => expect(downloadEtiquetasPdf).toHaveBeenCalled())
+    expect(downloadEtiquetasPdf.mock.calls[0][1]).toEqual([{ name: 'Zilda Alves', nickname: 'ZILDINHA' }])
+  })
+
+  it('etiquetas sem nenhuma inscrição confirmada: avisa e não registra nem gera', async () => {
+    comDocumentos(undefined, ORDEM_DE_CHEGADA.map(r => ({ ...r, confirmed: false })))
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Etiquetas' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Nenhuma inscrição confirmada para as etiquetas.'))
+    expect(registros('etiquetas')).toEqual([])
+    expect(downloadEtiquetasPdf).not.toHaveBeenCalled()
+  })
+
+  it('etiquetas: com o 403 do registro, não sai PDF e a mensagem aparece', async () => {
+    comDocumentos(() => Promise.reject(new ApiError(403, 'Forbidden')))
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Etiquetas' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Você não tem permissão para gerar este documento.'))
+    expect(downloadEtiquetasPdf).not.toHaveBeenCalled()
   })
 
   it('"Exportar todas": uma chamada só, com todas as inscrições', async () => {

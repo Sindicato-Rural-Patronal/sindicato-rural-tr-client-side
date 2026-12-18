@@ -24,7 +24,7 @@ import { ExportMenu } from '@/components/export/ExportMenu'
 import { PermissionButton } from '@/components/PermissionButton'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import type { SegmentedOption } from '@/components/SegmentedControl'
-import { Camera, CheckCheck, CircleCheckBig, Circle, CircleOff, ClipboardList, Eye, FileDown, FileSignature, IdCard, Loader2, Mail, Paperclip, Phone, PlayCircle, UserCheck, UserPlus, UserRoundCheck, UserRoundX, UserX, X } from 'lucide-react'
+import { Camera, CheckCheck, CircleCheckBig, Circle, CircleOff, ClipboardList, Eye, FileDown, FileSignature, IdCard, Loader2, Tags, Mail, Paperclip, Phone, PlayCircle, UserCheck, UserPlus, UserRoundCheck, UserRoundX, UserX, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
@@ -69,7 +69,7 @@ function erroDaFicha(e: unknown, fallback: string): string {
 }
 
 /**
- * O apelido da pessoa, para os crachás. A lista de inscrições da API ainda não traz o
+ * O apelido da pessoa, para os crachás e as etiquetas. A lista de inscrições da API ainda não traz o
  * `nickname` (pedido à API na SR-189): até lá vem null, e o crachá usa o primeiro nome.
  * Quando a API mandar, ele entra sozinho.
  */
@@ -246,6 +246,7 @@ export function RegistrationsTab({
   const [exportingLista, setExportingLista] = useState(false)
   const [exportingTermo, setExportingTermo] = useState(false)
   const [exportingCrachas, setExportingCrachas] = useState(false)
+  const [exportingEtiquetas, setExportingEtiquetas] = useState(false)
   // Dados do Sindicato (Configurações) para o cabeçalho do termo de uso de imagem.
   const org = useOrgInfo()
   const { data: courseDetail } = useAdminCourse(courseId)
@@ -451,6 +452,35 @@ export function RegistrationsTab({
       toast.error(erroDoDocumento(e, 'Erro ao gerar os crachás.'))
     } finally {
       setExportingCrachas(false)
+    }
+  }
+
+  // Etiquetas (SR-194): as mesmas inscrições dos crachás, 22 por folha A4. Só o nome e o
+  // apelido vão para o PDF: nada de CPF nem telefone.
+  async function downloadEtiquetas() {
+    setExportingEtiquetas(true)
+    try {
+      const { downloadEtiquetasPdf } = await import('@/lib/etiquetas-pdf')
+      const regs = await fetchAllCourseRegistrations(courseId)
+      const confirmed = regs.filter(r => r.confirmed)
+      if (confirmed.length === 0) {
+        toast.error('Nenhuma inscrição confirmada para as etiquetas.')
+        return
+      }
+      // Na auditoria antes de gerar; se não registrar, as etiquetas não saem.
+      await registrarDocumento('etiquetas', {
+        linhas: confirmed.length,
+        alvo: courseTitle,
+        ids: confirmed.map(r => r.id),
+      })
+      await downloadEtiquetasPdf(
+        { title: courseTitle },
+        confirmed.map(r => ({ name: r.userData.name, nickname: apelidoDaInscricao(r.userData) })),
+      )
+    } catch (e) {
+      toast.error(erroDoDocumento(e, 'Erro ao gerar as etiquetas.'))
+    } finally {
+      setExportingEtiquetas(false)
     }
   }
 
@@ -717,6 +747,10 @@ export function RegistrationsTab({
             <Button size="sm" variant="outline" disabled={exportingCrachas} onClick={downloadCrachas} title="Crachás para imprimir e recortar, 4 por folha (inscrições confirmadas)">
               {exportingCrachas ? <Loader2 className="animate-spin" /> : <IdCard />}
               Crachás
+            </Button>
+            <Button size="sm" variant="outline" disabled={exportingEtiquetas} onClick={downloadEtiquetas} title="Etiquetas adesivas com o apelido e o curso, 22 por folha A4 (inscrições confirmadas)">
+              {exportingEtiquetas ? <Loader2 className="animate-spin" /> : <Tags />}
+              Etiquetas
             </Button>
           </div>
         )}
