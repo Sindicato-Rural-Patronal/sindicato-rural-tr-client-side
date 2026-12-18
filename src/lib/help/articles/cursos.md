@@ -5,7 +5,7 @@ grupo: dia-a-dia
 ordem: 1
 permissao: READ_COURSE
 veja: como-criar-curso, como-inscrever-alguem, salas-e-agenda, usuarios, exportar-planilhas, montar-relatorio, fotos-e-imagens
-busca: curso aula turma inscricao inscritos aluno presenca lista certificado faep vagas cpf telefone 4 ultimos digitos site nao deixa inscrever apagar campo vazio proximos armazenados aba arquivo sumiu ordem de chegada inscrito em data hora concluido exportar planilha montar relatorio calendario ano inscricoes de todos os cursos excel xlsx ficha de inscricao baixar ficha exportar todas auditoria gerou o documento documento nao foi gerado muitos documentos seguidos visualizar usuarios permissao botao desligado relatorio em pdf numero do evento filtro todas confirmadas a confirmar nao acho inscricao sumiu da lista programacao horario por dia como chegar varios locais local externo sitio mudar horario curso em andamento avisar inscritos whatsapp sala ocupada conflito vagas abaixo dos inscritos local sem nome horario incompleto se sobrepoem escolha a data do primeiro dia programacao do curso recarregue a pagina
+busca: curso aula turma inscricao inscritos aluno presenca lista certificado faep vagas cpf telefone 4 ultimos digitos site nao deixa inscrever apagar campo vazio proximos armazenados aba arquivo sumiu ordem de chegada inscrito em data hora concluido exportar planilha montar relatorio calendario ano inscricoes de todos os cursos excel xlsx ficha de inscricao baixar ficha exportar todas auditoria gerou o documento documento nao foi gerado muitos documentos seguidos visualizar usuarios permissao botao desligado relatorio em pdf numero do evento filtro todas confirmadas a confirmar nao acho inscricao sumiu da lista programacao horario por dia como chegar varios locais local externo sitio mudar horario curso em andamento avisar inscritos whatsapp sala ocupada conflito vagas abaixo dos inscritos local sem nome horario incompleto se sobrepoem escolha a data do primeiro dia programacao do curso recarregue a pagina ver o horario ver o primeiro horario termo de uso de imagem autorizacao imagem voz foto video divulgacao assinar assinatura responsavel legal menor de 18 anos nenhuma inscricao confirmada para o termo
 ---
 
 Tudo de curso acontece em **Gestão › Cursos**. A lista mostra cada curso num
@@ -202,8 +202,9 @@ mostra o dia e a hora da inscrição, no horário de Brasília:
 > Inscrito em 12/10/2026 14:35
 
 Assim dá para ver quem chegou antes, inclusive entre duas pessoas que se
-inscreveram no mesmo dia. (A **Lista de presença** em papel continua em ordem
-alfabética, de propósito, para facilitar a assinatura.)
+inscreveram no mesmo dia. (A **Lista de presença** e o **Termo de uso de
+imagem**, que vão para o papel, saem em ordem alfabética, de propósito, para
+facilitar a assinatura.)
 
 Cada linha também tem selos que ajudam na hora de cobrar (ou não cobrar):
 
@@ -232,8 +233,9 @@ Com **A confirmar** escolhido, a inscrição que você confirma sai da lista. As
 você vai confirmando uma por uma até não sobrar nenhuma.
 
 O filtro muda só o que aparece na tela. **Confirmar todas**, **Todos
-presentes**, a **Lista de presença**, a **Planilha** e o **Exportar todas**
-continuam valendo para todas as inscrições do curso, seja qual for a opção.
+presentes**, a **Lista de presença**, o **Termo de uso de imagem**, a
+**Planilha** e o **Exportar todas** continuam valendo para todas as inscrições
+do curso, seja qual for a opção.
 
 ### Os botões de cada inscrição
 
@@ -315,6 +317,9 @@ No topo da lista:
   escolher as colunas: só nome e CPF, nome e e-mail, ou uma lista de presença só
   das confirmadas. Veja [Como montar um relatório](?topico=montar-relatorio).
 - **Lista de presença** — o PDF para assinar no dia, só com as confirmadas.
+- **Termo de uso de imagem**, ao lado da **Lista de presença** — o PDF do termo
+  para imprimir e colher as assinaturas, também só com as confirmadas (veja
+  *O termo de uso de imagem*, mais abaixo).
 
 **No curso que mostra a Programação dia a dia no site** (veja
 [A programação no site](#a-programacao-no-site)), os dois documentos
@@ -335,12 +340,56 @@ Visualizar usuários*. Para liberar, quem cuida das regras marca **Visualizar**
 em Usuários na sua regra.
 
 **Os documentos ficam na [Auditoria](?topico=auditoria).** A **Lista de
-presença** e as fichas de inscrição (uma ou todas) são registradas antes de o
-PDF ser gerado, com o nome do curso: *Gerou o documento "Lista de presença:
-HORTA · 12 registros · com CPF"*. A planilha também fica. Se o registro falhar,
-o PDF não sai e aparece uma mensagem; o que fazer está em
-[Se algo der errado](#se-algo-der-errado). O **Copiar telefones** e o **Copiar
-e-mails** não ficam registrados.
+presença**, o **Termo de uso de imagem** e as fichas de inscrição (uma ou
+todas) são registrados antes de o PDF ser gerado, com o nome do curso: *Gerou o
+documento "Lista de presença: HORTA · 12 registros · com CPF"*. A planilha
+também fica. Se o registro falhar, o PDF não sai e aparece uma mensagem; o que
+fazer está em [Se algo der errado](#se-algo-der-errado). O **Copiar telefones**
+e o **Copiar e-mails** não ficam registrados.
+
+### O termo de uso de imagem
+
+Quem assina o termo autoriza o Sindicato a usar, sem custo, a imagem e a voz
+dele gravadas nas fotos e nos vídeos do curso, só para divulgar as atividades
+do Sindicato.
+
+É um documento só para o curso inteiro, com o texto do termo e a tabela das
+pessoas para assinar.
+
+**Antes de começar**
+
+- Confirme as inscrições. O termo leva só as **confirmadas**.
+- O botão aparece na aba **Inscrições** quando o curso já tem inscrição.
+
+**Passo a passo**
+
+1. Em **Gestão › Cursos**, abra o curso e vá na aba **Inscrições**.
+2. Clique em **Termo de uso de imagem**, ao lado de **Lista de presença**. O
+   PDF é baixado.
+3. Imprima e passe o termo para os participantes assinarem, no dia do curso.
+
+**O que sai no PDF**
+
+- Na primeira folha: o cabeçalho do Sindicato, o curso (nome, Nº do evento,
+  data ou período e local), o texto do termo e o começo da tabela.
+- A tabela tem *Nº*, *NOME*, *CPF* e *ASSINATURA*, com as inscrições
+  confirmadas em ordem alfabética.
+- O texto fica só na primeira folha. As outras continuam a tabela, com o nome
+  do curso e *(continuação)* no alto.
+
+**O que a pessoa faz**
+
+- **Assinar é opcional.** Quem não quiser autorizar deixa a linha em branco.
+- **Participante com menos de 18 anos:** quem assina é o responsável legal, que
+  escreve o próprio nome e o CPF ao lado.
+
+**Na Auditoria**, o termo aparece como *Gerou o documento "Termo de uso de
+imagem: HORTA · 12 registros · com CPF"*, com o nome do curso e o número de
+pessoas da tabela.
+
+Gerar o termo pede a permissão de ver cursos (**Visualizar** em Cursos). Ao
+contrário da ficha de inscrição, ele não pede a de ver usuários. Se algo der
+errado, as mensagens estão em [Se algo der errado](#se-algo-der-errado).
 
 ## Começar o curso
 
@@ -372,7 +421,7 @@ você quer: se o curso não vai mais acontecer, mude a situação para **Rascunh
 
 | O que aconteceu | O que fazer |
 |---|---|
-| Ao salvar o curso: *No dia 06/10, das 08:00 às 12:00, a sala AUDITORIO está ocupada: Reunião "Diretoria" (06/10, 10:00–11:00).* A linha do horário fica em vermelho com *Sala AUDITORIO ocupada: …* | Outro curso ou uma reserva já usa a sala nesse horário. Mude o horário ou o local da linha marcada (a marca some quando a linha muda), ou combine com quem marcou a outra coisa. A mensagem traz uma frase por horário do curso. Se duas coisas ocupam a sala no mesmo horário, as duas vêm na mesma frase: *…a sala AUDITORIO está ocupada: Reunião "Diretoria" (05/10, 08:00–09:00) e Evento "Feira" (05/10, 10:00–11:00).* Com mais de três horários com choque, a mensagem termina em *E mais 2 horários com conflito.*, e todas as linhas com choque ficam marcadas |
+| Ao salvar o curso: *No dia 06/10, das 08:00 às 12:00, a sala AUDITORIO está ocupada: Reunião "Diretoria" (06/10, 10:00–11:00).* A frase aparece numa caixa vermelha embaixo do formulário, e a linha do horário fica em vermelho com *Sala AUDITORIO ocupada: …* | Outro curso ou uma reserva já usa a sala nesse horário. Para achar a linha, clique em **Ver o horário**, dentro da caixa vermelha: a tela rola até a linha marcada. Com mais de uma linha marcada, o botão diz **Ver o primeiro horário** e leva à primeira. Mude o horário ou o local da linha marcada (a marca some quando a linha muda), ou combine com quem marcou a outra coisa. A mensagem traz uma frase por horário do curso. Se duas coisas ocupam a sala no mesmo horário, as duas vêm na mesma frase: *…a sala AUDITORIO está ocupada: Reunião "Diretoria" (05/10, 08:00–09:00) e Evento "Feira" (05/10, 10:00–11:00).* Com mais de três horários com choque, a mensagem termina em *E mais 2 horários com conflito.*, e todas as linhas com choque ficam marcadas |
 | *O curso já tem 25 inscritos e ficaria com 20 vagas. Aumente as vagas ou escolha outra sala.* | A mudança deixaria menos vagas do que inscritos. Digite em **Vagas** um número pelo menos igual ao de inscritos, ou deixe o horário numa sala que caiba todo mundo |
 | *Informe o número de vagas: o curso não usa sala do Sindicato.* | Nenhum horário é numa sala do Sindicato, então o campo **Vagas** é obrigatório. Digite o número de vagas |
 | *No dia 05/10, das 08:00 às 12:00: escolha uma sala do Sindicato ou um local externo.* | O **Local** da linha está vazio, ou é **Local externo…** sem nome. Escolha a sala ou escreva o **Nome do local** |
@@ -392,7 +441,9 @@ você quer: se o curso não vai mais acontecer, mude a situação para **Rascunh
 | Não acho uma inscrição na lista | Confira se o filtro está em **Todas**. Em **Confirmadas** ou **A confirmar**, a lista mostra só uma parte das inscrições |
 | Confirmei uma inscrição e ela sumiu da lista | O filtro está em **A confirmar**, e ela já não está a confirmar. A inscrição continua no curso: escolha **Todas** ou **Confirmadas** para vê-la |
 | *Nenhuma inscrição confirmada para a lista de presença.* | A **Lista de presença** só leva as inscrições confirmadas. Confirme as inscrições e gere de novo |
-| *O documento não foi gerado: não deu para registrar na auditoria. Confira a internet e tente de novo.* | A **Lista de presença** ou a ficha não sai sem ficar na Auditoria, e o registro falhou. Confira a internet e clique de novo |
+| *Nenhuma inscrição confirmada para o termo de uso de imagem.* | O **Termo de uso de imagem** só leva as inscrições confirmadas. Confirme as inscrições e gere de novo |
+| *Erro ao gerar o termo de uso de imagem.* | O PDF do termo não foi montado. Confira a internet e clique de novo. Se continuar, recarregue a página (**F5**) |
+| *O documento não foi gerado: não deu para registrar na auditoria. Confira a internet e tente de novo.* | A **Lista de presença**, o **Termo de uso de imagem** ou a ficha não sai sem ficar na Auditoria, e o registro falhou. Confira a internet e clique de novo |
 | *Muitos documentos seguidos. Aguarde um minuto e tente de novo.* | Passou de 30 documentos num minuto, somando todo mundo que usa a mesma internet. Espere um minuto e clique de novo |
-| *Você não tem permissão para gerar este documento.* | A sua regra não deixa gerar esse documento. Na ficha de inscrição, aparece também quando a permissão de ver usuários saiu da sua regra com a tela aberta. Fale com quem cuida das regras |
+| *Você não tem permissão para gerar este documento.* | A sua regra não deixa gerar esse documento. A **Lista de presença** e o **Termo de uso de imagem** pedem a permissão de ver cursos; a ficha de inscrição pede também a de ver usuários. A mensagem aparece também quando a permissão saiu da sua regra com a tela aberta. Fale com quem cuida das regras |
 | **Baixar ficha de inscrição** e **Exportar todas** desligados, com a dica *Pede a permissão Visualizar usuários* | A ficha leva os dados do cadastro da pessoa, e a sua regra não deixa ver usuários. Fale com quem cuida das regras: elas marcam **Visualizar** em Usuários |

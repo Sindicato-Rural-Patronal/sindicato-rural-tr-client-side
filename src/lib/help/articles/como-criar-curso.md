@@ -5,7 +5,7 @@ grupo: como-fazer
 ordem: 1
 permissao: READ_COURSE
 veja: cursos, salas-e-agenda, fotos-e-imagens
-busca: criar curso novo cadastrar abrir turma passo a passo programacao horario horarios dia dias comeca em adicionar horario adicionar dia copiar o dia anterior copiar o ultimo dia remover dia intervalo almoco pular dia sabado domingo sala local externo sitio fazenda escola propriedade nome do local locais ja usados descricao como chegar endereco mapa telefone contato autorizacao dono vagas capacidade sala principal obrigatorio carga horaria soma dos horarios usar a soma corrigida a mao 24:00 alterar curso antigo duplicar
+busca: criar curso novo cadastrar abrir turma passo a passo programacao horario horarios dia dias comeca em adicionar horario adicionar dia copiar o dia anterior copiar o ultimo dia remover dia intervalo almoco pular dia sabado domingo sala local externo sitio fazenda escola propriedade nome do local locais ja usados descricao como chegar endereco mapa telefone contato autorizacao dono vagas capacidade sala principal obrigatorio carga horaria soma dos horarios usar a soma corrigida a mao 24:00 alterar curso antigo duplicar sala ocupada conflito ver o horario ver o primeiro horario
 ---
 
 ## Antes de começar
@@ -221,6 +221,8 @@ Ao abrir um curso antigo em **Editar**:
 ## Se algo der errado
 
 Ao clicar em **Criar curso** ou **Salvar**, o que falta aparece em vermelho na
-linha do horário e no aviso embaixo do formulário. As mensagens e o que fazer
+linha do horário e no aviso embaixo do formulário. Se a sala já está ocupada,
+o aviso traz o botão **Ver o horário** (ou **Ver o primeiro horário**, com mais
+de uma linha marcada), que rola a tela até a linha. As mensagens e o que fazer
 com cada uma estão em [Cursos e inscrições](?topico=cursos), na seção *Se algo
 der errado*.
