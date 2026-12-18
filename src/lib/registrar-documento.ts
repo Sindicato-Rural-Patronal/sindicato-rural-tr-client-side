@@ -1,8 +1,8 @@
 import { ApiError, apiFetch } from '@/lib/api'
 
 // Documentos que o painel monta sozinho, em PDF, no navegador (decisão 006,
-// item 7.5; rota da SR-104, tela da SR-106): lista de presença, fichas de
-// inscrição, Agenda, os PDFs do Financeiro e os da Unimed. O dado chegou por
+// item 7.5; rota da SR-104, tela da SR-106): lista de presença, termo de uso de
+// imagem, fichas de inscrição, Agenda, os PDFs do Financeiro e os da Unimed. O dado chegou por
 // outras rotas e o documento não passa pela API; para ficar na auditoria, o
 // painel avisa ANTES de gerar: `POST /admin/export/documents/<tipo>` grava a
 // linha "Gerou o documento …" (área Exportação).
@@ -18,6 +18,8 @@ import { ApiError, apiFetch } from '@/lib/api'
 /** O tipo do documento (`:kind` da rota). É contrato com a API: não se renomeia. */
 export type DocumentoDoNavegador =
   | 'lista-presenca'
+  /** Termo de autorização de uso de imagem e voz do curso (SR-174; tipo da API na SR-173). */
+  | 'termo-uso-imagem'
   | 'ficha-inscricao'
   | 'agenda'
   /** "Baixar PDF" do Financeiro (Relatório do Financeiro). */

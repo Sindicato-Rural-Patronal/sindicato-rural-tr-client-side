@@ -26,6 +26,19 @@ vi.mock('@/lib/lista-presenca-pdf', () => ({
 }))
 const downloadFichaPdf = vi.fn()
 vi.mock('@/lib/ficha-inscricao-pdf', () => ({ downloadFichaPdf: (...args: unknown[]) => downloadFichaPdf(...args) }))
+const downloadTermoUsoImagemPdf = vi.fn()
+vi.mock('@/lib/termo-uso-imagem-pdf', () => ({
+  downloadTermoUsoImagemPdf: (...args: unknown[]) => downloadTermoUsoImagemPdf(...args),
+}))
+// Os dados do Sindicato (Configurações) que vão no cabeçalho do termo de uso de imagem.
+const ORG = {
+  phone: '(44) 3000-0000', email: '', street: 'Rua das Palmeiras, 100', district: 'Centro',
+  city: 'Terra Roxa', state: 'PR', zip: '85990-000', hours: [], mapQuery: '',
+}
+vi.mock('@/hooks/useSiteSettings', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/hooks/useSiteSettings')>()),
+  useOrgInfo: () => ORG,
+}))
 // O montador de relatórios (menu Planilha) usa o tamanho da tela e o "?" da Ajuda.
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }))
 vi.mock('@tanstack/react-router', () => ({
@@ -268,8 +281,11 @@ async function itemDaFicha(usuario: ReturnType<typeof userEvent.setup>, nome = '
 
 describe('documentos do curso na auditoria antes de gerar (SR-106)', () => {
   /** A simulação de sempre, mais a ficha da pessoa e o registro do documento (`documento` = a resposta dele). */
-  function comDocumentos(documento: () => Promise<unknown> = () => Promise.resolve({ status: 204 })) {
-    simular(ORDEM_DE_CHEGADA)
+  function comDocumentos(
+    documento: () => Promise<unknown> = () => Promise.resolve({ status: 204 }),
+    regs: Registration[] = ORDEM_DE_CHEGADA,
+  ) {
+    simular(regs)
     const base = apiFetch.getMockImplementation()!
     apiFetch.mockImplementation((path: string, init?: RequestInit) => {
       if (path.startsWith('/admin/export/documents/')) return documento()
@@ -307,6 +323,50 @@ describe('documentos do curso na auditoria antes de gerar (SR-106)', () => {
     await userEvent.click(screen.getByRole('button', { name: /Lista de presença/ }))
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Muitos documentos seguidos. Aguarde um minuto e tente de novo.'))
     expect(downloadListaPresencaPdf).not.toHaveBeenCalled()
+  })
+
+  it('termo de uso de imagem (SR-174): uma linha com o curso e as confirmadas, antes do PDF', async () => {
+    const ordem: string[] = []
+    comDocumentos(() => { ordem.push('auditoria'); return Promise.resolve({ status: 204 }) }, [
+      ORDEM_DE_CHEGADA[0],
+      { ...ORDEM_DE_CHEGADA[1], confirmed: false },
+      ORDEM_DE_CHEGADA[2],
+    ])
+    downloadTermoUsoImagemPdf.mockImplementation(() => { ordem.push('pdf'); return Promise.resolve() })
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Termo de uso de imagem' }))
+    await waitFor(() => expect(downloadTermoUsoImagemPdf).toHaveBeenCalled())
+    expect(ordem).toEqual(['auditoria', 'pdf'])
+    // Só as confirmadas, como na lista de presença (a ordem alfabética é do PDF).
+    expect(registros('termo-uso-imagem')).toEqual([{ linhas: 2, alvo: 'Curso de Soja', ids: ['r1', 'r3'] }])
+    expect(registros('lista-presenca')).toEqual([])
+    const [curso, participantes, org] = downloadTermoUsoImagemPdf.mock.calls[0]
+    expect(curso).toMatchObject({ title: 'Curso de Soja', eventNumber: null, startDate: '2026-12-01' })
+    expect(participantes).toEqual([
+      { name: 'Zilda Alves', cpf: '52998224725' },
+      { name: 'Ana Souza', cpf: '52998224725' },
+    ])
+    expect(org).toBe(ORG)
+  })
+
+  it('termo sem nenhuma inscrição confirmada: avisa e não registra nem gera', async () => {
+    comDocumentos(undefined, ORDEM_DE_CHEGADA.map(r => ({ ...r, confirmed: false })))
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Termo de uso de imagem' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Nenhuma inscrição confirmada para o termo de uso de imagem.'))
+    expect(registros('termo-uso-imagem')).toEqual([])
+    expect(downloadTermoUsoImagemPdf).not.toHaveBeenCalled()
+  })
+
+  it('se o registro do termo falhar, o termo não sai e a mensagem aparece', async () => {
+    comDocumentos(() => Promise.reject(new ApiError(403, 'Forbidden')))
+    abrir()
+    await screen.findByText('Zilda Alves')
+    await userEvent.click(screen.getByRole('button', { name: 'Termo de uso de imagem' }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Você não tem permissão para gerar este documento.'))
+    expect(downloadTermoUsoImagemPdf).not.toHaveBeenCalled()
   })
 
   it('"Exportar todas": uma chamada só, com todas as inscrições', async () => {

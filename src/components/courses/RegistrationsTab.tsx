@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { FaWhatsapp } from 'react-icons/fa'
 import { useTranslation } from 'react-i18next'
 import { usePermissions } from '@/hooks/usePermissions'
+import { useOrgInfo } from '@/hooks/useSiteSettings'
 import { useAdminCourse, adminCourseQuery, fetchAllCourseRegistrations, useAllCourseRegistrations, useAdminRegisterPerson, useConfirmAllRegistrations, useSetRegistrationAttendance, useMarkUnmarkedAttendance } from '@/hooks/useCourse'
 import { useCourseRegistrations, useCancelRegistration, useConfirmRegistration, useStartCourse, useUploadRegistrationFicha, useDeleteRegistrationFicha, openRegistrationFicha } from '@/hooks/useAdmin'
 import type { UserDataDetail, Registration } from '@/hooks/useAdmin'
@@ -23,7 +24,7 @@ import { ExportMenu } from '@/components/export/ExportMenu'
 import { PermissionButton } from '@/components/PermissionButton'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import type { SegmentedOption } from '@/components/SegmentedControl'
-import { CheckCheck, CircleCheckBig, Circle, CircleOff, ClipboardList, Eye, FileDown, FileSignature, Loader2, Mail, Paperclip, Phone, PlayCircle, UserCheck, UserPlus, UserRoundCheck, UserRoundX, UserX, X } from 'lucide-react'
+import { Camera, CheckCheck, CircleCheckBig, Circle, CircleOff, ClipboardList, Eye, FileDown, FileSignature, Loader2, Mail, Paperclip, Phone, PlayCircle, UserCheck, UserPlus, UserRoundCheck, UserRoundX, UserX, X } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
@@ -234,6 +235,9 @@ export function RegistrationsTab({
   const markAllPresent = useMarkUnmarkedAttendance(courseId)
   const [markAllOpen, setMarkAllOpen] = useState(false)
   const [exportingLista, setExportingLista] = useState(false)
+  const [exportingTermo, setExportingTermo] = useState(false)
+  // Dados do Sindicato (Configurações) para o cabeçalho do termo de uso de imagem.
+  const org = useOrgInfo()
   const { data: courseDetail } = useAdminCourse(courseId)
   const queryClient = useQueryClient()
   const { can, isLoading: carregandoPermissoes, isError: semAsPermissoes } = usePermissions()
@@ -368,6 +372,46 @@ export function RegistrationsTab({
       toast.error(erroDoDocumento(e, 'Erro ao gerar a lista de presença.'))
     } finally {
       setExportingLista(false)
+    }
+  }
+
+  // Termo de autorização de uso de imagem e voz (SR-174), um por curso: as mesmas
+  // inscrições da lista de presença (confirmadas, em ordem alfabética), com o espaço
+  // para cada pessoa assinar.
+  async function downloadTermoUsoImagem() {
+    setExportingTermo(true)
+    try {
+      const { downloadTermoUsoImagemPdf } = await import('@/lib/termo-uso-imagem-pdf')
+      const regs = await fetchAllCourseRegistrations(courseId)
+      const confirmed = regs.filter(r => r.confirmed)
+      if (confirmed.length === 0) {
+        toast.error('Nenhuma inscrição confirmada para o termo de uso de imagem.')
+        return
+      }
+      const detail: Course = courseDetail ?? await queryClient.fetchQuery<Course>(adminCourseQuery(courseId))
+      // Na auditoria antes de gerar; se não registrar, o termo não sai.
+      await registrarDocumento('termo-uso-imagem', {
+        linhas: confirmed.length,
+        alvo: courseTitle,
+        ids: confirmed.map(r => r.id),
+      })
+      await downloadTermoUsoImagemPdf(
+        {
+          title: courseTitle,
+          eventNumber,
+          startDate: detail.startDate,
+          endDate: detail.endDate,
+          location: detail.location,
+          // BY_DAY (decisão 008): as datas e os locais saem da programação.
+          ...(isByDay(detail) ? { sessions: detail.schedule } : {}),
+        },
+        confirmed.map(r => ({ name: r.userData.name, cpf: r.userData.cpf })),
+        org,
+      )
+    } catch (e) {
+      toast.error(erroDoDocumento(e, 'Erro ao gerar o termo de uso de imagem.'))
+    } finally {
+      setExportingTermo(false)
     }
   }
 
@@ -626,6 +670,10 @@ export function RegistrationsTab({
             <Button size="sm" variant="outline" disabled={exportingLista} onClick={downloadListaPresenca} title="Lista de presença para imprimir (inscrições confirmadas)">
               {exportingLista ? <Loader2 className="animate-spin" /> : <ClipboardList />}
               Lista de presença
+            </Button>
+            <Button size="sm" variant="outline" disabled={exportingTermo} onClick={downloadTermoUsoImagem} title="Termo de autorização de uso de imagem e voz para imprimir e assinar (inscrições confirmadas)">
+              {exportingTermo ? <Loader2 className="animate-spin" /> : <Camera />}
+              Termo de uso de imagem
             </Button>
           </div>
         )}
