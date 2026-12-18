@@ -4,7 +4,7 @@ resumo: O que cada palavra do sistema quer dizer, em português claro.
 grupo: primeiros-passos
 ordem: 7
 veja: primeiros-passos, problemas-comuns
-busca: glossario dicionario termo palavra significado o que e duvida vocabulario cin rg identidade documento associado selo armazenados proximos fechamento mes fechado reabrir tema cinza verde numero n anterior recibo nota de empenho lancamento sequencia programacao horario inicio termino local externo sitio fazenda escola como chegar vagas capacidade sala principal
+busca: glossario dicionario termo palavra significado o que e duvida vocabulario cin rg identidade documento associado selo armazenados proximos fechamento mes fechado reabrir tema cinza verde numero n anterior recibo nota de empenho lancamento sequencia programacao horario inicio termino local externo sitio fazenda escola como chegar vagas capacidade sala principal apelido cracha crachas etiqueta etiquetas primeiro nome observacao da inscricao recado da equipe verso da ficha senar
 ---
 
 Palavras que aparecem no painel e nem sempre querem dizer o que parecem.
@@ -16,6 +16,11 @@ associação** em dia (em branco, ou de hoje em diante). É o que faz aparecer o
 selo *Associado*: na ficha, na lista de pessoas, na busca de pessoa dos
 formulários, na Nota de Empenho e nas inscrições de curso. Quem está *Inativo*
 ou com a validade vencida não ganha o selo.
+
+**Apelido** — o nome pelo qual a pessoa é conhecida. Fica na ficha dela, no
+campo **Apelido** do cartão **Identificação**. É o nome grande dos **Crachás** e
+das **Etiquetas** do curso; sem apelido, sai o primeiro nome. Veja
+[Cursos e inscrições](?topico=cursos).
 
 **Tipo de membro** — Aluno, Produtor rural ou Trabalhador rural
 assalariado/autônomo. Lista fechada; o sistema recusa qualquer outro valor.
@@ -80,7 +85,16 @@ No curso sem nenhuma sala do Sindicato, o campo é obrigatório. O sistema não
 deixa o curso com menos vagas do que inscritos.
 
 **Inscrição confirmada** — a que conta como vaga garantida. Inscrição não
-confirmada não impede o curso de começar.
+confirmada não impede o curso de começar. A lista de presença, o termo de uso de
+imagem, os crachás e as etiquetas levam só as confirmadas.
+
+**Observação da inscrição** — recado da equipe sobre uma inscrição, como *chega
+às 9h*. Aparece só no painel, na linha da pessoa: não sai no site, nas
+planilhas nem nos PDFs.
+
+**Verso da ficha** — a folha que vai atrás da ficha de inscrição do SENAR, com a
+tabela de presença por dia (*DATA*, *MANHÃ*, *TARDE* e *NOITE*) e a assinatura
+do instrutor. O painel a monta já com os dias do curso.
 
 **Prazo de inscrição** — vale até o fim do dia escolhido, ou até a hora, se você
 informar uma.

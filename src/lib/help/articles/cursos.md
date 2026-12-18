@@ -1,11 +1,11 @@
 ---
 titulo: Cursos e inscrições
-resumo: Criar um curso, a programação no site, acompanhar inscrições, marcar presença e encerrar.
+resumo: Criar um curso, a programação no site, acompanhar inscrições, os documentos para imprimir, marcar presença e encerrar.
 grupo: dia-a-dia
 ordem: 1
 permissao: READ_COURSE
 veja: como-criar-curso, como-inscrever-alguem, salas-e-agenda, usuarios, exportar-planilhas, montar-relatorio, fotos-e-imagens
-busca: curso aula turma inscricao inscritos aluno presenca lista certificado faep vagas cpf telefone 4 ultimos digitos site nao deixa inscrever apagar campo vazio proximos armazenados aba arquivo sumiu ordem de chegada inscrito em data hora concluido exportar planilha montar relatorio calendario ano inscricoes de todos os cursos excel xlsx ficha de inscricao baixar ficha exportar todas auditoria gerou o documento documento nao foi gerado muitos documentos seguidos visualizar usuarios permissao botao desligado relatorio em pdf numero do evento filtro todas confirmadas a confirmar nao acho inscricao sumiu da lista programacao horario por dia como chegar varios locais local externo sitio mudar horario curso em andamento avisar inscritos whatsapp sala ocupada conflito vagas abaixo dos inscritos local sem nome horario incompleto se sobrepoem escolha a data do primeiro dia programacao do curso recarregue a pagina ver o horario ver o primeiro horario termo de uso de imagem autorizacao imagem voz foto video divulgacao assinar assinatura responsavel legal menor de 18 anos nenhuma inscricao confirmada para o termo
+busca: curso aula turma inscricao inscritos aluno presenca lista certificado faep vagas cpf telefone 4 ultimos digitos site nao deixa inscrever apagar campo vazio proximos armazenados aba arquivo sumiu ordem de chegada inscrito em data hora concluido exportar planilha montar relatorio calendario ano inscricoes de todos os cursos excel xlsx ficha de inscricao baixar ficha exportar todas auditoria gerou o documento documento nao foi gerado muitos documentos seguidos visualizar usuarios permissao botao desligado relatorio em pdf numero do evento filtro todas confirmadas a confirmar nao acho inscricao sumiu da lista programacao horario por dia como chegar varios locais local externo sitio mudar horario curso em andamento avisar inscritos whatsapp sala ocupada conflito vagas abaixo dos inscritos local sem nome horario incompleto se sobrepoem escolha a data do primeiro dia programacao do curso recarregue a pagina ver o horario ver o primeiro horario termo de uso de imagem autorizacao imagem voz foto video divulgacao assinar assinatura responsavel legal menor de 18 anos nenhuma inscricao confirmada para o termo documentos para imprimir cracha crachas a6 recortar linha de corte etiqueta etiquetas adesiva adesivas 22 por folha tamanho real 100 ajustar a pagina apelido primeiro nome verso da ficha verso ficha do senar senar manha tarde noite aprovado nao aprovado desistente assinatura do instrutor assinaturas identicas cartaz mural divulgacao cursos gratuitos capa webp objetivo pre-inscricao endereco do site dados do sindicato observacao observacoes anotacao nota da equipe adicionar observacao editar observacao salvar observacao apagar observacao 500 letras rampa chega as 9h so a equipe ve nenhuma inscricao confirmada para os crachas nenhuma inscricao confirmada para as etiquetas erro ao gerar os crachas erro ao gerar as etiquetas erro ao gerar o verso da ficha erro ao gerar o cartaz erro ao salvar a observacao inscricao nao encontrada
 ---
 
 Tudo de curso acontece em **Gestão › Cursos**. A lista mostra cada curso num
@@ -202,9 +202,9 @@ mostra o dia e a hora da inscrição, no horário de Brasília:
 > Inscrito em 12/10/2026 14:35
 
 Assim dá para ver quem chegou antes, inclusive entre duas pessoas que se
-inscreveram no mesmo dia. (A **Lista de presença** e o **Termo de uso de
-imagem**, que vão para o papel, saem em ordem alfabética, de propósito, para
-facilitar a assinatura.)
+inscreveram no mesmo dia. (A **Lista de presença**, o **Termo de uso de
+imagem**, os **Crachás** e as **Etiquetas**, que vão para o papel, saem em
+ordem alfabética, de propósito, para facilitar a assinatura e a entrega.)
 
 Cada linha também tem selos que ajudam na hora de cobrar (ou não cobrar):
 
@@ -233,15 +233,17 @@ Com **A confirmar** escolhido, a inscrição que você confirma sai da lista. As
 você vai confirmando uma por uma até não sobrar nenhuma.
 
 O filtro muda só o que aparece na tela. **Confirmar todas**, **Todos
-presentes**, a **Lista de presença**, o **Termo de uso de imagem**, a
-**Planilha** e o **Exportar todas** continuam valendo para todas as inscrições
-do curso, seja qual for a opção.
+presentes**, a **Lista de presença**, o **Termo de uso de imagem**, os
+**Crachás**, as **Etiquetas**, a **Planilha** e o **Exportar todas** continuam
+valendo para o curso inteiro, seja qual for a opção.
 
 ### Os botões de cada inscrição
 
 Embaixo dos dados de cada pessoa ficam os ícones **Conversar no WhatsApp** e
-**Ligar** (só quando ela tem telefone). O resto fica no menu **Mais**, o **⋯**
-na ponta da linha, com os nomes escritos:
+**Ligar** (só quando ela tem telefone). Quem pode editar cursos vê também o
+ícone **Adicionar observação** (veja *A observação da inscrição*, logo abaixo).
+O resto fica no menu **Mais**, o **⋯** na ponta da linha, com os nomes
+escritos:
 
 - **Baixar ficha de inscrição**;
 - **Baixar termo de autorização do responsável (menor de idade)**, só para
@@ -251,11 +253,47 @@ na ponta da linha, com os nomes escritos:
 - **Desmarcar confirmação**, nas confirmadas;
 - por último, em vermelho: **Remover ficha anexada** e **Cancelar inscrição**.
 
-Quando a pessoa não tem telefone, os dois primeiros itens do menu sobem para a
-vista, como ícones.
+Quando a pessoa não tem telefone, os primeiros itens do menu sobem para a
+vista, como ícones. Pare o mouse em cima de um ícone para ver o nome dele.
 
 No topo da aba ficam **Confirmar todas**, **Confirmar início** e, por último,
 o botão verde **Inscrever pessoa**.
+
+### A observação da inscrição
+
+A observação é um recado da equipe sobre aquela inscrição, como *chega às 9h*
+ou *precisa de rampa de acesso*. Ela aparece na linha da pessoa,
+embaixo de *Inscrito em*, num fundo cinza, do jeito que foi digitada.
+
+**Só a equipe vê.** A observação não sai no site, nas planilhas nem nos PDFs
+(fichas, lista de presença, crachás e os outros).
+
+**Antes de começar**
+
+- Você precisa poder editar cursos (**Editar** em Cursos, na sua regra). Sem
+  isso, você lê a observação, mas o ícone para escrever não aparece.
+
+**Passo a passo**
+
+1. Em **Gestão › Cursos**, abra o curso e vá na aba **Inscrições**.
+2. Na linha da pessoa, clique no ícone **Adicionar observação**. Se ela já tem
+   observação, o ícone se chama **Editar observação**.
+3. O campo **Observação** abre na própria linha. Escreva o recado, com até 500
+   letras. O contador embaixo do campo mostra quantas você já usou, como
+   *42/500*.
+4. Clique em **Salvar observação**, ou aperte **Ctrl+Enter**. Aparece
+   *Observação salva.*
+
+Para desistir, clique em **Cancelar** ou aperte **Esc**. Só o campo fecha: a
+janela do curso continua aberta.
+
+**Para apagar**, clique em **Editar observação**, apague todo o texto e clique
+em **Salvar observação**. Aparece *Observação apagada.*
+
+**Na Auditoria**, pôr, mudar e apagar aparecem como *Editou a observação da
+inscrição de "JOAO DA SILVA"*. Abra a linha: em **O que mudou**, o campo
+**Observação** mostra o texto de antes e o de depois. Veja
+[Auditoria](?topico=auditoria).
 
 ### Como a pessoa se inscreve pelo site
 
@@ -312,6 +350,8 @@ No menu **Mais** de cada inscrição:
 No topo da lista:
 
 - **Exportar todas** — as fichas de todos os inscritos, num PDF só.
+- **Verso da ficha**, ao lado de **Exportar todas** — a folha para imprimir
+  atrás das fichas do SENAR, com os dias do curso.
 - **Planilha** — a lista toda em planilha (CSV ou Excel) ou PDF, com os selos,
   a presença e os dados de contato. No fim do menu, **Montar relatório…** deixa
   escolher as colunas: só nome e CPF, nome e e-mail, ou uma lista de presença só
@@ -320,6 +360,11 @@ No topo da lista:
 - **Termo de uso de imagem**, ao lado da **Lista de presença** — o PDF do termo
   para imprimir e colher as assinaturas, também só com as confirmadas (veja
   *O termo de uso de imagem*, mais abaixo).
+- **Crachás** e **Etiquetas**, por último — um crachá ou uma etiqueta para cada
+  inscrição confirmada, com o apelido da pessoa.
+
+O verso da ficha, os crachás, as etiquetas e o cartaz do curso estão explicados
+em [Documentos para imprimir](#documentos-para-imprimir).
 
 **No curso que mostra a Programação dia a dia no site** (veja
 [A programação no site](#a-programacao-no-site)), os dois documentos
@@ -340,12 +385,14 @@ Visualizar usuários*. Para liberar, quem cuida das regras marca **Visualizar**
 em Usuários na sua regra.
 
 **Os documentos ficam na [Auditoria](?topico=auditoria).** A **Lista de
-presença**, o **Termo de uso de imagem** e as fichas de inscrição (uma ou
-todas) são registrados antes de o PDF ser gerado, com o nome do curso: *Gerou o
-documento "Lista de presença: HORTA · 12 registros · com CPF"*. A planilha
-também fica. Se o registro falhar, o PDF não sai e aparece uma mensagem; o que
-fazer está em [Se algo der errado](#se-algo-der-errado). O **Copiar telefones**
-e o **Copiar e-mails** não ficam registrados.
+presença**, o **Termo de uso de imagem**, os **Crachás**, as **Etiquetas** e as
+fichas de inscrição (uma ou todas) são registrados antes de o PDF ser gerado,
+com o nome do curso: *Gerou o documento "Lista de presença: HORTA · 12
+registros · com CPF"*. A planilha também fica. Se o registro falhar, o PDF não
+sai e aparece uma mensagem; o que fazer está em
+[Se algo der errado](#se-algo-der-errado). O **Verso da ficha** e o **Cartaz**
+não levam dado de ninguém e não ficam registrados. O **Copiar telefones** e o
+**Copiar e-mails** também não ficam.
 
 ### O termo de uso de imagem
 
@@ -390,6 +437,167 @@ pessoas da tabela.
 Gerar o termo pede a permissão de ver cursos (**Visualizar** em Cursos). Ao
 contrário da ficha de inscrição, ele não pede a de ver usuários. Se algo der
 errado, as mensagens estão em [Se algo der errado](#se-algo-der-errado).
+
+## Documentos para imprimir
+
+Além das fichas, da lista de presença e do termo, o painel monta mais quatro
+documentos para o curso:
+
+| Documento | Onde fica o botão | O que leva |
+|---|---|---|
+| **Crachás** | Aba **Inscrições**, depois de **Termo de uso de imagem** | Um crachá para cada inscrição confirmada |
+| **Etiquetas** | Aba **Inscrições**, depois de **Crachás** | Uma etiqueta para cada inscrição confirmada |
+| **Verso da ficha** | Aba **Inscrições**, ao lado de **Exportar todas** | Uma folha só, a mesma para todos os inscritos |
+| **Cartaz** | Rodapé da janela do curso, depois de **Exportar curso** | Só os dados do curso, sem nenhum inscrito |
+
+Os quatro pedem só a permissão de ver cursos (**Visualizar** em Cursos). Os
+botões da aba **Inscrições** aparecem quando o curso já tem inscrição.
+
+### Crachás
+
+Um crachá para cada participante usar no peito durante o curso.
+
+**Antes de começar**
+
+- Confirme as inscrições. Os crachás levam só as **confirmadas**.
+- Confira o apelido de quem vai participar: é o nome grande do crachá. Ele fica
+  na ficha da pessoa, em **Gestão › Usuários**, no campo **Apelido** do cartão
+  **Identificação**. Sem apelido, sai o primeiro nome.
+
+**Passo a passo**
+
+1. Em **Gestão › Cursos**, abra o curso e vá na aba **Inscrições**.
+2. Clique em **Crachás**, depois de **Termo de uso de imagem**. O PDF é
+   baixado.
+3. Imprima em folha A4 e recorte nas linhas tracejadas.
+
+**O que sai no PDF**
+
+- Quatro crachás por folha A4, cada um do tamanho de um A6 (10,5 × 14,8 cm),
+  com linhas tracejadas de corte entre eles.
+- No alto de cada crachá, a faixa verde com o emblema e *SINDICATO RURAL DE
+  TERRA ROXA*.
+- Embaixo, em letra maiúscula: o **apelido**, bem grande, o **nome completo** e
+  o **nome do curso**. Apelido comprido sai com a letra menor, para caber numa
+  linha.
+- As pessoas saem em ordem alfabética.
+- **Sem CPF e sem telefone**, porque o crachá fica à mostra.
+
+**Na Auditoria**, os crachás aparecem como *Gerou o documento "Crachás: HORTA ·
+12 registros"*. A frase não diz "com CPF", porque o crachá não leva CPF.
+
+### Etiquetas
+
+Etiquetas adesivas com o nome de cada participante, para colar no material, na
+pasta ou na mesa.
+
+**Antes de começar**
+
+- Confirme as inscrições. As etiquetas levam só as **confirmadas**.
+- O nome grande é o apelido, como nos crachás. Sem apelido, sai o primeiro
+  nome.
+- Tenha à mão a folha de etiquetas A4 com 22 etiquetas (2 colunas e 11 linhas).
+
+**Passo a passo**
+
+1. Em **Gestão › Cursos**, abra o curso e vá na aba **Inscrições**.
+2. Clique em **Etiquetas**, depois de **Crachás**. O PDF é baixado.
+3. Na janela de imprimir, escolha o tamanho real (100%), e não "ajustar à
+   página" ou "ajustar à área de impressão". Ajustando, a impressora encolhe a
+   folha e os nomes saem fora das etiquetas.
+4. Na primeira vez, imprima numa folha comum e ponha contra a luz, por cima de
+   uma folha de etiquetas. Se cada nome cair dentro de uma etiqueta, imprima na
+   folha de etiquetas.
+
+**O que sai no PDF**
+
+- 22 etiquetas por folha A4. Turma com mais de 22 pessoas sai em mais de uma
+  folha.
+- Em cada etiqueta, no meio: o **apelido** em letra grande e maiúscula e, embaixo,
+  o **nome do curso**, pequeno.
+- As pessoas saem em ordem alfabética. Sem CPF e sem telefone.
+
+**Na Auditoria**, as etiquetas aparecem como *Gerou o documento "Etiquetas:
+HORTA · 12 registros"*.
+
+### Verso da ficha
+
+A ficha de inscrição do SENAR tem um verso: a tabela em que o participante
+assina a presença de cada dia. O botão **Verso da ficha** monta esse verso já
+com os dias do curso.
+
+**Antes de começar**
+
+- Confira a programação do curso: as datas da folha saem dela.
+
+**Passo a passo**
+
+1. Em **Gestão › Cursos**, abra o curso e vá na aba **Inscrições**.
+2. Clique em **Verso da ficha**, ao lado de **Exportar todas**. O PDF é
+   baixado.
+3. Imprima uma cópia no verso de cada ficha de inscrição. A folha é deitada.
+
+**O que sai no PDF**
+
+- No alto: o emblema, *FICHA DE INSCRIÇÃO*, o curso e o *Nº DO EVENTO*. Curso
+  sem número sai com uma linha para escrever.
+- O aviso *As assinaturas devem ser idênticas em ambas as páginas da Ficha de
+  Inscrição*.
+- A tabela *DATA*, *MANHÃ*, *TARDE* e *NOITE*, com 20 linhas. A coluna *DATA*
+  já vem com os dias do curso, os que têm horário na programação. As linhas que
+  sobram ficam em branco, para escrever a data à mão.
+- No fim: *APROVADO*, *NÃO APROVADO* e *DESISTENTE*, cada um com um
+  quadradinho para marcar, e *ASSINATURA DO INSTRUTOR*.
+- Curso com mais de 20 dias sai em mais de uma folha. As folhas antes da última
+  terminam com *Continua na próxima folha.*
+
+A folha é a mesma para todos e não leva o nome de ninguém. Por isso ela não
+fica na Auditoria e não pede a permissão de ver usuários.
+
+### Cartaz
+
+Um cartaz A4 em pé com a divulgação do curso, para o mural do Sindicato ou para
+mandar no WhatsApp.
+
+**Antes de começar**
+
+- Confira o cadastro do curso. O cartaz usa a capa, o nome, os instrutores, a
+  descrição, a programação, o local, o prazo e o valor.
+- Confira o endereço e o telefone do Sindicato, que vão no pé do cartaz. Eles
+  vêm de **Configurações › Dados do sindicato**.
+
+**Passo a passo**
+
+1. Em **Gestão › Cursos**, clique no cartão do curso para abrir a janela dele.
+2. No rodapé da janela, clique em **Cartaz**, depois de **Exportar curso**. O
+   PDF é baixado.
+3. Imprima, ou mande o PDF no WhatsApp.
+
+**O que sai no PDF**, de cima para baixo:
+
+- A faixa verde com o emblema, *PROGRAMAÇÃO* e *CURSOS GRATUITOS*. Quando o
+  curso tem valor, a faixa diz só *CURSOS*.
+- A capa do curso, inteira.
+- O nome do curso, em verde, e *INSTRUTOR:* (ou *INSTRUTORES:*) com os nomes.
+- *OBJETIVO*, com a descrição do curso. Descrição muito longa é cortada no fim
+  de uma palavra, com "…".
+- As datas: *INÍCIO DO CURSO*, *TÉRMINO DO CURSO* e *HORÁRIO*, como *08:00 às
+  17:00*. No curso com a programação dia a dia, *DIAS E HORÁRIOS*, com uma
+  linha por dia (*seg, 05/10 · 08:00–12:00 e 13:00–17:00*). Com mais de 6
+  dias, saem os primeiros e a linha *e mais 3 dias: a programação completa está
+  no site.*
+- *LOCAL:*, *INSCRIÇÕES ATÉ:* e *VALOR:*.
+- No pé: *FAÇA SUA PRÉ-INSCRIÇÃO ON-LINE*, com o endereço do site, e o nome, o
+  endereço e o telefone do Sindicato.
+
+**O que estiver vazio não aparece.** Curso gratuito sai sem *VALOR:*, curso sem
+prazo sai sem *INSCRIÇÕES ATÉ:*, e assim por diante. O cartaz cabe sempre numa
+folha só.
+
+**O endereço do site** é o do painel que você está usando, com */cursos* no
+fim. Gere o cartaz pelo endereço oficial do painel.
+
+O cartaz não leva dado de inscrito e não fica na Auditoria.
 
 ## Começar o curso
 
@@ -443,7 +651,18 @@ você quer: se o curso não vai mais acontecer, mude a situação para **Rascunh
 | *Nenhuma inscrição confirmada para a lista de presença.* | A **Lista de presença** só leva as inscrições confirmadas. Confirme as inscrições e gere de novo |
 | *Nenhuma inscrição confirmada para o termo de uso de imagem.* | O **Termo de uso de imagem** só leva as inscrições confirmadas. Confirme as inscrições e gere de novo |
 | *Erro ao gerar o termo de uso de imagem.* | O PDF do termo não foi montado. Confira a internet e clique de novo. Se continuar, recarregue a página (**F5**) |
-| *O documento não foi gerado: não deu para registrar na auditoria. Confira a internet e tente de novo.* | A **Lista de presença**, o **Termo de uso de imagem** ou a ficha não sai sem ficar na Auditoria, e o registro falhou. Confira a internet e clique de novo |
+| *Nenhuma inscrição confirmada para os crachás.* ou *Nenhuma inscrição confirmada para as etiquetas.* | Os **Crachás** e as **Etiquetas** só levam as inscrições confirmadas. Confirme as inscrições e gere de novo |
+| *Erro ao gerar os crachás.*, *Erro ao gerar as etiquetas.*, *Erro ao gerar o verso da ficha.* ou *Erro ao gerar o cartaz.* | O PDF não foi montado. Confira a internet e clique de novo. Se continuar, recarregue a página (**F5**) |
+| O crachá ou a etiqueta saiu com o primeiro nome, e não com o apelido | A pessoa está sem apelido no cadastro. Abra a ficha dela em **Gestão › Usuários**, clique em **Editar**, preencha o **Apelido** no cartão **Identificação**, clique em **Salvar dados** e gere de novo |
+| As etiquetas saíram fora do lugar na folha | Imprima de novo no tamanho real (100%), sem ajustar à página. Se mesmo assim não baterem, a folha de etiquetas do Sindicato tem outra medida: avise quem cuida do sistema, com o código que vem na caixa das etiquetas |
+| O cartaz saiu sem a capa | A capa não carregou ou está num formato que o PDF não lê (o cartaz só usa capa em JPG ou PNG). Abra o curso em **Editar**, envie a capa de novo na aba **Imagens**, salve e gere o cartaz outra vez |
+| O cartaz saiu sem o endereço ou o telefone do Sindicato | Eles estão vazios em **Configurações › Dados do sindicato**. Preencha lá (ou peça a quem cuida das Configurações) e gere o cartaz de novo |
+| O cartaz saiu sem o prazo, o valor ou o instrutor | Isso está vazio no curso, e o cartaz não mostra o que está vazio. O prazo e o valor se preenchem em **Editar**; o instrutor, na aba **Instrutores** da janela do curso. Preencha e gere o cartaz de novo |
+| *O documento não foi gerado: não deu para registrar na auditoria. Confira a internet e tente de novo.* | A **Lista de presença**, o **Termo de uso de imagem**, os **Crachás**, as **Etiquetas** ou a ficha não sai sem ficar na Auditoria, e o registro falhou. Confira a internet e clique de novo |
 | *Muitos documentos seguidos. Aguarde um minuto e tente de novo.* | Passou de 30 documentos num minuto, somando todo mundo que usa a mesma internet. Espere um minuto e clique de novo |
-| *Você não tem permissão para gerar este documento.* | A sua regra não deixa gerar esse documento. A **Lista de presença** e o **Termo de uso de imagem** pedem a permissão de ver cursos; a ficha de inscrição pede também a de ver usuários. A mensagem aparece também quando a permissão saiu da sua regra com a tela aberta. Fale com quem cuida das regras |
+| *Você não tem permissão para gerar este documento.* | A sua regra não deixa gerar esse documento. A **Lista de presença**, o **Termo de uso de imagem**, os **Crachás** e as **Etiquetas** pedem a permissão de ver cursos; a ficha de inscrição pede também a de ver usuários. A mensagem aparece também quando a permissão saiu da sua regra com a tela aberta. Fale com quem cuida das regras |
 | **Baixar ficha de inscrição** e **Exportar todas** desligados, com a dica *Pede a permissão Visualizar usuários* | A ficha leva os dados do cadastro da pessoa, e a sua regra não deixa ver usuários. Fale com quem cuida das regras: elas marcam **Visualizar** em Usuários |
+| Não aparece o ícone **Adicionar observação** na linha da inscrição | A sua regra não deixa editar cursos. Você lê a observação, mas não escreve. Fale com quem cuida das regras: elas marcam **Editar** em Cursos |
+| *A observação pode ter até 500 letras.* | O texto passou do limite. Encurte e clique de novo em **Salvar observação** |
+| *Inscrição não encontrada.*, ao salvar a observação | A inscrição foi cancelada enquanto a sua tela estava aberta. Recarregue a página (**F5**) e confira a lista |
+| *Erro ao salvar a observação.* | A observação não foi gravada, mas o texto continua no campo. Confira a internet e clique de novo em **Salvar observação** |
