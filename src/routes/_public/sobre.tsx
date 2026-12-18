@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ArrowRight, Clock, ExternalLink, MapPin, Phone } from 'lucide-react'
 import { GalleryLightbox } from '@/components/GalleryLightbox'
+import { AboutBoard } from '@/components/board/AboutBoard'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LoadErrorRetry } from '@/components/LoadErrorRetry'
 import { PublicPageHeader } from '@/components/PublicPageHeader'
@@ -103,6 +104,9 @@ function AboutPage() {
           </aside>
         </div>
       </section>
+
+      {/* A diretoria atual (decisão 009), entre "Quem somos" e a galeria; some sem gestão publicada. */}
+      <AboutBoard />
 
       <AboutGallery />
     </main>

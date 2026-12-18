@@ -39,6 +39,12 @@ const ptBR = {
     fallback: 'O Sindicato Rural de Terra Roxa representa os produtores e trabalhadores rurais de Terra Roxa e região, com cursos, convênios e atendimento na sede.',
     visit: 'Visite a sede',
     contact: 'Fale conosco',
+    // Diretoria atual (decisão 009): a seção some sem gestão publicada em vigor.
+    board: {
+      title: 'Diretoria',
+      term: '{{name}} · mandato de {{start}} a {{end}}',
+      substitutes: 'Suplentes',
+    },
   },
   home: {
     coursesTitle: 'Nossos cursos',
@@ -186,7 +192,7 @@ const ptBR = {
     },
     settings: {
       title: 'Configurações',
-      subtitle: 'O que aparece no site público (dados do sindicato, redes sociais, galerias, parceiros e contatos) e as salas do sindicato',
+      subtitle: 'O que aparece no site público (dados do sindicato, redes sociais, galerias, parceiros, contatos e diretoria) e as salas do sindicato',
       hint: 'Cole a URL completa (com https://). Deixe em branco para ocultar do rodapé.',
       save: 'Salvar',
       saving: 'Salvando…',
