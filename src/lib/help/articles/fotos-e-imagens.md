@@ -3,7 +3,7 @@ titulo: Fotos e imagens
 resumo: Onde cada imagem aparece no site e como escolher uma que fique boa.
 grupo: site
 ordem: 6
-veja: banners, noticias, cursos, configuracoes, diretoria
+veja: banners, noticias, cursos, configuracoes, diretoria, documentos-do-site
 busca: foto imagem capa banner logo galeria tamanho qualidade cortar recorte whatsapp diretoria autorizacao
 ---
 
@@ -49,3 +49,10 @@ divulgar, porque é ela que a cidade vai ver primeiro.
 No banner, se a imagem falhar, o sistema avisa e **reabre o banner já criado na
 edição** — não crie outro, só escolha a imagem de novo. Veja
 [Banners](?topico=banners).
+
+## E os PDFs?
+
+PDF não passa pelo recorte nem é reduzido: vai para o site como foi enviado. Os
+PDFs que o público baixa (convenções trabalhistas, estatuto, demarcação de
+terras e o folder) ficam em **Gestão › Documentos do site**, com até 10 MB cada.
+Veja [Documentos do site](?topico=documentos-do-site).

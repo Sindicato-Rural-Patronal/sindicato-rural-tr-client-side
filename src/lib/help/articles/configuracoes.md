@@ -4,11 +4,15 @@ resumo: Dados do sindicato, redes sociais, galerias, parceiros, contatos, direto
 grupo: site
 ordem: 5
 permissao: READ_BANNER
-veja: banners, empresas, diretoria, salas-e-agenda, fotos-e-imagens
+veja: banners, empresas, diretoria, documentos-do-site, salas-e-agenda, fotos-e-imagens
 busca: configuracoes dados endereco telefone horario mapa sobre redes whatsapp facebook instagram galeria parceiros contatos equipe diretoria gestao mandato salas
 ---
 
 **Configurações** junta o que é "cara do Sindicato" no site. São sete abas.
+
+Os PDFs da página *Documentos* do site (convenções trabalhistas, estatuto,
+demarcação de terras e o folder) não ficam aqui: ficam em **Gestão › Documentos
+do site**. Veja [Documentos do site](?topico=documentos-do-site).
 
 ## Dados do sindicato
 

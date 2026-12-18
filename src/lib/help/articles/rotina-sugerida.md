@@ -44,5 +44,8 @@ assumindo o painel e não sabe por onde começar o dia.
 
 - **[Auditoria](?topico=auditoria)** — uma passada rápida pelas últimas ações.
 - **Administradores** — quem saiu do Sindicato continua com acesso? Revise.
+- **[Documentos do site](?topico=documentos-do-site)** — saiu a convenção
+  trabalhista nova? Cadastre e publique. A tela avisa quando a mais recente
+  vence.
 - **Configurações** — telefone, horário de atendimento e endereço ainda estão
   certos? São os dados que o público usa para chegar até vocês.

@@ -4,7 +4,7 @@ resumo: As páginas de convênio do site, com tabela de valores e documentos.
 grupo: site
 ordem: 4
 permissao: READ_CONVENIO
-veja: configuracoes, fotos-e-imagens
+veja: configuracoes, fotos-e-imagens, documentos-do-site
 busca: convenio unimed tabela valores faixa documentos adesao previa menu
 ---
 
@@ -25,6 +25,11 @@ O conteúdo é todo editável:
 - **documentos para adesão**
 - **destaques**
 - **texto** livre
+
+Os **documentos para adesão** são uma lista escrita do que a pessoa precisa
+levar, não arquivos. PDF para o público baixar, como a convenção trabalhista,
+vai em **Gestão › Documentos do site**. Veja
+[Documentos do site](?topico=documentos-do-site).
 
 ## A pré-visualização
 
