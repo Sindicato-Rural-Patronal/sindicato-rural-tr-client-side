@@ -5,7 +5,7 @@ grupo: site
 ordem: 3
 permissao: READ_MARKET_QUOTE
 veja: como-lancar-cotacoes, painel-geral, notificacoes
-busca: cotacao preco soja milho trigo mandioca saca tonelada arroba manha tarde fonte
+busca: cotacao preco soja milho trigo mandioca saca tonelada arroba manha tarde fonte feriado carnaval
 ---
 
 **Gestão › Cotações** é o lançamento do dia. A lista de produtos é **fixa**:
@@ -48,5 +48,8 @@ nesta mesma tela). Embaixo do quadro, o botão **Ver histórico** leva o
 visitante a `/cotacoes`, o histórico em gráfico e tabela — 30, 90, 180 ou 365
 dias.
 
-> O Painel Geral avisa em âmbar, **em dia útil depois das 11h**, quando a cotação
-> de hoje ainda não foi lançada.
+> O **Painel Geral** e o sino avisam em âmbar, **de segunda a sexta depois das
+> 11h**, quando a cotação de hoje ainda não foi lançada. Em feriado nacional,
+> nenhum dos dois avisa. A lista dos feriados está em
+> [O sino de notificações](?topico=notificacoes), na seção *Cotações nos
+> feriados*.

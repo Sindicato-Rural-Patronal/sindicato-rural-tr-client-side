@@ -71,10 +71,11 @@ Nos exemplos abaixo, *Horta caseira* é o nome do curso.
 
 Veja [Cursos e inscrições](?topico=cursos).
 
-### Cotações nos feriados
+## Cotações nos feriados
 
-A pendência **Cotações de hoje ainda não lançadas** não aparece no sino nos
-feriados nacionais:
+Nos feriados nacionais, o sistema não cobra a cotação do dia. A pendência
+**Cotações de hoje ainda não lançadas** não aparece no sino, e o aviso âmbar do
+**Painel Geral** também não. Os feriados nacionais são:
 
 - **datas fixas:** 01/01 (Ano-Novo), 21/04 (Tiradentes), 01/05 (Dia do
   Trabalho), 07/09 (Independência), 12/10 (Nossa Senhora Aparecida), 02/11
@@ -83,8 +84,12 @@ feriados nacionais:
 - **datas que mudam todo ano:** a segunda e a terça de Carnaval, a Sexta-feira
   Santa e Corpus Christi. O sistema calcula essas datas sozinho.
 
-Feriado só de Terra Roxa (municipal) não conta. Nesse dia, a pendência
-aparece depois das 11h e sai sozinha quando o dia acaba.
+Se alguém lançar a cotação no feriado, o **Painel Geral** mostra a linha
+discreta de sempre: *Cotações de hoje lançadas (manhã)* ou *(tarde)*.
+
+Feriado só de Terra Roxa (municipal) não conta. Nesse dia, o sino e o
+**Painel Geral** cobram depois das 11h, como num dia comum. A cobrança sai
+sozinha quando o dia acaba.
 
 ## Avisos
 
@@ -174,7 +179,7 @@ lista. Eles continuam no bloco **Cadastros incompletos** do Painel Geral. Veja
 | Marquei a presença e o curso terminado continua no sino | Falta clicar em **Concluir curso**, no rodapé da janela do curso. É ele que tira o item do sino |
 | Resolvi e o aviso continua como não lido | Feche o sino e abra de novo. Só os avisos de inscrição e de mensagem saem sozinhos. O de acesso ao painel sai quando você o lê |
 | Um aviso sumiu e eu queria ver de novo | Ele foi lido, ou o assunto foi tratado. Clique em **Ver lidos**, embaixo dos avisos |
-| A pendência das cotações apareceu num feriado | Só os feriados nacionais tiram a pendência. Em feriado municipal ela aparece depois das 11h e sai sozinha quando o dia acaba |
+| O sino ou o **Painel Geral** cobrou as cotações num feriado | Só os feriados nacionais tiram a cobrança. Em feriado municipal ela aparece depois das 11h e sai sozinha quando o dia acaba. Veja a seção [Cotações nos feriados](#cotacoes-nos-feriados) |
 | O curso terminou e nenhuma pendência apareceu | Curso sem inscrição não gera pendência. O curso nunca iniciado sai do sino 30 dias depois do fim |
 | *Não foi possível carregar as notificações.* | Clique em **Tentar de novo**. Se continuar, confira a internet |
 | *Não foi possível marcar os avisos como lidos.* | Os avisos continuam como não lidos. Clique de novo em **Marcar todas como lidas**. Se continuar, confira a internet |

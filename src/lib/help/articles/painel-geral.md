@@ -29,9 +29,12 @@ cursos e pessoas.
   apagadinho** de propósito: é o jeito de dizer "não há nada esperando por você
   aqui".
 
-**Aviso das cotações** — em dia útil, depois das 11h, um aviso âmbar lembra que
-a cotação de hoje ainda não foi lançada. Depois de lançada, ele diz se foi de
-manhã ou à tarde.
+**Aviso das cotações** — de segunda a sexta, depois das 11h, um aviso âmbar
+lembra que a cotação de hoje ainda não foi lançada. Em feriado nacional ele não
+aparece; feriado só de Terra Roxa não conta. A lista dos feriados está em
+[O sino de notificações](?topico=notificacoes), na seção *Cotações nos
+feriados*. Depois de lançada, uma linha discreta diz se a cotação foi de manhã
+ou à tarde, inclusive no feriado.
 
 **Agenda das salas** — o bloco principal do painel: o calendário do mês e o que
 está marcado nas salas, com cursos, eventos e reuniões. O tipo aparece num

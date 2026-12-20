@@ -4,8 +4,8 @@ resumo: O lançamento diário dos preços que vão para o site.
 grupo: como-fazer
 ordem: 6
 permissao: READ_MARKET_QUOTE
-veja: cotacoes, painel-geral
-busca: lancar cotacao preco do dia soja milho manha tarde digitar
+veja: cotacoes, painel-geral, notificacoes
+busca: lancar cotacao preco do dia soja milho manha tarde digitar feriado carnaval
 ---
 
 1. Abra **Gestão › Cotações**.
@@ -36,5 +36,7 @@ Na **página inicial**, com preço, unidade, dia, período e a fonte; na página
 **/cotacoes**, com o histórico; e na tela enxuta **/cotacao**, que é a de mandar
 em grupo — basta copiar o endereço e colar.
 
-> O Painel Geral cobra, em âmbar, quando passa das 11h de um dia útil e a
-> cotação de hoje ainda não foi lançada.
+> O **Painel Geral** cobra, em âmbar, quando passa das 11h de segunda a sexta e
+> a cotação de hoje ainda não foi lançada. Em feriado nacional ele não cobra.
+> A lista dos feriados está em [O sino de notificações](?topico=notificacoes),
+> na seção *Cotações nos feriados*.
