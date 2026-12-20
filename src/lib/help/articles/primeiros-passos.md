@@ -59,14 +59,19 @@ direto. A busca ignora acento e maiúscula: digitar `cotacoes` acha *Cotações*
 
 ## O sino de notificações
 
-O **sino** fica no topo da barra lateral (e no topo da tela, no celular e no tablet, onde o menu é uma gaveta). O
-número em cima dele junta duas coisas:
+O **sino** fica no topo da barra lateral (e no topo da tela, no celular e no tablet, onde o menu é uma gaveta). A
+lista dele tem duas partes:
 
 - **Pendências** — coisas que estão esperando por alguém, calculadas pelo
-  sistema (inscrições a confirmar, cadastros incompletos, cotação do dia não
-  lançada). Aparecem primeiro, em âmbar.
-- **Avisos** — o que aconteceu nos últimos 30 dias. Clicar em um aviso marca
-  como lido e leva você à tela do assunto.
+  sistema (curso para iniciar ou concluir, inscrições a confirmar, cotação do
+  dia não lançada). Aparecem primeiro, as importantes em âmbar, e saem quando
+  o trabalho é feito.
+- **Avisos** — o que aconteceu nos últimos 30 dias, como inscrição nova pelo
+  site e mensagem de contato. Clicar em um aviso marca como lido e leva você à
+  tela do assunto. Os lidos ficam em **Ver lidos**.
+
+O número em cima do sino soma os avisos não lidos e as pendências em âmbar.
+Veja [O sino de notificações](?topico=notificacoes).
 
 ## Por que você não vê tudo o que seu colega vê
 

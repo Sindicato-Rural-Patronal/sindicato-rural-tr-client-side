@@ -36,7 +36,7 @@ celular, os dois ficam no menu **Mais** (o **⋯**) da mensagem.
 
 Vale combinar internamente quem cuida da caixa, porque o contador de não lidas é
 o mesmo para todo mundo: se uma pessoa abre a mensagem, ela some do contador de
-todos.
+todos, e o aviso dela sai do sino de todos.
 
 ## Exportar
 
