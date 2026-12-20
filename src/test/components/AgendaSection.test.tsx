@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import type { RoomBooking, RoomBookingFilters, RoomScheduleItem } from '@/hooks/useRoomBookings'
 import type { AberturaDoMontador, FonteDoMontador } from '@/components/export/MontadorDeFontes'
 
@@ -69,6 +70,8 @@ vi.mock('@/lib/api', async importOriginal => ({
 }))
 const printAgendaPdf = vi.fn()
 vi.mock('@/lib/agenda-pdf', () => ({ printAgendaPdf: (...args: unknown[]) => printAgendaPdf(...args) }))
+const printQuadroDaSemana = vi.fn()
+vi.mock('@/lib/agenda-quadro-pdf', () => ({ printQuadroDaSemana: (...args: unknown[]) => printQuadroDaSemana(...args) }))
 // O montador (catálogo pela API, ReportBuilder) tem os testes dele; aqui, só o que a Agenda manda.
 vi.mock('@/components/export/MontadorDeFontes', () => ({
   ItensDoMontador: ({ fontes, onAbrir }: { fontes: FonteDoMontador[]; onAbrir: (alvo: number) => void }) =>
@@ -87,8 +90,35 @@ const { downloadExport } = await import('@/lib/export')
 function renderSection(props: Partial<Parameters<typeof AgendaSection>[0]> = {}) {
   const onOpenCourse = vi.fn()
   const onChangeDia = vi.fn()
-  render(<AgendaSection dia="2026-10-05" onOpenCourse={onOpenCourse} onChangeDia={onChangeDia} {...props} />)
+  // O "Quadro da semana" busca a semana pelo cache do React Query.
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <AgendaSection dia="2026-10-05" onOpenCourse={onOpenCourse} onChangeDia={onChangeDia} {...props} />
+    </QueryClientProvider>,
+  )
   return { onOpenCourse, onChangeDia }
+}
+
+/** Abre o menu "Imprimir" e escolhe a opção. */
+async function imprimir(opcao: 'Lista detalhada' | 'Quadro da semana') {
+  await userEvent.click(screen.getByRole('button', { name: /Imprimir/ }))
+  await userEvent.click(await screen.findByRole('menuitem', { name: opcao }))
+}
+
+const json = (body: unknown) => ({ json: () => Promise.resolve(body) })
+/**
+ * A API do quadro: a semana da agenda (curso de segunda no AUDITORIO), as reservas
+ * (reunião de segunda na SALA 1 e evento de quarta no AUDITORIO) e a auditoria.
+ */
+function apiDoQuadro(ordem: string[], auditoria: () => Promise<unknown> = () => Promise.resolve({ status: 204 })) {
+  apiFetch.mockReset()
+  apiFetch.mockImplementation((rota: string) => {
+    if (rota.startsWith('/admin/room-schedule')) { ordem.push('agenda'); return Promise.resolve(json([curso])) }
+    if (rota.startsWith('/admin/room-bookings')) { ordem.push('reservas'); return Promise.resolve(json({ data: [reuniao, eventoNaQuarta] })) }
+    if (rota.startsWith('/admin/export/documents/')) { ordem.push('auditoria'); return auditoria() }
+    return Promise.reject(new Error(`rota inesperada: ${rota}`))
+  })
 }
 
 const byId = (id: string) => document.getElementById(id) as HTMLInputElement
@@ -190,6 +220,15 @@ describe('AgendaSection', () => {
     expect(screen.getByRole('button', { name: /Imprimir/ })).toBeInTheDocument()
   })
 
+  it('o Imprimir é um menu: lista detalhada e quadro da semana, cada um com a explicação (SR-207)', async () => {
+    renderSection({ dia: '2026-10-07' })
+    await userEvent.click(screen.getByRole('button', { name: /Imprimir/ }))
+    expect(await screen.findByRole('menuitem', { name: 'Lista detalhada' }))
+      .toHaveAccessibleDescription('O que está na tela, com os filtros, o tipo e o responsável.')
+    expect(screen.getByRole('menuitem', { name: 'Quadro da semana' }))
+      .toHaveAccessibleDescription('Todas as salas, de 05 a 11/10/2026, para a equipe. Sem responsável nem dados pessoais.')
+  })
+
   it('Imprimir: a agenda vai para a auditoria antes do PDF, com o dia e os filtros (SR-106)', async () => {
     const ordem: string[] = []
     apiFetch.mockReset()
@@ -197,7 +236,7 @@ describe('AgendaSection', () => {
     printAgendaPdf.mockReset()
     printAgendaPdf.mockImplementation(() => { ordem.push('pdf'); return Promise.resolve() })
     renderSection({ sala: 'r2', tipo: 'MEETING' })
-    await userEvent.click(screen.getByRole('button', { name: /Imprimir/ }))
+    await imprimir('Lista detalhada')
     await waitFor(() => expect(printAgendaPdf).toHaveBeenCalled())
     expect(ordem).toEqual(['auditoria', 'pdf'])
     const [rota, init] = apiFetch.mock.calls[0]
@@ -210,9 +249,86 @@ describe('AgendaSection', () => {
     apiFetch.mockRejectedValue(new ApiError(429, 'Muitos documentos seguidos. Aguarde um minuto e tente de novo.'))
     printAgendaPdf.mockReset()
     renderSection()
-    await userEvent.click(screen.getByRole('button', { name: /Imprimir/ }))
+    await imprimir('Lista detalhada')
     await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Muitos documentos seguidos. Aguarde um minuto e tente de novo.'))
     expect(printAgendaPdf).not.toHaveBeenCalled()
+  })
+
+  it('Quadro da semana: na vista Dia busca a semana inteira, sem os filtros da tela, e registra antes de gerar (SR-207)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const ordem: string[] = []
+    apiDoQuadro(ordem)
+    printQuadroDaSemana.mockReset()
+    printQuadroDaSemana.mockImplementation(() => { ordem.push('pdf'); return Promise.resolve() })
+    // Quarta, na vista Dia, com sala, tipo e busca ligados na tela.
+    renderSection({ dia: '2026-10-07', sala: 'r2', tipo: 'MEETING' })
+    fireEvent.change(screen.getByLabelText('Buscar reserva por título ou responsável'), { target: { value: 'DIRETORIA' } })
+    act(() => { vi.advanceTimersByTime(400) })
+    await imprimir('Quadro da semana')
+    await waitFor(() => expect(printQuadroDaSemana).toHaveBeenCalled())
+
+    // A semana de segunda a domingo, com os locais externos, sem sala, tipo nem busca.
+    const rotas = apiFetch.mock.calls.map(c => c[0])
+    expect(rotas).toContain('/admin/room-schedule?from=2026-10-05&to=2026-10-11&includeExternal=true')
+    expect(rotas).toContain('/admin/room-bookings?from=2026-10-05&to=2026-10-11')
+    // A auditoria antes do PDF, com a semana e "todos".
+    expect(ordem.slice(-2)).toEqual(['auditoria', 'pdf'])
+    const [rota, init] = apiFetch.mock.calls.find(c => String(c[0]).startsWith('/admin/export/documents/'))!
+    expect(rota).toBe('/admin/export/documents/agenda')
+    expect(JSON.parse(init.body)).toEqual({ linhas: 3, alvo: 'Quadro da semana · 05/10/2026 a 11/10/2026', escopo: 'todos' })
+
+    // Todas as salas (a SALA 2 vazia também) e tudo da semana, inclusive o que o filtro escondia.
+    const [quadro] = printQuadroDaSemana.mock.calls[0]
+    expect(quadro).toMatchObject({ from: '2026-10-05', to: '2026-10-11', horarios: 3 })
+    expect(quadro.linhas.map((l: { nome: string }) => l.nome)).toEqual(['AUDITORIO', 'SALA 1', 'SALA 2'])
+    const auditorio = quadro.linhas[0]
+    expect(auditorio.dias[0].map((h: { titulo: string }) => h.titulo)).toEqual(['MANEJO DE PASTAGEM'])
+    expect(auditorio.dias[2].map((h: { titulo: string }) => h.titulo)).toEqual(['DIA DE CAMPO'])
+  })
+
+  it('Quadro da semana: na vista Semana é a mesma semana', async () => {
+    const ordem: string[] = []
+    apiDoQuadro(ordem)
+    printQuadroDaSemana.mockReset()
+    renderSection({ dia: '2026-10-07' })
+    fireEvent.click(screen.getByRole('button', { name: 'Semana' }))
+    await imprimir('Quadro da semana')
+    await waitFor(() => expect(printQuadroDaSemana).toHaveBeenCalled())
+    expect(printQuadroDaSemana.mock.calls[0][0]).toMatchObject({ from: '2026-10-05', to: '2026-10-11' })
+  })
+
+  it('Quadro da semana: se a auditoria não registrar, o PDF não sai e a mensagem aparece', async () => {
+    apiDoQuadro([], () => Promise.reject(new ApiError(429, 'Muitos documentos seguidos. Aguarde um minuto e tente de novo.')))
+    printQuadroDaSemana.mockReset()
+    vi.mocked(toast.error).mockClear()
+    renderSection()
+    await imprimir('Quadro da semana')
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Muitos documentos seguidos. Aguarde um minuto e tente de novo.'))
+    expect(printQuadroDaSemana).not.toHaveBeenCalled()
+  })
+
+  it('Quadro da semana: sem permissão para ver a semana, a mensagem da API aparece', async () => {
+    apiFetch.mockReset()
+    apiFetch.mockRejectedValue(new ApiError(403, 'Sem permissão'))
+    printQuadroDaSemana.mockReset()
+    vi.mocked(toast.error).mockClear()
+    renderSection()
+    await imprimir('Quadro da semana')
+    await waitFor(() => expect(toast.error).toHaveBeenCalled())
+    expect(vi.mocked(toast.error).mock.calls[0][0]).not.toBe('Não deu para carregar a semana. Confira a internet e tente de novo.')
+    expect(printQuadroDaSemana).not.toHaveBeenCalled()
+  })
+
+  it('Quadro da semana: se a semana não carregar, nada é registrado e a mensagem aparece', async () => {
+    apiFetch.mockReset()
+    apiFetch.mockRejectedValue(new TypeError('Failed to fetch'))
+    printQuadroDaSemana.mockReset()
+    vi.mocked(toast.error).mockClear()
+    renderSection()
+    await imprimir('Quadro da semana')
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Não deu para carregar a semana. Confira a internet e tente de novo.'))
+    expect(apiFetch.mock.calls.some(c => String(c[0]).startsWith('/admin/export/documents/'))).toBe(false)
+    expect(printQuadroDaSemana).not.toHaveBeenCalled()
   })
 
   it('o Exportar tem "Montar relatório…" com o período, a sala, o tipo e a busca da tela (SR-103)', async () => {

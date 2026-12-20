@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
-  CalendarCheck, ChevronLeft, ChevronRight, Download, Loader2, Plus, Printer, Search, X,
+  CalendarCheck, CalendarRange, ChevronLeft, ChevronRight, Download, List, Loader2, Plus, Printer, Search, X,
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -26,9 +27,11 @@ import { LoadErrorRetry } from '@/components/LoadErrorRetry'
 import { EmptyState } from '@/components/EmptyState'
 import { SegmentedControl } from '@/components/SegmentedControl'
 import { useRoomBookings, useRoomSchedule, type RoomBooking } from '@/hooks/useRoomBookings'
+import { ApiError } from '@/lib/api'
 import { apiErrorMessage } from '@/lib/api-error-message'
 import { downloadExport } from '@/lib/export'
 import { alvoDoDocumento, periodoDoDocumento, registrarDocumento } from '@/lib/registrar-documento'
+import { buscasDoQuadro, periodoDoQuadro, quadroDaSemana, semanaDoQuadro } from '@/lib/agenda-quadro'
 import {
   ItensDoMontador, MontadorAberto, type AberturaDoMontador, type FonteDoMontador,
 } from '@/components/export/MontadorDeFontes'
@@ -45,7 +48,9 @@ import { cn } from '@/lib/utils'
 // aparece vem das MESMAS duas buscas do período visível (uma por período, nunca
 // uma por dia), então a lista, a semana e a faixa de ocupação nunca discordam.
 // O Exportar também tem "Montar relatório…" (decisão 006, SR-103), com o
-// período, a sala, o tipo e a busca da tela.
+// período, a sala, o tipo e a busca da tela. O Imprimir é um menu (SR-207):
+// "Lista detalhada" (o que está na tela) e "Quadro da semana" (todas as salas,
+// de segunda a domingo, sem dados pessoais, para a equipe).
 
 type DialogState = {
   open: boolean
@@ -55,6 +60,9 @@ type DialogState = {
 }
 
 const CLOSED: DialogState = { open: false, booking: null, defaults: {} }
+
+/** A semana do quadro não carregou (rede): em português, não o "Failed to fetch" do navegador. */
+const SEMANA_NAO_CARREGOU = 'Não deu para carregar a semana. Confira a internet e tente de novo.'
 
 function bookingTypeOf(tipo: AgendaTypeFilter): BookingType | undefined {
   return tipo === 'EVENT' || tipo === 'MEETING' ? tipo : undefined
@@ -81,6 +89,9 @@ export function AgendaSection({
 }) {
   const tipo: AgendaTypeFilter = tipoProp === 'all' ? 'ALL' : tipoProp
   const { can } = usePermissions()
+  const queryClient = useQueryClient()
+  const idDaLista = useId()
+  const idDoQuadro = useId()
   const canRead = can('READ_COURSE')
   const canCreate = can('CREATE_COURSE')
   const canUpdate = can('UPDATE_COURSE')
@@ -211,6 +222,40 @@ export function AgendaSection({
     setPrinting(false)
   }
 
+  // Quadro da semana (SR-207): sempre de segunda a domingo da semana do dia em
+  // foco, na vista Dia ou Semana, e sem os filtros da tela (todas as salas, com
+  // cursos e reservas). Na vista Dia a tela só tem o dia: a semana é buscada com
+  // as mesmas chaves dos hooks (na vista Semana sem filtros, vem do cache).
+  const semanaDoMenu = semanaDoQuadro(dia)
+  async function imprimirQuadro() {
+    setPrinting(true)
+    try {
+      const buscas = buscasDoQuadro(semanaDoMenu)
+      const pdf = import('@/lib/agenda-quadro-pdf')
+      pdf.catch(() => {}) // a falha aparece no `await pdf`, lá embaixo
+      const [horarios, reservas, listaDeSalas] = await Promise.all([
+        queryClient.fetchQuery(buscas.horarios),
+        queryClient.fetchQuery(buscas.reservas),
+        salas ?? queryClient.fetchQuery(buscas.salas),
+      ]).catch((err: unknown) => {
+        throw err instanceof ApiError ? err : new Error(SEMANA_NAO_CARREGOU)
+      })
+      const { printQuadroDaSemana } = await pdf
+      const quadro = quadroDaSemana(agendaEntries(horarios, reservas), listaDeSalas, dia)
+      // Na auditoria antes de gerar ("Quadro da semana · 21/12/2026 a 27/12/2026");
+      // se não registrar, o PDF não sai (a mensagem vem pelo apiErrorMessage).
+      await registrarDocumento('agenda', {
+        linhas: quadro.horarios,
+        alvo: alvoDoDocumento('Quadro da semana', periodoDoDocumento(quadro.from, quadro.to)),
+        escopo: 'todos',
+      })
+      await printQuadroDaSemana(quadro)
+    } catch (err) {
+      toast.error(apiErrorMessage(err, 'Não foi possível gerar o quadro da semana.'))
+    }
+    setPrinting(false)
+  }
+
   const salasDaFaixa = sala ? (salas ?? []).filter(r => r.id === sala) : (salas ?? [])
 
   // O montador das reservas: o mesmo pedido da planilha "Este dia/Esta semana"
@@ -322,10 +367,50 @@ export function AgendaSection({
             </DropdownMenu>
           )}
 
-          <Button variant="outline" onClick={imprimirAgenda} disabled={printing}>
-            {printing ? <Loader2 className="size-4 animate-spin" /> : <Printer className="size-4" />}
-            Imprimir
-          </Button>
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              {/* 44 px de toque no celular sem mudar o desenho (SR-202): a caixa de dentro tem 34 px. */}
+              <Button
+                variant="outline"
+                disabled={printing}
+                className="relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-[5px]"
+              >
+                {printing ? <Loader2 className="size-4 animate-spin" /> : <Printer className="size-4" />}
+                Imprimir
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-72">
+              <DropdownMenuItem
+                onSelect={() => void imprimirAgenda()}
+                aria-label="Lista detalhada"
+                aria-describedby={idDaLista}
+                className="items-start max-md:min-h-11"
+              >
+                <List className="mt-0.5 text-muted-foreground" />
+                <span className="flex flex-col">
+                  <span>Lista detalhada</span>
+                  <span id={idDaLista} className="text-xs text-muted-foreground">
+                    O que está na tela, com os filtros, o tipo e o responsável.
+                  </span>
+                </span>
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => void imprimirQuadro()}
+                aria-label="Quadro da semana"
+                aria-describedby={idDoQuadro}
+                className="items-start max-md:min-h-11"
+              >
+                <CalendarRange className="mt-0.5 text-muted-foreground" />
+                <span className="flex flex-col">
+                  <span>Quadro da semana</span>
+                  <span id={idDoQuadro} className="text-xs text-muted-foreground">
+                    Todas as salas, de {periodoDoQuadro(semanaDoMenu.from, semanaDoMenu.to)}, para a equipe.
+                    Sem responsável nem dados pessoais.
+                  </span>
+                </span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
           {canCreate && (
             <Button onClick={() => newBooking({})}>
