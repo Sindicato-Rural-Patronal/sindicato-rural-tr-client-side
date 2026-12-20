@@ -5,7 +5,7 @@ grupo: gestao
 ordem: 2
 permissao: READ_AUDIT
 veja: administradores, seguranca, exportar-planilhas, montar-relatorio, como-usar-visoes, diretoria, documentos-do-site
-busca: auditoria historico trilha log quem alterou ip navegador retencao guarda exportar exportou o que foi exportado exportou a planilha exportou o relatorio em pdf campos cpf modelo formato fechamento de caixa fechou reabriu mes lancamento numero n corrigiu numero financeiro planilha csv montar relatorio resumida detalhes da exportacao 20.000 linhas mais recentes local aparelho dados pessoais excel xlsx exportou a planilha do excel gerou o documento documento lista de presenca termo de uso de imagem ficha de inscricao recibo nota de empenho unimed agenda imprimir tipo area milhar ponto 0 registros nenhum registro modelo de relatorio modelos da equipe criou o modelo editou o modelo excluiu o modelo renomeou antes campos formato so confirmadas visao da lista visoes visao filtros diretoria gestao mandato membro reordenou crachas cracha etiquetas etiqueta apelido verso da ficha cartaz observacao da inscricao editou a observacao inscricao cancelou a inscricao documento do site documentos do site convencao pdf enviou o pdf trocou o pdf
+busca: auditoria historico trilha log quem alterou ip navegador retencao guarda exportar exportou o que foi exportado exportou a planilha exportou o relatorio em pdf campos cpf modelo formato fechamento de caixa fechou reabriu mes lancamento numero n corrigiu numero financeiro planilha csv montar relatorio resumida detalhes da exportacao 20.000 linhas mais recentes local aparelho dados pessoais excel xlsx exportou a planilha do excel gerou o documento documento lista de presenca termo de uso de imagem ficha de inscricao recibo nota de empenho unimed agenda imprimir tipo area milhar ponto 0 registros nenhum registro modelo de relatorio modelos da equipe criou o modelo editou o modelo excluiu o modelo renomeou antes campos formato so confirmadas visao da lista visoes visao filtros diretoria gestao mandato membro reordenou crachas cracha etiquetas etiqueta apelido verso da ficha cartaz observacao da inscricao editou a observacao inscricao cancelou a inscricao documento do site documentos do site convencao pdf enviou o pdf trocou o pdf lista detalhada quadro da semana com responsavel
 ---
 
 **Gestão › Auditoria** é o histórico do painel: quem fez, o que fez e quando.
@@ -64,7 +64,7 @@ saiu e em que formato:
 | *Exportou a planilha "Pessoas: 3 registros (todos) · CSV · com CPF"* | Uma planilha CSV |
 | *Exportou a planilha do Excel "Pessoas: 3 registros (todos) · Excel · com CPF"* | Uma planilha do Excel (.xlsx) |
 | *Exportou o relatório em PDF "Pessoas: 4 registros (com filtros) · PDF · com CPF"* | Um PDF do **Montar relatório…** (baixado ou pelo **Imprimir**) ou do **Relatório em PDF** do menu |
-| *Gerou o documento "Lista de presença: HORTA · 12 registros · com CPF"* | Um documento em PDF que o painel monta: lista de presença, termo de uso de imagem, crachás, etiquetas, ficha de inscrição, **Imprimir** da agenda, **Baixar PDF** e **Relatório de despesas** e **Relatório de receitas** do Financeiro, Nota de Empenho, recibo, ou Ficha, Termo de adesão e Contrato da Unimed |
+| *Gerou o documento "Lista de presença: HORTA · 12 registros · com CPF"* | Um documento em PDF que o painel monta: lista de presença, termo de uso de imagem, crachás, etiquetas, ficha de inscrição, **Lista detalhada** e **Quadro da semana** do **Imprimir** da agenda, **Baixar PDF** e **Relatório de despesas** e **Relatório de receitas** do Financeiro, Nota de Empenho, recibo, ou Ficha, Termo de adesão e Contrato da Unimed |
 
 Na frase do documento, o texto entre aspas diz qual é o documento, o que ele
 cobre (o curso, a pessoa, o período ou o lançamento), quantos registros tem e
@@ -77,6 +77,14 @@ traz:
 
 - *Gerou o documento "Crachás: HORTA · 12 registros"*
 - *Gerou o documento "Etiquetas: HORTA · 12 registros"*
+
+Na agenda, a frase diz qual dos dois PDFs do **Imprimir** saiu. A **Lista
+detalhada** traz o período e os filtros: *Gerou o documento "Agenda: 05/10/2026
+a 11/10/2026 · 8 registros · com Responsável"*. O **Quadro da semana** traz a
+semana: *Gerou o documento "Agenda: Quadro da semana · 21/12/2026 a 27/12/2026
+· 12 registros · com Responsável"*. O quadro **não** mostra o responsável: o
+*com Responsável* na frase dele é um engano, que ainda vai ser corrigido. Veja
+[Salas, reservas e agenda](?topico=salas-e-agenda).
 
 O **Verso da ficha** e o **Cartaz** do curso não aparecem aqui: eles não levam
 dado de ninguém. Veja [Exportar planilhas](?topico=exportar-planilhas), na

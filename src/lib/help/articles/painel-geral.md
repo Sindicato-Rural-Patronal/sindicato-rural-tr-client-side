@@ -4,7 +4,7 @@ resumo: A tela de abertura: o que cada bloco mostra e como deixá-la do seu jeit
 grupo: primeiros-passos
 ordem: 2
 veja: salas-e-agenda, notificacoes, rotina-sugerida
-busca: dashboard inicio calendario agenda numeros acoes rapidas personalizar blocos
+busca: dashboard inicio calendario agenda numeros acoes rapidas personalizar blocos imprimir lista detalhada quadro da semana
 ---
 
 O **Painel Geral** é a primeira tela depois do login. Ele não guarda nada: só
@@ -37,9 +37,11 @@ manhã ou à tarde.
 está marcado nas salas, com cursos, eventos e reuniões. O tipo aparece num
 **ponto de cor** ao lado do nome, e os botões **Todos**, **Curso**, **Evento** e
 **Reunião**, em cima, filtram a agenda. É por aqui que se marca reserva de sala
-e que se exportam ou imprimem as reservas do dia ou da semana. A planilha e o
-**Imprimir** ficam registrados na Auditoria; veja
-[Salas, reservas e agenda](?topico=salas-e-agenda).
+e que se exportam as reservas do dia ou da semana. O **Imprimir** tem duas
+opções: **Lista detalhada** (o que está na tela, com o responsável) e **Quadro
+da semana** (todas as salas, de segunda a domingo, para a equipe saber onde
+organizar as salas). A planilha e o **Imprimir** ficam registrados na
+Auditoria; veja [Salas, reservas e agenda](?topico=salas-e-agenda).
 
 **Financeiro do mês** (na tela, com o nome do mês: *Financeiro em novembro de
 2026*) — entradas, saídas e saldo do mês corrente.

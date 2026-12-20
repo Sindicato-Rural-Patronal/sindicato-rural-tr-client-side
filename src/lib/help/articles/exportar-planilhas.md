@@ -4,7 +4,7 @@ resumo: Tirar as listas do painel em planilha (CSV ou Excel) ou PDF, e o que fic
 grupo: dia-a-dia
 ordem: 7
 veja: montar-relatorio, como-usar-visoes, como-gerar-relatorio-de-receitas, busca-e-filtros, auditoria, usuarios, cursos, financeiro
-busca: exportar csv excel xlsx planilha do excel aba sobre baixar relatorio pdf lista selecionados download montar colunas campos telefone formatado 4,5e+10 padrao como hoje auditoria registrado exportou a planilha exportou a planilha do excel exportou o relatorio em pdf gerou o documento documento lista de presenca termo de uso de imagem ficha de inscricao nota de empenho recibo unimed imprimir agenda numero n anterior ordem lancamentos financeiro resumo resumido resumida folha em pe deitada 2.000 linhas 20.000 linhas o pdf aceita ate nao foi possivel montar o pdf aba ano proximos armazenados relatorio de cadastros copiar telefones copiar e-mails muitos documentos seguidos ficha da pessoa ficha da empresa ficha completa dados da empresa planilha baixada modelos da equipe salvar como modelo modelo de fabrica receita receitas contabilidade contador total totais visao visoes exportar o que esta na tela barra da visao colunas crachas cracha etiquetas etiqueta verso da ficha senar cartaz exportar curso relatorio de receitas relatorio de despesas baixar pdf visao geral fica na auditoria
+busca: exportar csv excel xlsx planilha do excel aba sobre baixar relatorio pdf lista selecionados download montar colunas campos telefone formatado 4,5e+10 padrao como hoje auditoria registrado exportou a planilha exportou a planilha do excel exportou o relatorio em pdf gerou o documento documento lista de presenca termo de uso de imagem ficha de inscricao nota de empenho recibo unimed imprimir agenda numero n anterior ordem lancamentos financeiro resumo resumido resumida folha em pe deitada 2.000 linhas 20.000 linhas o pdf aceita ate nao foi possivel montar o pdf aba ano proximos armazenados relatorio de cadastros copiar telefones copiar e-mails muitos documentos seguidos ficha da pessoa ficha da empresa ficha completa dados da empresa planilha baixada modelos da equipe salvar como modelo modelo de fabrica receita receitas contabilidade contador total totais visao visoes exportar o que esta na tela barra da visao colunas crachas cracha etiquetas etiqueta verso da ficha senar cartaz exportar curso relatorio de receitas relatorio de despesas baixar pdf visao geral fica na auditoria lista detalhada quadro da semana
 ---
 
 Toda lista do painel exporta em planilha. O botão **Exportar** fica no topo da
@@ -300,7 +300,7 @@ pessoas ou do Financeiro ficam na Auditoria. O **Verso da ficha** e o
 | Ficha de inscrição: uma (**Baixar ficha de inscrição**, na linha) ou todas (**Exportar todas**) | Aba **Inscrições** do curso | Sim |
 | **Verso da ficha** (o verso da ficha do SENAR) | Aba **Inscrições** do curso, ao lado de **Exportar todas** | Não |
 | **Cartaz** do curso | Rodapé da janela do curso, depois de **Exportar curso** | Não |
-| Agenda (**Imprimir**) | Agenda das salas, no **Painel Geral** | Sim |
+| Agenda: **Lista detalhada** e **Quadro da semana**, no menu **Imprimir** | Agenda das salas, no **Painel Geral** | Sim |
 | Relatório do Financeiro (**Baixar PDF**), **Relatório de despesas** e **Relatório de receitas** | **Financeiro**, aba **Visão geral** | Sim |
 | Nota de Empenho (**Gerar Nota de Empenho**) | **Financeiro**: a linha do lançamento e o formulário | Sim |
 | Recibo (**Gerar recibo em PDF**) | **Financeiro**, aba **Lançamentos**, nas entradas | Sim |
@@ -310,6 +310,9 @@ Os documentos do curso estão explicados em
 [Cursos e inscrições](?topico=cursos), na seção *Documentos para imprimir*. O
 **Relatório de receitas** está em
 [Como gerar o relatório de receitas para a contabilidade](?topico=como-gerar-relatorio-de-receitas).
+Os dois PDFs da agenda estão em [Salas, reservas e agenda](?topico=salas-e-agenda).
+O **Quadro da semana** não leva dado pessoal, mas fica na Auditoria, como a
+**Lista detalhada**.
 
 **Antes de gerar o documento, o painel registra na Auditoria.** A linha diz,
 por exemplo:

@@ -4,7 +4,7 @@ resumo: O que cada palavra do sistema quer dizer, em português claro.
 grupo: primeiros-passos
 ordem: 7
 veja: primeiros-passos, problemas-comuns
-busca: glossario dicionario termo palavra significado o que e duvida vocabulario cin rg identidade documento associado selo armazenados proximos fechamento mes fechado reabrir tema cinza verde numero n anterior recibo nota de empenho lancamento sequencia programacao horario inicio termino local externo sitio fazenda escola como chegar vagas capacidade sala principal apelido cracha crachas etiqueta etiquetas primeiro nome observacao da inscricao recado da equipe verso da ficha senar documento do site convencao vigente vigencia
+busca: glossario dicionario termo palavra significado o que e duvida vocabulario cin rg identidade documento associado selo armazenados proximos fechamento mes fechado reabrir tema cinza verde numero n anterior recibo nota de empenho lancamento sequencia programacao horario inicio termino local externo sitio fazenda escola como chegar vagas capacidade sala principal apelido cracha crachas etiqueta etiquetas primeiro nome observacao da inscricao recado da equipe verso da ficha senar documento do site convencao vigente vigencia quadro da semana lista detalhada sala livre
 ---
 
 Palavras que aparecem no painel e nem sempre querem dizer o que parecem.
@@ -108,6 +108,11 @@ agenda: vem da tela de Cursos.
 
 **Repetição** — reserva que se repete toda semana ou todo mês até uma data.
 Excluir pergunta se é só aquela data ou "esta e as próximas".
+
+**Quadro da semana** — o PDF de todas as salas, de segunda a domingo, só com a
+hora e o título, para a equipe saber onde organizar as salas. Célula em branco
+é sala livre. Fica em **Painel Geral › Agenda das salas › Imprimir**, ao lado
+da **Lista detalhada**, que traz o que está na tela, com o responsável.
 
 ## Site
 

@@ -4,7 +4,7 @@ resumo: O que vale conferir todo dia, toda semana e todo mês.
 grupo: primeiros-passos
 ordem: 6
 veja: painel-geral, notificacoes, usuarios, financeiro
-busca: rotina checklist diario semanal mensal habito o que fazer organizar tarefas
+busca: rotina checklist diario semanal mensal habito o que fazer organizar tarefas quadro da semana
 ---
 
 Nada aqui é obrigatório — o sistema não cobra. É um roteiro para quem está
@@ -27,7 +27,9 @@ assumindo o painel e não sabe por onde começar o dia.
 - **Possíveis duplicados** — junte os cadastros repetidos antes que virem dois
   históricos separados da mesma pessoa.
 - **Agenda das salas** — confira a semana que vem: o que está marcado, o que
-  falta marcar.
+  falta marcar. Depois, imprima o quadro para a equipe que organiza as salas:
+  **Imprimir › Quadro da semana** (veja
+  [Salas, reservas e agenda](?topico=salas-e-agenda)).
 - **Banners** — veja se algum expirou e deixou a página inicial sem destaque.
 
 ## Todo mês
