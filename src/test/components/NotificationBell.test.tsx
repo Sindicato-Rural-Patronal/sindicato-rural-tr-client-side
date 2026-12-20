@@ -114,6 +114,7 @@ describe('NotificationBell', () => {
   it('aviso já lido sem link não chama nada', () => {
     render(<NotificationBell />)
     const panel = openPanel()
+    fireEvent.click(within(panel).getByRole('button', { name: 'Ver lidos' }))
     fireEvent.click(within(panel).getByRole('button', { name: /Mensagem antiga/ }))
     expect(mutate).not.toHaveBeenCalled()
     expect(navigate).not.toHaveBeenCalled()
@@ -158,6 +159,121 @@ describe('NotificationBell', () => {
     expect(within(panel).getByText('Não foi possível carregar as notificações.')).toBeInTheDocument()
     fireEvent.click(within(panel).getByRole('button', { name: /Tentar de novo/ }))
     expect(refetch).toHaveBeenCalled()
+  })
+})
+
+describe('avisos lidos (SR-211)', () => {
+  const avisos = (panel: HTMLElement) => within(panel).getByRole('region', { name: 'Avisos' })
+
+  it('o aviso lido sai da lista; "Ver lidos" mostra e "Ocultar lidos" esconde', () => {
+    render(<NotificationBell />)
+    const panel = openPanel()
+    expect(within(avisos(panel)).getByRole('button', { name: /Nova inscrição/ })).toBeInTheDocument()
+    expect(within(avisos(panel)).getByRole('button', { name: /Mensagem recebida/ })).toBeInTheDocument()
+    expect(within(avisos(panel)).queryByRole('button', { name: /Mensagem antiga/ })).not.toBeInTheDocument()
+
+    const ver = within(panel).getByRole('button', { name: 'Ver lidos' })
+    expect(ver).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(ver)
+    const lidos = within(panel).getByRole('list', { name: 'Avisos lidos' })
+    expect(within(lidos).getByRole('button', { name: /Mensagem antiga/ })).toBeInTheDocument()
+    expect(within(lidos).queryByRole('button', { name: /Nova inscrição/ })).not.toBeInTheDocument()
+
+    const ocultar = within(panel).getByRole('button', { name: 'Ocultar lidos' })
+    expect(ocultar).toHaveAttribute('aria-expanded', 'true')
+    fireEvent.click(ocultar)
+    expect(within(panel).queryByRole('list', { name: 'Avisos lidos' })).not.toBeInTheDocument()
+    expect(within(panel).queryByRole('button', { name: /Mensagem antiga/ })).not.toBeInTheDocument()
+    expect(within(panel).getByRole('button', { name: 'Ver lidos' })).toBeInTheDocument()
+  })
+
+  it('só lidos: "Nenhum aviso novo." com "Ver lidos" embaixo', () => {
+    const data = sample()
+    setQuery({ data: { ...data, unreadCount: 0, events: data.events.map(e => ({ ...e, read: true })) } })
+    render(<NotificationBell />)
+    const panel = openPanel()
+    expect(within(avisos(panel)).getByText('Nenhum aviso novo.')).toBeInTheDocument()
+    expect(within(avisos(panel)).queryByText('Nenhum aviso nos últimos 30 dias.')).not.toBeInTheDocument()
+    fireEvent.click(within(avisos(panel)).getByRole('button', { name: 'Ver lidos' }))
+    expect(within(avisos(panel)).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(panel).queryByRole('button', { name: /Marcar todas/ })).not.toBeInTheDocument()
+  })
+
+  it('só não lidos: sem "Ver lidos"', () => {
+    const data = sample()
+    setQuery({ data: { ...data, events: data.events.filter(e => !e.read) } })
+    render(<NotificationBell />)
+    const panel = openPanel()
+    expect(within(avisos(panel)).getAllByRole('listitem')).toHaveLength(2)
+    expect(within(panel).queryByRole('button', { name: 'Ver lidos' })).not.toBeInTheDocument()
+    expect(within(panel).queryByText('Nenhum aviso novo.')).not.toBeInTheDocument()
+  })
+
+  it('nenhum aviso: "Nenhum aviso nos últimos 30 dias.", sem "Ver lidos"', () => {
+    setQuery({ data: { ...sample(), unreadCount: 0, events: [] } })
+    render(<NotificationBell />)
+    const panel = openPanel()
+    expect(within(avisos(panel)).getByText('Nenhum aviso nos últimos 30 dias.')).toBeInTheDocument()
+    expect(within(avisos(panel)).queryByText('Nenhum aviso novo.')).not.toBeInTheDocument()
+    expect(within(panel).queryByRole('button', { name: 'Ver lidos' })).not.toBeInTheDocument()
+  })
+
+  // O "marcar" simulado faz o que o hook faz: a lista muda na hora (marcação otimista).
+  function markLikeTheHook() {
+    mutate.mockImplementation((ids?: string[]) => {
+      query = { ...query, data: markReadLocally(query.data!, ids) }
+    })
+  }
+
+  it('clicar num aviso não lido: ele fica no lugar até fechar e depois só aparece em "Ver lidos"', () => {
+    const data = sample()
+    // Aviso sem link: o painel continua aberto depois do clique.
+    setQuery({ data: { ...data, events: data.events.map(e => (e.id === 'e1' ? { ...e, link: null } : e)) } })
+    markLikeTheHook()
+    render(<NotificationBell />)
+    let panel = openPanel()
+    const antes = within(avisos(panel)).getAllByRole('listitem').map(li => li.textContent)
+
+    fireEvent.click(within(panel).getByRole('button', { name: /Nova inscrição/ }))
+    expect(mutate).toHaveBeenCalledWith(['e1'])
+    // Mesma lista, na mesma ordem: só o "(não lido)" saiu.
+    const depois = within(avisos(panel)).getAllByRole('listitem')
+    expect(depois).toHaveLength(antes.length)
+    expect(depois[0]).toHaveTextContent('Nova inscrição')
+    expect(depois[0]).not.toHaveTextContent('(não lido)')
+    expect(within(panel).getByRole('button', { name: 'Ver lidos' })).toBeInTheDocument()
+
+    fireEvent.click(within(panel).getByRole('button', { name: 'Fechar' }))
+    panel = openPanel()
+    expect(within(avisos(panel)).queryByRole('button', { name: /Nova inscrição/ })).not.toBeInTheDocument()
+    fireEvent.click(within(panel).getByRole('button', { name: 'Ver lidos' }))
+    const lidos = within(panel).getByRole('list', { name: 'Avisos lidos' })
+    expect(within(lidos).getByRole('button', { name: /Nova inscrição/ })).toBeInTheDocument()
+  })
+
+  it('"Marcar todas como lidas" não esvazia a lista na hora; ao abrir de novo, "Nenhum aviso novo."', () => {
+    markLikeTheHook()
+    render(<NotificationBell />)
+    let panel = openPanel()
+    fireEvent.click(within(panel).getByRole('button', { name: /Marcar todas como lidas/ }))
+    expect(within(avisos(panel)).getByRole('button', { name: /Nova inscrição/ })).toBeInTheDocument()
+    expect(within(avisos(panel)).getByRole('button', { name: /Mensagem recebida/ })).toBeInTheDocument()
+    expect(within(avisos(panel)).queryByText('(não lido)')).not.toBeInTheDocument()
+
+    fireEvent.click(within(panel).getByRole('button', { name: 'Fechar' }))
+    panel = openPanel()
+    expect(within(avisos(panel)).getByText('Nenhum aviso novo.')).toBeInTheDocument()
+    fireEvent.click(within(panel).getByRole('button', { name: 'Ver lidos' }))
+    expect(within(panel).getByRole('list', { name: 'Avisos lidos' }).querySelectorAll('li')).toHaveLength(3)
+  })
+
+  it('o número do sino continua: avisos não lidos + pendências importantes', () => {
+    mobile = false
+    const data = sample()
+    // Dois lidos e um não lido; uma pendência "warning" e uma "info".
+    setQuery({ data: { ...data, unreadCount: 1, events: data.events.map(e => (e.id === 'e2' ? { ...e, read: true } : e)) } })
+    render(<NotificationBell />)
+    expect(screen.getByRole('button', { name: 'Notificações, 2 novas' })).toBeInTheDocument()
   })
 })
 

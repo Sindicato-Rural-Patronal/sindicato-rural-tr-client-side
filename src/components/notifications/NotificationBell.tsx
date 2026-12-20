@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { AlertTriangle, Bell, CheckCheck, Info, RefreshCw } from 'lucide-react'
+import { AlertTriangle, Bell, CheckCheck, ChevronDown, ChevronUp, Info, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -35,7 +35,15 @@ type BellProps = {
 export function NotificationBell({ className, side = 'bottom', align = 'end' }: BellProps) {
   const isMobile = useIsMobile()
   const [open, setOpen] = useState(false)
-  const { data } = useNotifications()
+  const { data, refetch } = useNotifications()
+
+  // Abrir o sino pergunta de novo à API: a pendência resolvida em outra aba, em outro
+  // computador ou por outra pessoa já não aparece. Enquanto a busca não volta, o painel
+  // mostra o que já tem (o esqueleto é só da primeira carga).
+  function changeOpen(next: boolean) {
+    setOpen(next)
+    if (next) void refetch()
+  }
 
   const count = data ? badgeCount(data.unreadCount, data.pending) : 0
   const label = count === 0 ? 'Notificações' : `Notificações, ${count} ${count === 1 ? 'nova' : 'novas'}`
@@ -65,7 +73,7 @@ export function NotificationBell({ className, side = 'bottom', align = 'end' }: 
 
   if (isMobile) {
     return (
-      <Sheet open={open} onOpenChange={setOpen}>
+      <Sheet open={open} onOpenChange={changeOpen}>
         <SheetTrigger asChild>{trigger}</SheetTrigger>
         <SheetContent side="right" className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
           <SheetDescription className="sr-only">Pendências e avisos do painel</SheetDescription>
@@ -81,7 +89,7 @@ export function NotificationBell({ className, side = 'bottom', align = 'end' }: 
   }
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={changeOpen}>
       <PopoverTrigger asChild>{trigger}</PopoverTrigger>
       <PopoverContent
         side={side}
@@ -111,22 +119,10 @@ function NotificationPanel({ onClose, title, headerClassName, listClassName }: P
   const { data, isLoading, isError, refetch, isFetching } = useNotifications()
   const markRead = useMarkNotificationsRead()
   const headingId = useId()
-
-  function open(link: string) {
-    onClose()
-    navigate({ href: link })
-  }
-
-  function selectEvent(event: NotificationEvent) {
-    if (!event.read) markRead.mutate([event.id])
-    if (isAdminLink(event.link)) open(event.link)
-  }
-
-  function markAll() {
-    markRead.mutate(undefined, {
-      onError: () => toast.error('Não foi possível marcar os avisos como lidos.'),
-    })
-  }
+  const [showRead, setShowRead] = useState(false)
+  // Avisos marcados como lidos com o sino aberto ficam no lugar (apagados) até ele fechar:
+  // a lista não pula debaixo do dedo. Ao abrir de novo, eles já estão só em "Ver lidos".
+  const [readHere, setReadHere] = useState<ReadonlySet<string>>(() => new Set())
 
   // Avisos importantes primeiro (ordem do servidor mantida dentro de cada grupo).
   const pending = [...(data?.pending ?? [])].sort((a, b) =>
@@ -134,6 +130,34 @@ function NotificationPanel({ onClose, title, headerClassName, listClassName }: P
   )
   const events = data?.events ?? []
   const unread = data?.unreadCount ?? 0
+  // Lista principal: os não lidos (e os lidos agora, no lugar). Os outros lidos dos últimos
+  // 30 dias, que a API manda com `read: true`, só aparecem com "Ver lidos".
+  const fresh = events.filter(e => !e.read || readHere.has(e.id))
+  const older = events.filter(e => e.read && !readHere.has(e.id))
+
+  function keepInPlace(ids: string[]) {
+    if (ids.length > 0) setReadHere(prev => new Set([...prev, ...ids]))
+  }
+
+  function open(link: string) {
+    onClose()
+    navigate({ href: link })
+  }
+
+  function selectEvent(event: NotificationEvent) {
+    if (!event.read) {
+      keepInPlace([event.id])
+      markRead.mutate([event.id])
+    }
+    if (isAdminLink(event.link)) open(event.link)
+  }
+
+  function markAll() {
+    keepInPlace(events.filter(e => !e.read).map(e => e.id))
+    markRead.mutate(undefined, {
+      onError: () => toast.error('Não foi possível marcar os avisos como lidos.'),
+    })
+  }
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -186,19 +210,55 @@ function NotificationPanel({ onClose, title, headerClassName, listClassName }: P
               {events.length === 0 ? (
                 <p className="px-4 pb-2 text-sm text-muted-foreground">Nenhum aviso nos últimos 30 dias.</p>
               ) : (
-                <ul className="flex flex-col px-1">
-                  {events.map(event => (
-                    <li key={event.id}>
-                      <EventRow event={event} onSelect={selectEvent} />
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  {fresh.length === 0 ? (
+                    <p className="px-4 pb-2 text-sm text-muted-foreground">Nenhum aviso novo.</p>
+                  ) : (
+                    <EventList events={fresh} onSelect={selectEvent} />
+                  )}
+                  {older.length > 0 && (
+                    <>
+                      {/* O botão fica parado e os lidos abrem embaixo dele: "Ocultar lidos" cai no mesmo lugar. */}
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-expanded={showRead}
+                        aria-controls={`${headingId}-lidos`}
+                        onClick={() => setShowRead(v => !v)}
+                        className="mx-3 text-muted-foreground max-md:h-11"
+                      >
+                        {showRead ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
+                        {showRead ? 'Ocultar lidos' : 'Ver lidos'}
+                      </Button>
+                      {showRead && (
+                        <EventList id={`${headingId}-lidos`} label="Avisos lidos" events={older} onSelect={selectEvent} />
+                      )}
+                    </>
+                  )}
+                </>
               )}
             </section>
           </>
         )}
       </div>
     </div>
+  )
+}
+
+function EventList({ events, onSelect, id, label }: {
+  events: NotificationEvent[]
+  onSelect: (e: NotificationEvent) => void
+  id?: string
+  label?: string
+}) {
+  return (
+    <ul id={id} aria-label={label} className="flex flex-col px-1">
+      {events.map(event => (
+        <li key={event.id}>
+          <EventRow event={event} onSelect={onSelect} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
