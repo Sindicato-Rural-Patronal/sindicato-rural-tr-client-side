@@ -1,5 +1,6 @@
 import { Document, Page, View, Text, StyleSheet, pdf } from '@react-pdf/renderer'
-import { saveBlob, fileSlug } from '@/utils/download'
+import { fileSlug } from '@/utils/download'
+import { abrirOuBaixarPdf } from '@/lib/agenda-abrir-pdf'
 import {
   KIND_LABEL, agendaFileName, entryPlaceLabel, formatDateBr, rangeLabel, timeRangeLabel, weekdayLong,
   type AgendaEntry,
@@ -123,8 +124,5 @@ export async function printAgendaPdf(
 ) {
   const blob = await pdf(<AgendaDocument days={days} from={from} to={to} filters={filters} />).toBlob()
   const name = `${fileSlug(agendaFileName(from, to), Infinity)}.pdf`
-  const url = URL.createObjectURL(blob)
-  const win = window.open(url, '_blank', 'noopener')
-  if (!win) saveBlob(blob, name)
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  abrirOuBaixarPdf(blob, name)
 }

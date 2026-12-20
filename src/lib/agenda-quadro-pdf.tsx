@@ -1,5 +1,6 @@
 import { Document, Page, View, Text, StyleSheet, pdf } from '@react-pdf/renderer'
-import { saveBlob, fileSlug } from '@/utils/download'
+import { fileSlug } from '@/utils/download'
+import { abrirOuBaixarPdf } from '@/lib/agenda-abrir-pdf'
 import { formatDateBr } from '@/lib/agenda'
 import { brasiliaToday } from '@/lib/brasilia-time'
 import { larguraDaPalavra, quebraDaColuna } from '@/lib/relatorio-pdf'
@@ -230,11 +231,5 @@ export function QuadroDaSemanaDocument({ quadro }: { quadro: QuadroDaSemana }) {
 export async function printQuadroDaSemana(quadro: QuadroDaSemana) {
   const blob = await pdf(<QuadroDaSemanaDocument quadro={quadro} />).toBlob()
   const name = `${fileSlug(quadroFileName(quadro.from, quadro.to), Infinity)}.pdf`
-  const url = URL.createObjectURL(blob)
-  // Sem 'noopener' no window.open: com ele o navegador devolve null mesmo
-  // abrindo a aba, e o arquivo baixaria toda vez. O opener é cortado à mão.
-  const aba = window.open(url, '_blank')
-  if (aba) aba.opener = null
-  else saveBlob(blob, name)
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  abrirOuBaixarPdf(blob, name)
 }
