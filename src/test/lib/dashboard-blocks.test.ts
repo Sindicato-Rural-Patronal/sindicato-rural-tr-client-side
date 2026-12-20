@@ -203,6 +203,24 @@ describe('aviso das cotações', () => {
     expect(quotesNotice({ launched: false, period: null }, domingo)).toBeNull()
     expect(quotesNotice(undefined, segundaTarde)).toBeNull()
   })
+
+  // Natal de 2026: sexta-feira, 14:00 em Brasília. A API avisa o feriado (SR-210).
+  const natalTarde = new Date('2026-12-25T17:00:00.000Z')
+
+  it('feriado nacional depois das 11h sem lançar: não mostra nada', () => {
+    expect(quotesNotice({ launched: false, period: null, holiday: true }, natalTarde)).toBeNull()
+  })
+
+  it('feriado com lançamento: a confirmação continua', () => {
+    expect(quotesNotice({ launched: true, period: 'MORNING', holiday: true }, natalTarde))
+      .toEqual({ tone: 'ok', text: 'Cotações de hoje lançadas (manhã)' })
+  })
+
+  it('sem o campo holiday (API de antes) ou com false: dia comum', () => {
+    const lembrete = { tone: 'warn', text: 'Cotações de hoje ainda não lançadas' }
+    expect(quotesNotice({ launched: false, period: null }, natalTarde)).toEqual(lembrete)
+    expect(quotesNotice({ launched: false, period: null, holiday: false }, segundaTarde)).toEqual(lembrete)
+  })
 })
 
 describe('vagas do curso', () => {

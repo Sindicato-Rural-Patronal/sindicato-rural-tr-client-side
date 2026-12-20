@@ -53,6 +53,11 @@ export type DashboardStats = {
   quotesToday?: {
     launched: boolean
     period: 'MORNING' | 'AFTERNOON' | null
+    /**
+     * Hoje (Brasília) é feriado nacional (SR-210/SR-213): sem lembrete das cotações.
+     * Ausente na API de antes; conta como dia comum.
+     */
+    holiday?: boolean
   }
 }
 

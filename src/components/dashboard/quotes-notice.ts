@@ -29,9 +29,12 @@ function brasiliaNow(now: Date): { hour: number; weekday: number } {
 
 /**
  * O que mostrar sobre as cotações de hoje:
- * - lançadas → confirmação discreta, com o período;
+ * - lançadas → confirmação discreta, com o período (também em feriado);
  * - não lançadas, em dia útil depois das 11h (Brasília) → lembrete âmbar;
- * - resto (fim de semana, cedo demais, sem permissão) → nada.
+ * - resto (fim de semana, feriado nacional, cedo demais, sem permissão) → nada.
+ *
+ * O feriado vem da API (`holiday`, SR-210: a mesma regra do sino). A API de
+ * antes não manda o campo; ausente conta como dia comum.
  */
 export function quotesNotice(quotes: Quotes | undefined, now: Date = new Date()): QuotesNotice | null {
   if (!quotes) return null
@@ -41,6 +44,6 @@ export function quotesNotice(quotes: Quotes | undefined, now: Date = new Date())
   }
   const { hour, weekday } = brasiliaNow(now)
   const weekend = weekday === 0 || weekday === 6
-  if (weekend || hour < QUOTES_REMINDER_HOUR) return null
+  if (weekend || quotes.holiday === true || hour < QUOTES_REMINDER_HOUR) return null
   return { tone: 'warn', text: 'Cotações de hoje ainda não lançadas' }
 }
